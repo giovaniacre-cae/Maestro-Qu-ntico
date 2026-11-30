@@ -762,7 +762,7 @@ Retorne um JSON contendo estritamente as seguintes chaves:
 `;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-flash-latest',
         contents: prompt,
         config: {
           thinkingConfig: { thinkingBudget: 0 },
@@ -876,7 +876,7 @@ Retorne um JSON contendo estritamente as seguintes chaves:
     }
   });
 
-  // Transcrição Multimodal de Áudio Presencial + Extração Estruturada da Anamnese via gemini-3.8-flash
+  // Transcrição Multimodal de Áudio Presencial + Extração Estruturada da Anamnese via gemini-flash-latest
   app.post('/api/anamnese/transcribe', async (req: Request, res: Response) => {
     try {
       const {
@@ -1000,7 +1000,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura exata:
       const callTranscribe = async (useFallbackLite: boolean) => {
         if (!useFallbackLite) {
           return ai.models.generateContent({
-            model: 'gemini-3.8-flash',
+            model: 'gemini-flash-latest',
             contents,
             config: {
               thinkingConfig: { thinkingBudget: 0 },
@@ -1010,7 +1010,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura exata:
           });
         }
         return ai.models.generateContent({
-          model: 'gemini-3.1-flash-lite',
+          model: 'gemini-flash-lite-latest',
           contents,
           config: {
             thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
@@ -1031,7 +1031,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura exata:
           throw primaryErr;
         }
         console.warn(
-          '[POST /api/anamnese/transcribe] gemini-3.8-flash indisponível, alternando para gemini-3.1-flash-lite:',
+          '[POST /api/anamnese/transcribe] gemini-flash-latest indisponível, alternando para gemini-flash-lite-latest:',
           primaryMsg
         );
         response = await callTranscribe(true);
@@ -1155,7 +1155,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura exata:
       const cleanMime = mimeType || 'image/png';
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-flash-latest',
         contents: [
           {
             inlineData: {
@@ -1216,7 +1216,7 @@ Nenhum texto adicional fora do JSON.`
     }
   });
 
-  // Leitura OCR Inteligente de Gráficos Radiônicos via gemini-3.8-flash
+  // Leitura OCR Inteligente de Gráficos Radiônicos via gemini-flash-latest
   app.post('/api/graficos/extract-ocr', async (req: Request, res: Response) => {
     try {
       const { imageBase64, mimeType, titleHint } = req.body;
@@ -1232,7 +1232,7 @@ Nenhum texto adicional fora do JSON.`
       const cleanMime = typeof mimeType === 'string' && mimeType.trim() ? mimeType.trim() : 'image/png';
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-flash-latest',
         contents: [
           {
             inlineData: {
@@ -1300,7 +1300,7 @@ Sua tarefa é executar OCR completo (leitura óptica de caracteres) e identifica
     }
   });
 
-  // Rota dedicada e ultra-rápida para recomendação de protocolo radiônico via gemini-3.8-flash
+  // Rota dedicada e ultra-rápida para recomendação de protocolo radiônico via gemini-flash-latest
   app.post('/api/graficos/recommend-protocol', async (req: Request, res: Response) => {
     try {
       const { query, graphicsList } = req.body as {
@@ -1341,7 +1341,7 @@ Retorne EXCLUSIVAMENTE um JSON válido exatamente neste formato curto:
       const callRecommend = async (useFallbackLite: boolean) => {
         if (!useFallbackLite) {
           return ai.models.generateContent({
-            model: 'gemini-3.8-flash',
+            model: 'gemini-flash-latest',
             contents: prompt,
             config: {
               thinkingConfig: { thinkingBudget: 0 },
@@ -1351,7 +1351,7 @@ Retorne EXCLUSIVAMENTE um JSON válido exatamente neste formato curto:
           });
         }
         return ai.models.generateContent({
-          model: 'gemini-3.1-flash-lite',
+          model: 'gemini-flash-lite-latest',
           contents: prompt,
           config: {
             thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
@@ -1372,7 +1372,7 @@ Retorne EXCLUSIVAMENTE um JSON válido exatamente neste formato curto:
           throw primaryErr;
         }
         console.warn(
-          '[POST /api/graficos/recommend-protocol] gemini-3.8-flash indisponível, alternando para gemini-3.1-flash-lite:',
+          '[POST /api/graficos/recommend-protocol] gemini-flash-latest indisponível, alternando para gemini-flash-lite-latest:',
           primaryMsg
         );
         response = await callRecommend(true);
@@ -1413,7 +1413,7 @@ Retorne EXCLUSIVAMENTE um JSON válido exatamente neste formato curto:
     }
   });
 
-  // Rota rápida para Análise Onírica & Acompanhamento Clínico com IA (gemini-3.8-flash)
+  // Rota rápida para Análise Onírica & Acompanhamento Clínico com IA (gemini-flash-latest)
   app.post('/api/clinical/analyze-dream', async (req: Request, res: Response) => {
     try {
       const {
@@ -1520,7 +1520,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas duas chaves exatas:
       const callAnalyze = async (useFallbackLite: boolean) => {
         if (!useFallbackLite) {
           return ai.models.generateContent({
-            model: 'gemini-3.8-flash',
+            model: 'gemini-flash-latest',
             contents: prompt,
             config: {
               thinkingConfig: { thinkingBudget: 0 },
@@ -1530,7 +1530,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas duas chaves exatas:
           });
         }
         return ai.models.generateContent({
-          model: 'gemini-3.1-flash-lite',
+          model: 'gemini-flash-lite-latest',
           contents: prompt,
           config: {
             thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
@@ -1551,7 +1551,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas duas chaves exatas:
           throw primaryErr;
         }
         console.warn(
-          '[POST /api/clinical/analyze-dream] gemini-3.8-flash indisponível, alternando para gemini-3.1-flash-lite:',
+          '[POST /api/clinical/analyze-dream] gemini-flash-latest indisponível, alternando para gemini-flash-lite-latest:',
           primaryMsg
         );
         response = await callAnalyze(true);
@@ -1756,7 +1756,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas três chaves exatas:
       const callAnalyzeAudio = async (useFallbackLite: boolean) => {
         if (!useFallbackLite) {
           return ai.models.generateContent({
-            model: 'gemini-3.8-flash',
+            model: 'gemini-flash-latest',
             contents,
             config: {
               thinkingConfig: { thinkingBudget: 0 },
@@ -1766,7 +1766,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas três chaves exatas:
           });
         }
         return ai.models.generateContent({
-          model: 'gemini-3.1-flash-lite',
+          model: 'gemini-flash-lite-latest',
           contents,
           config: {
             thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
@@ -1787,7 +1787,7 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas três chaves exatas:
           throw primaryErr;
         }
         console.warn(
-          '[POST /api/clinical/analyze-dream-audio] gemini-3.8-flash indisponível, alternando para gemini-3.1-flash-lite:',
+          '[POST /api/clinical/analyze-dream-audio] gemini-flash-latest indisponível, alternando para gemini-flash-lite-latest:',
           primaryMsg
         );
         response = await callAnalyzeAudio(true);

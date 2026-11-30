@@ -167,23 +167,29 @@ export function normalizeBirthDateInput(rawDate?: string): string {
   return '';
 }
 
+export const PRIMARY_GEMINI_MODEL = 'gemini-flash-latest';
+export const FALLBACK_GEMINI_MODEL = 'gemini-flash-lite-latest';
 export const GEMINI_API_KEY_UPDATED_EVENT = 'maestro_gemini_api_key_updated';
 
 function sanitizeApiKeyCandidate(raw?: string): string {
-  const trimmed = (raw || '').trim();
-  if (!trimmed || trimmed === 'MY_GEMINI_API_KEY') {
+  const cleaned = (raw || '').trim().replace(/['"]/g, '');
+  if (!cleaned || cleaned === 'MY_GEMINI_API_KEY') {
     return '';
   }
-  return trimmed;
+  return cleaned;
 }
 
 export function getClientGeminiApiKey(): string {
   let storedKey = '';
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      storedKey = sanitizeApiKeyCandidate(
-        window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY) || ''
-      );
+      const rawStored = window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY);
+      if (rawStored) {
+        storedKey = rawStored.trim().replace(/['"]/g, '');
+        if (storedKey === 'MY_GEMINI_API_KEY') {
+          storedKey = '';
+        }
+      }
     }
   } catch {
     storedKey = '';
@@ -209,11 +215,11 @@ export function getClientGeminiApiKey(): string {
 }
 
 export function saveClientGeminiApiKey(value: string): string {
-  const trimmed = value.trim();
+  const cleaned = value.trim().replace(/['"]/g, '');
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      if (trimmed) {
-        window.localStorage.setItem(GEMINI_API_KEY_STORAGE_KEY, trimmed);
+      if (cleaned) {
+        window.localStorage.setItem(GEMINI_API_KEY_STORAGE_KEY, cleaned);
       } else {
         window.localStorage.removeItem(GEMINI_API_KEY_STORAGE_KEY);
       }
@@ -222,11 +228,29 @@ export function saveClientGeminiApiKey(value: string): string {
   } catch {
     // Ignore storage write restrictions
   }
-  return trimmed;
+  return cleaned;
 }
 
 function requireDirectGeminiClient(): GoogleGenAI {
-  const apiKey = getClientGeminiApiKey();
+  let apiKey = '';
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const rawStored = window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY);
+      if (rawStored) {
+        const cleaned = rawStored.trim().replace(/['"]/g, '');
+        if (cleaned && cleaned !== 'MY_GEMINI_API_KEY') {
+          apiKey = cleaned;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage read error
+  }
+
+  if (!apiKey) {
+    apiKey = getClientGeminiApiKey();
+  }
+
   if (!apiKey) {
     throw new MissingGeminiApiKeyError();
   }
@@ -266,32 +290,40 @@ async function generateJsonWithGeminiFallback(
     return cleanModelJsonText(response.text);
   };
 
+  const tryModelWithThinkingFallback = async (model: string): Promise<string> => {
+    try {
+      return await callModel(model, true);
+    } catch (err) {
+      if (isAbortError(err, signal) || isAuthKeyError(err)) {
+        throw err;
+      }
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/thinking/i.test(msg)) {
+        return await callModel(model, false);
+      }
+      throw err;
+    }
+  };
+
   try {
-    return await callModel('gemini-3.8-flash', true);
+    return await tryModelWithThinkingFallback(PRIMARY_GEMINI_MODEL);
   } catch (primaryErr) {
     if (isAbortError(primaryErr, signal) || isAuthKeyError(primaryErr)) {
       throw primaryErr;
     }
-    const primaryMsg =
-      primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
 
-    if (/thinking/i.test(primaryMsg)) {
-      try {
-        return await callModel('gemini-3.8-flash', false);
-      } catch (retryErr) {
-        if (isAbortError(retryErr, signal) || isAuthKeyError(retryErr)) {
-          throw retryErr;
-        }
-      }
-    }
+    console.warn(
+      `[Gemini] Erro de disponibilidade/cota no modelo principal (${PRIMARY_GEMINI_MODEL}). Acionando fallback automático para (${FALLBACK_GEMINI_MODEL}):`,
+      primaryErr
+    );
 
     try {
-      return await callModel('gemini-4-hydrogen', false);
+      return await tryModelWithThinkingFallback(FALLBACK_GEMINI_MODEL);
     } catch (fallbackErr) {
       if (isAbortError(fallbackErr, signal) || isAuthKeyError(fallbackErr)) {
         throw fallbackErr;
       }
-      return await callModel('gemini-3.1-flash-lite', false);
+      throw fallbackErr;
     }
   }
 }
@@ -443,7 +475,7 @@ export async function extractAnamnesisFromAudioBlob(
 
   const directAi = requireDirectGeminiClient();
   const audioBase64 = await blobToCleanBase64(recordedBlob);
-  const mimeType = normalizeAudioBlobMimeType(recordedBlob);
+  const mimeType = (recordedBlob.type || '').split(';')[0] || 'audio/webm';
 
   const runTextResilienceIfAvailable = async (
     audioErr: unknown
@@ -557,7 +589,7 @@ export async function analyzeFollowUpAudioWithGemini(
 
   const directAi = requireDirectGeminiClient();
   const audioBase64 = await blobToCleanBase64(file);
-  const normalizedMime = normalizeAudioBlobMimeType(mimeType || file.type || 'audio/webm');
+  const normalizedMime = (file.type || '').split(';')[0] || (mimeType || '').split(';')[0] || 'audio/webm';
 
   const categoryLabelMap: Record<FollowUpCategory, string> = {
     sonho: 'Sonho / Simbologia Onírica',
