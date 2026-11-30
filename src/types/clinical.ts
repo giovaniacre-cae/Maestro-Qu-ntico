@@ -406,72 +406,89 @@ export function analyzeAuricColorsChakraCorrelation(
   missingColors: string[],
   excessColors: string[]
 ): AuricChakraCorrelation {
+  const hasNoMissing = missingColors.some((c) => /nenhuma cor em falta/i.test(c));
+  const hasNoExcess = excessColors.some((c) => /nenhuma cor em excesso/i.test(c));
+
+  const actualMissing = missingColors.filter((c) => !/nenhuma cor em falta/i.test(c));
+  const actualExcess = excessColors.filter((c) => !/nenhuma cor em excesso/i.test(c));
+
   const mapList = (colors: string[]) =>
     colors.map((c) => {
       const spec = getAuraColorSpec(c);
       return spec ? `${spec.name} (${spec.chakraShort})` : c;
     });
 
-  const missingMappings = mapList(missingColors);
-  const excessMappings = mapList(excessColors);
+  const missingMappings = hasNoMissing
+    ? ['Nenhuma cor em falta (espectro suprido)']
+    : mapList(actualMissing);
+  const excessMappings = hasNoExcess
+    ? ['Nenhuma cor em excesso (sem sobrecargas cromáticas)']
+    : mapList(actualExcess);
 
-  const countTiers = (colors: string[]) => {
-    let inferior = 0;
-    let medio = 0;
-    let superior = 0;
-    let dense = 0;
-    colors.forEach((c) => {
-      const spec = getAuraColorSpec(c);
-      if (!spec) return;
-      if (spec.chakraTier === 'inferior') inferior += 1;
-      else if (spec.chakraTier === 'medio') medio += 1;
-      else if (spec.chakraTier === 'superior') superior += 1;
-      else dense += 1;
-    });
-    return { inferior, medio, superior, dense };
-  };
-
-  const exT = countTiers(excessColors);
-  const msT = countTiers(missingColors);
-
-  const observations: string[] = [];
-
-  if (exT.inferior + exT.medio > 0 && msT.superior > 0) {
-    const excessLowerLabels = excessMappings.join(', ');
-    const missingUpperLabels = missingMappings.join(', ');
-    observations.push(
-      `Sobrecarga nos chakras inferiores/médios (${excessLowerLabels}) associada à carência nos chakras superiores (${missingUpperLabels}).`
-    );
-  } else if (exT.superior > 0 && msT.inferior + msT.medio > 0) {
-    observations.push(
-      `Excesso de atividade mental/espiritual superior (${excessMappings.join(', ')}) com carência de aterramento nos chakras inferiores/médios (${missingMappings.join(', ')}).`
-    );
+  let summaryText = '';
+  if (hasNoMissing && hasNoExcess) {
+    summaryText = 'Harmonia cromática plena (nenhuma cor em falta ou em excesso).';
+  } else if (hasNoMissing) {
+    summaryText = 'Nenhuma cor em falta (espectro suprido).';
+  } else if (hasNoExcess) {
+    summaryText = 'Nenhuma cor em excesso (sem sobrecargas cromáticas).';
   } else {
-    if (excessMappings.length > 0) {
-      observations.push(`Sobrecarga cromática em: ${excessMappings.join(', ')}.`);
-    }
-    if (missingMappings.length > 0) {
-      observations.push(`Carência cromática em: ${missingMappings.join(', ')}.`);
-    }
-  }
+    const countTiers = (colors: string[]) => {
+      let inferior = 0;
+      let medio = 0;
+      let superior = 0;
+      let dense = 0;
+      colors.forEach((c) => {
+        const spec = getAuraColorSpec(c);
+        if (!spec) return;
+        if (spec.chakraTier === 'inferior') inferior += 1;
+        else if (spec.chakraTier === 'medio') medio += 1;
+        else if (spec.chakraTier === 'superior') superior += 1;
+        else dense += 1;
+      });
+      return { inferior, medio, superior, dense };
+    };
 
-  if (exT.dense > 0) {
-    const denseNames = excessColors
-      .filter((c) => getAuraColorSpec(c)?.group === 'secondary')
-      .join(', ');
-    if (denseNames) {
+    const exT = countTiers(actualExcess);
+    const msT = countTiers(actualMissing);
+    const observations: string[] = [];
+
+    if (exT.inferior + exT.medio > 0 && msT.superior > 0) {
       observations.push(
-        `Presença de tonalidades secundárias de densidade/fadiga em excesso (${denseNames}), pedindo assepsia áurica.`
+        `Sobrecarga nos chakras inferiores/médios (${excessMappings.join(', ')}) associada à carência nos chakras superiores (${missingMappings.join(', ')}).`
       );
+    } else if (exT.superior > 0 && msT.inferior + msT.medio > 0) {
+      observations.push(
+        `Excesso de atividade mental/espiritual superior (${excessMappings.join(', ')}) com carência de aterramento nos chakras inferiores/médios (${missingMappings.join(', ')}).`
+      );
+    } else {
+      if (excessMappings.length > 0) {
+        observations.push(`Sobrecarga cromática em: ${excessMappings.join(', ')}.`);
+      }
+      if (missingMappings.length > 0) {
+        observations.push(`Carência cromática em: ${missingMappings.join(', ')}.`);
+      }
     }
+
+    if (exT.dense > 0) {
+      const denseNames = actualExcess
+        .filter((c) => getAuraColorSpec(c)?.group === 'secondary')
+        .join(', ');
+      if (denseNames) {
+        observations.push(
+          `Presença de tonalidades secundárias de densidade/fadiga em excesso (${denseNames}), pedindo assepsia áurica.`
+        );
+      }
+    }
+    summaryText =
+      observations.join(' ') ||
+      'Selecione as cores em falta e em excesso para visualizar o cruzamento automático com os 7 Chakras.';
   }
 
   return {
     missingMappings,
     excessMappings,
-    summaryText:
-      observations.join(' ') ||
-      'Selecione as cores em falta e em excesso para visualizar o cruzamento automático com os 7 Chakras.',
+    summaryText,
   };
 }
 
@@ -683,6 +700,7 @@ export interface SpiritualPsychoReading {
   spiritualDisturbances: string[];
   implantsDetected: string[];
   karmicCommitments: string[];
+  activeVirtues?: string[];
   virtuesToAnchor: string[];
   recommendedRadionicBoard: string;
   clientPerceptionScore?: number; // 0 - 10

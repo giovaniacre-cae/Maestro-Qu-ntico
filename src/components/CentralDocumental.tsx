@@ -556,7 +556,10 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
                         Carma:{' '}
                         {resolvedSheet.spiritualPsycho.karmicCommitments.join(', ') || 'Nenhum'}{' '}
                         <br />
-                        <strong>Virtudes a ancorar:</strong>{' '}
+                        <strong>Virtudes Ativas (Potenciais):</strong>{' '}
+                        {resolvedSheet.spiritualPsycho.activeVirtues?.join(', ') || 'Coragem, Discernimento'}
+                        <br />
+                        <strong>Virtudes &amp; Aspectos a Aprimorar (Ancorados):</strong>{' '}
                         {resolvedSheet.spiritualPsycho.virtuesToAnchor.join(', ')}
                       </td>
                     </tr>

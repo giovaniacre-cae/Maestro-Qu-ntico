@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Columns2,
   Compass,
   HeartHandshake,
   Layers,
@@ -13,6 +15,7 @@ import {
   Minimize2,
   PawPrint,
   Plus,
+  Rows2,
   ShieldAlert,
   Sparkles,
   Sun,
@@ -144,15 +147,26 @@ const KARMIC_OPTIONS = [
   'Pacto de Culpa / Expiação',
 ];
 
-const VIRTUE_OPTIONS = [
-  'Serenidade',
-  'Discernimento',
-  'Vitalidade',
-  'Perdão',
+const ACTIVE_VIRTUE_OPTIONS = [
   'Coragem',
+  'Discernimento',
+  'Fé & Entrega',
+  'Empatia',
+  'Resiliência',
+  'Criatividade',
+  'Honestidade',
+  'Generosidade',
+];
+
+const ANCHOR_VIRTUE_OPTIONS = [
+  'Serenidade',
+  'Perdão',
+  'Vitalidade',
   'Prosperidade Ética',
   'Amor Incondicional',
-  'Fé & Entrega',
+  'Paciência',
+  'Autoconfiança',
+  'Limites Saudáveis',
 ];
 
 const RADIONIC_BOARD_OPTIONS = [
@@ -716,6 +730,82 @@ function loadInitialSheet(
   return base;
 }
 
+interface AccordionSectionProps {
+  number: number;
+  subtitle: string;
+  title: string;
+  badgeText: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  activeContextCheck?: boolean;
+  onActivateContext?: () => void;
+  children: React.ReactNode;
+}
+
+const AccordionSection: React.FC<AccordionSectionProps> = ({
+  number,
+  subtitle,
+  title,
+  badgeText,
+  isOpen,
+  onToggle,
+  activeContextCheck,
+  onActivateContext,
+  children,
+}) => {
+  return (
+    <div
+      onClick={onActivateContext}
+      onFocusCapture={onActivateContext}
+      className={`bg-white border rounded-xl shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] overflow-hidden transition-colors ${
+        activeContextCheck ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
+      }`}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center justify-between p-4 sm:p-5 text-left bg-white hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+      >
+        <div className="flex items-center gap-3">
+          <span className="w-7 h-7 rounded-lg bg-[#FFFBEB] border border-[#D97706]/40 text-[#B45309] font-bold text-xs flex items-center justify-center shrink-0">
+            {number}
+          </span>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">
+              {subtitle}
+            </p>
+            <h2 className="font-serif text-base sm:text-lg font-bold text-[#0F172A]">
+              {title}
+            </h2>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span
+            className={`text-[11px] px-2.5 py-1 rounded-full font-semibold ${
+              badgeText !== 'Pendente'
+                ? 'bg-[#FEF3C7] text-[#92400E] border border-[#D97706]/40'
+                : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            {badgeText}
+          </span>
+          <ChevronDown
+            className={`w-5 h-5 text-[#64748B] transition-transform duration-200 ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </div>
+      </button>
+
+      {isOpen && (
+        <div className="p-4 sm:p-6 border-t border-[#E2E8F0] space-y-4 bg-white">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   anamnesis,
   sensitivity,
@@ -943,6 +1033,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   const [customDisturbance, setCustomDisturbance] = useState<string>('');
   const [customImplant, setCustomImplant] = useState<string>('');
   const [customKarmic, setCustomKarmic] = useState<string>('');
+  const [customActiveVirtue, setCustomActiveVirtue] = useState<string>('');
+  const [customAnchorVirtue, setCustomAnchorVirtue] = useState<string>('');
   const [hawkinsInputText, setHawkinsInputText] = useState<string>(() =>
     String(sheet.spiritualPsycho.hawkinsAgathaHz)
   );
@@ -952,6 +1044,164 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   const [showExtraExcessColors, setShowExtraExcessColors] = useState<boolean>(() =>
     sheet.auricField.excessColors.some((c) => SECONDARY_COLOR_NAMES.has(c))
   );
+
+  const [isDockSectorsDrawerOpen, setIsDockSectorsDrawerOpen] = useState<boolean>(false);
+  const [dockSelectedSectorIndices, setDockSelectedSectorIndices] = useState<number[]>([]);
+  const [dockSectorSearchQuery, setDockSectorSearchQuery] = useState<string>('');
+  const [dockCustomComplement, setDockCustomComplement] = useState<string>('');
+  const [dockRecordedNotice, setDockRecordedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsDockSectorsDrawerOpen(false);
+    setDockSelectedSectorIndices([]);
+    setDockSectorSearchQuery('');
+    setDockCustomComplement('');
+    setDockRecordedNotice(null);
+  }, [activeDockBiometer?.id]);
+
+  const [dockViewMode, setDockViewMode] = useState<'full' | 'half-1' | 'half-2'>('full');
+  const [dockSplitOrientation, setDockSplitOrientation] = useState<'lr' | 'tb'>('lr');
+  const [dockNaturalSize, setDockNaturalSize] = useState<{ width: number; height: number } | null>(null);
+  const dockStageRef = useRef<HTMLDivElement | null>(null);
+  const [dockStageWidth, setDockStageWidth] = useState<number>(400);
+
+  useEffect(() => {
+    setDockViewMode('full');
+    setDockNaturalSize(null);
+  }, [activeDockBiometer?.id]);
+
+  useEffect(() => {
+    if (isDockMinimized) {
+      setDockViewMode('full');
+    }
+  }, [isDockMinimized]);
+
+  useEffect(() => {
+    const el = dockStageRef.current;
+    if (!el) return;
+    const updateW = () => {
+      const w = el.clientWidth;
+      if (w > 0) setDockStageWidth(w);
+    };
+    updateW();
+    if (typeof ResizeObserver === 'undefined') return;
+    const obs = new ResizeObserver(updateW);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [isDockMinimized, isExpanded, activeDockBiometer?.id]);
+
+  const dockIsCircularImage = useMemo(() => {
+    if (!dockNaturalSize || dockNaturalSize.width <= 0 || dockNaturalSize.height <= 0) return false;
+    const ratio = dockNaturalSize.width / dockNaturalSize.height;
+    return ratio >= 0.8 && ratio <= 1.25;
+  }, [dockNaturalSize]);
+
+  const dockHalfScanMetrics = useMemo(() => {
+    const aspect =
+      dockNaturalSize && dockNaturalSize.width > 0 && dockNaturalSize.height > 0
+        ? dockNaturalSize.width / dockNaturalSize.height
+        : 1;
+    const availableW = Math.max(220, dockStageWidth - 16);
+    const scale = 1.85;
+
+    if (dockSplitOrientation === 'lr') {
+      const maxFrameH = dockStageWidth >= 520 ? 340 : 260;
+      const baseW = Math.min(availableW, (maxFrameH / scale) * aspect);
+      const baseH = baseW / aspect;
+      return {
+        scale,
+        baseW,
+        baseH,
+        frameW: baseW,
+        frameH: baseH * scale,
+        tx: dockViewMode === 'half-1' ? '41%' : dockViewMode === 'half-2' ? '-41%' : '0%',
+        ty: '0%',
+      };
+    }
+
+    const maxBaseH = dockStageWidth >= 520 ? 240 : 180;
+    const idealBaseW = availableW / scale;
+    const minReadableBaseW = Math.min(220, availableW);
+    const baseW = Math.max(minReadableBaseW, Math.min(idealBaseW, maxBaseH * aspect));
+    const baseH = baseW / aspect;
+    return {
+      scale,
+      baseW,
+      baseH,
+      frameW: baseW * scale,
+      frameH: baseH,
+      tx: '0%',
+      ty: dockViewMode === 'half-1' ? '41%' : dockViewMode === 'half-2' ? '-41%' : '0%',
+    };
+  }, [dockNaturalSize, dockStageWidth, dockSplitOrientation, dockViewMode]);
+
+  const handleCycleDockViewMode = () => {
+    setDockViewMode((prev) => {
+      if (prev === 'full') return 'half-1';
+      if (prev === 'half-1') return 'half-2';
+      return 'full';
+    });
+  };
+
+  const [accordionOpen, setAccordionOpen] = useState<Record<number, boolean>>({
+    1: false,
+    2: false,
+    3: false,
+    4: false,
+    5: false,
+    6: false,
+    7: false,
+    8: false,
+  });
+
+  const toggleAccordion = (index: number) => {
+    setAccordionOpen((prev) => ({ ...prev, [index]: !prev[index] }));
+  };
+
+  const expandAll = () => {
+    setAccordionOpen({ 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true });
+  };
+
+  const collapseAll = () => {
+    setAccordionOpen({ 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false });
+  };
+
+  const getSectionBadge = (index: number): string => {
+    switch (index) {
+      case 1:
+        return sheet.rootProblems.length > 0 ? `${sheet.rootProblems.length} domínio(s)` : 'Pendente';
+      case 2:
+        return (sheet.spiritualPsycho.bovis ? 1 : 0) + (sheet.spiritualPsycho.hawkinsAgathaHz ? 1 : 0) > 0 ? 'Aferido' : 'Pendente';
+      case 3:
+        return Object.values(sheet.lifeAreas).filter((v) => v && v !== 'Bom').length > 0 ? 'Avaliado' : 'Pendente';
+      case 4:
+        return sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length > 0
+          ? `${sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length} campo(s)`
+          : 'Pendente';
+      case 5:
+        return (sheet.chakras || []).filter((c) => c.status !== 'Normal').length > 0
+          ? `${sheet.chakras.filter((c) => c.status !== 'Normal').length} alerta(s)`
+          : 'Harmônico';
+      case 6:
+        return sheet.auricField.missingColors.length + sheet.auricField.excessColors.length > 0
+          ? `${sheet.auricField.missingColors.length + sheet.auricField.excessColors.length} cor(es)`
+          : 'Pendente';
+      case 7:
+        return sheet.spiritualPsycho.spiritualDisturbances.length +
+          sheet.spiritualPsycho.implantsDetected.length +
+          sheet.spiritualPsycho.karmicCommitments.length +
+          (sheet.spiritualPsycho.activeVirtues?.length || 0) +
+          sheet.spiritualPsycho.virtuesToAnchor.length > 0
+          ? 'Registrado'
+          : 'Pendente';
+      case 8:
+        return (sheet.organs || []).filter((o) => o.isImbalanced).length > 0
+          ? `${sheet.organs.filter((o) => o.isImbalanced).length} órgão(s)`
+          : 'Pendente';
+      default:
+        return 'Pendente';
+    }
+  };
 
   const highlightedList = useMemo(() => {
     return (anamnesis.copilotAnalysis?.highlightedOrgansAndChakras || []).map((s) => s.toLowerCase().trim());
@@ -1320,11 +1570,16 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   };
 
   const toggleListValue = (
-    field: 'spiritualDisturbances' | 'implantsDetected' | 'karmicCommitments' | 'virtuesToAnchor',
+    field:
+      | 'spiritualDisturbances'
+      | 'implantsDetected'
+      | 'karmicCommitments'
+      | 'activeVirtues'
+      | 'virtuesToAnchor',
     value: string
   ) => {
     updateSheetAndSync((prev) => {
-      const current = prev.spiritualPsycho[field];
+      const current = prev.spiritualPsycho[field] || [];
       const nextList = current.includes(value)
         ? current.filter((v) => v !== value)
         : [...current, value];
@@ -1341,9 +1596,18 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   const toggleColorTag = (field: 'missingColors' | 'excessColors', color: string) => {
     updateSheetAndSync((prev) => {
       const current = prev.auricField[field];
-      const next = current.includes(color)
-        ? current.filter((c) => c !== color)
-        : [...current, color];
+      const specialNone = field === 'missingColors' ? 'Nenhuma cor em falta' : 'Nenhuma cor em excesso';
+
+      let next: string[];
+      if (color === specialNone) {
+        next = current.includes(color) ? [] : [color];
+      } else {
+        const filtered = current.filter((c) => c !== specialNone);
+        next = filtered.includes(color)
+          ? filtered.filter((c) => c !== color)
+          : [...filtered, color];
+      }
+
       return {
         ...prev,
         auricField: {
@@ -1452,28 +1716,41 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         </div>
       </section>
 
-      {/* Pergunta Raiz: ONDE EXISTEM PROBLEMAS? */}
-      <section
-        onClick={() => activateDockContext('causes_triage')}
-        onFocusCapture={() => activateDockContext('causes_triage')}
-        className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-4 transition-colors ${
-          activeDockContext === 'causes_triage' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-        }`}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">
-              Varredura Inicial de Abertura (Pergunta Raiz)
-            </p>
-            <h2 className="font-serif text-lg font-bold text-[#0F172A]">
-              ONDE EXISTEM PROBLEMAS?
-            </h2>
-          </div>
-          <span className="text-xs text-[#64748B]">
-            Marque os domínios positivos para destacar e expandir os blocos clínicos correspondentes
-          </span>
+      {/* Accordion Controls Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAF8F5] border border-[#E2E8F0] rounded-xl px-4 py-3">
+        <span className="text-xs font-bold text-[#0F172A] flex items-center gap-2">
+          <Layers className="w-4 h-4 text-[#B45309]" />
+          Ficha Completa ANSAE &amp; RHEN — Gavetas Retráteis (8 Blocos)
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={expandAll}
+            className="px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] transition-colors cursor-pointer"
+          >
+            Expandir Todos
+          </button>
+          <button
+            type="button"
+            onClick={collapseAll}
+            className="px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] transition-colors cursor-pointer"
+          >
+            Recolher Todos
+          </button>
         </div>
+      </div>
 
+      {/* Bloco 1: Varredura Inicial de Abertura */}
+      <AccordionSection
+        number={1}
+        subtitle="Varredura Inicial de Abertura (Pergunta Raiz)"
+        title="ONDE EXISTEM PROBLEMAS?"
+        badgeText={getSectionBadge(1)}
+        isOpen={accordionOpen[1]}
+        onToggle={() => toggleAccordion(1)}
+        activeContextCheck={activeDockContext === 'causes_triage'}
+        onActivateContext={() => activateDockContext('causes_triage')}
+      >
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {ROOT_DOMAIN_OPTIONS.map((opt) => {
             const active = sheet.rootProblems.includes(opt.id);
@@ -1501,7 +1778,6 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           })}
         </div>
 
-        {/* Recorded readings from 22 Virtual Biometers */}
         {sheet.biometerReadings.length > 0 && (
           <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
             <p className="text-xs font-semibold text-[#0F172A]">
@@ -1519,560 +1795,531 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             </div>
           </div>
         )}
-      </section>
+      </AccordionSection>
 
-      {/* Main Split: Core Spiritual/Psycho + Electromagnetic/Chakras + Aura + Life Areas */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Bovis 0-18.000+, Hawkins/Agatha 20-800 Hz, Stress 0-9, Polaridade Yin/Yang */}
-        <div className="lg:col-span-5 space-y-6">
-          <div
-            onClick={() => activateDockContext('aura_bovis')}
-            onFocusCapture={() => activateDockContext('aura_bovis')}
-            className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-5 transition-colors ${
-              activeDockContext === 'aura_bovis' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-            }`}
-          >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h2 className="font-serif text-lg font-bold text-[#0F172A]">Biômetro de Bovis</h2>
-              <span className="text-xs font-mono text-[#64748B]">0 – 18.000+ Å</span>
-            </div>
-
-            <BovisGauge bovis={sheet.spiritualPsycho.bovis} />
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <input
-                  aria-label="Calibrar Biômetro de Bovis por barra"
-                  type="range"
-                  min={0}
-                  max={18000}
-                  step={100}
-                  value={Math.min(18000, sheet.spiritualPsycho.bovis)}
-                  onChange={(e) =>
-                    updateSheetAndSync((prev) => ({
-                      ...prev,
-                      spiritualPsycho: {
-                        ...prev.spiritualPsycho,
-                        bovis: Number(e.target.value),
-                      },
-                    }))
-                  }
-                  className="flex-1 clinical-slider"
-                />
-                <input
-                  aria-label="Valor numérico exato em Ångströms"
-                  type="number"
-                  min={0}
-                  max={30000}
-                  step={100}
-                  value={sheet.spiritualPsycho.bovis}
-                  onChange={(e) =>
-                    updateSheetAndSync((prev) => ({
-                      ...prev,
-                      spiritualPsycho: {
-                        ...prev.spiritualPsycho,
-                        bovis: Math.max(0, Number(e.target.value) || 0),
-                      },
-                    }))
-                  }
-                  className="w-24 px-2.5 py-1.5 text-xs font-mono tabular-nums text-right bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
-                />
+      {/* Vertical Stack of Accordion Sections for Blocks 2 through 8 */}
+      <div className="space-y-6">
+        {/* Bloco 2: Dimensão Espiritual & Psicoemocional */}
+        <AccordionSection
+          number={2}
+          subtitle="Dimensão Espiritual & Psicoemocional"
+          title="Biômetro de Bovis, Hawkins, Estresse, Polaridade & Mesa Radiônica"
+          badgeText={getSectionBadge(2)}
+          isOpen={accordionOpen[2]}
+          onToggle={() => toggleAccordion(2)}
+          activeContextCheck={activeDockContext === 'aura_bovis' || activeDockContext === 'hawkins_stress' || activeDockContext === 'therapeutics'}
+          onActivateContext={() => activateDockContext('hawkins_stress')}
+        >
+          <div className="space-y-6">
+            {/* Biômetro de Bovis */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+                <h3 className="font-serif text-base font-bold text-[#0F172A]">Biômetro de Bovis</h3>
+                <span className="text-xs font-mono text-[#64748B]">0 – 18.000+ Å</span>
               </div>
-              <div className="flex justify-between text-[11px] font-mono text-[#64748B]">
-                <span>0 Å</span>
-                <span className="text-[#B45309] font-semibold">6.500 Å (Limiar)</span>
-                <span>18.000+ Å</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Hawkins/Ágatha, Stress 0-9, Yin/Yang */}
-          <div
-            onClick={() => activateDockContext('hawkins_stress')}
-            onFocusCapture={() => activateDockContext('hawkins_stress')}
-            className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-6 transition-colors ${
-              activeDockContext === 'hawkins_stress' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-            }`}
-          >
-            <h2 className="font-serif text-lg font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-3">
-              Dimensão Espiritual & Psicoemocional
-            </h2>
-
-            {/* Hawkins / Ágatha */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between text-xs gap-2">
-                <label htmlFor="hawkinsSlider" className="font-semibold text-[#0F172A]">
-                  Escala de Hawkins / Ágatha (20–1000 Hz)
-                </label>
-                <span className="font-mono tabular-nums font-semibold text-[#B45309] text-right">
-                  {sheet.spiritualPsycho.hawkinsAgathaHz !== hawkinsInfo.hz
-                    ? `${sheet.spiritualPsycho.hawkinsAgathaHz} Hz → `
-                    : ''}
-                  {hawkinsInfo.fullLabel}
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <input
-                  id="hawkinsSlider"
-                  type="range"
-                  min={20}
-                  max={1000}
-                  step={5}
-                  value={sheet.spiritualPsycho.hawkinsAgathaHz}
-                  onChange={(e) => updateHawkinsFrequency(Number(e.target.value))}
-                  className="flex-1 clinical-slider"
-                />
-                <input
-                  aria-label="Valor numérico exato Hawkins/Ágatha em Hz"
-                  type="number"
-                  min={20}
-                  max={1000}
-                  value={hawkinsInputText}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setHawkinsInputText(raw);
-                    if (raw.trim() === '') return;
-                    const parsed = Number(raw);
-                    if (Number.isFinite(parsed) && parsed >= 20 && parsed <= 1000) {
+              <BovisGauge bovis={sheet.spiritualPsycho.bovis} />
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <input
+                    aria-label="Calibrar Biômetro de Bovis por barra"
+                    type="range"
+                    min={0}
+                    max={18000}
+                    step={100}
+                    value={Math.min(18000, sheet.spiritualPsycho.bovis)}
+                    onChange={(e) =>
                       updateSheetAndSync((prev) => ({
                         ...prev,
                         spiritualPsycho: {
                           ...prev.spiritualPsycho,
-                          hawkinsAgathaHz: Math.round(parsed),
-                          hawkinsHz: Math.round(parsed),
-                          hawkinsLevel: getHawkinsLabelByHz(parsed),
+                          bovis: Number(e.target.value),
                         },
-                      }));
+                      }))
                     }
-                  }}
-                  onBlur={() => {
-                    const parsed = Number(hawkinsInputText);
-                    const safeVal = Number.isFinite(parsed) ? parsed : 20;
-                    updateHawkinsFrequency(safeVal);
-                  }}
-                  className="w-24 px-2.5 py-1.5 text-xs font-mono tabular-nums text-right bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
-                />
+                    className="flex-1 clinical-slider"
+                  />
+                  <input
+                    aria-label="Valor numérico exato em Ångströms"
+                    type="number"
+                    min={0}
+                    max={30000}
+                    step={100}
+                    value={sheet.spiritualPsycho.bovis}
+                    onChange={(e) =>
+                      updateSheetAndSync((prev) => ({
+                        ...prev,
+                        spiritualPsycho: {
+                          ...prev.spiritualPsycho,
+                          bovis: Math.max(0, Number(e.target.value) || 0),
+                        },
+                      }))
+                    }
+                    className="w-24 px-2.5 py-1.5 text-xs font-mono tabular-nums text-right bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                  />
+                </div>
+                <div className="flex justify-between text-[11px] font-mono text-[#64748B]">
+                  <span>0 Å</span>
+                  <span className="text-[#B45309] font-semibold">6.500 Å (Limiar)</span>
+                  <span>18.000+ Å</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Hawkins / Ágatha, Stress 0-9, Yin/Yang, Mesa Radiônica */}
+            <div className="space-y-6 pt-4 border-t border-[#E2E8F0]">
+              {/* Hawkins / Ágatha */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-xs gap-2">
+                  <label htmlFor="hawkinsSlider" className="font-semibold text-[#0F172A]">
+                    Escala de Hawkins / Ágatha (20–1000 Hz)
+                  </label>
+                  <span className="font-mono tabular-nums font-semibold text-[#B45309] text-right">
+                    {sheet.spiritualPsycho.hawkinsAgathaHz !== hawkinsInfo.hz
+                      ? `${sheet.spiritualPsycho.hawkinsAgathaHz} Hz → `
+                      : ''}
+                    {hawkinsInfo.fullLabel}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <input
+                    id="hawkinsSlider"
+                    type="range"
+                    min={20}
+                    max={1000}
+                    step={5}
+                    value={sheet.spiritualPsycho.hawkinsAgathaHz}
+                    onChange={(e) => updateHawkinsFrequency(Number(e.target.value))}
+                    className="flex-1 clinical-slider"
+                  />
+                  <input
+                    aria-label="Valor numérico exato Hawkins/Ágatha em Hz"
+                    type="number"
+                    min={20}
+                    max={1000}
+                    value={hawkinsInputText}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setHawkinsInputText(raw);
+                      if (raw.trim() === '') return;
+                      const parsed = Number(raw);
+                      if (Number.isFinite(parsed) && parsed >= 20 && parsed <= 1000) {
+                        updateSheetAndSync((prev) => ({
+                          ...prev,
+                          spiritualPsycho: {
+                            ...prev.spiritualPsycho,
+                            hawkinsAgathaHz: Math.round(parsed),
+                            hawkinsHz: Math.round(parsed),
+                            hawkinsLevel: getHawkinsLabelByHz(parsed),
+                          },
+                        }));
+                      }
+                    }}
+                    onBlur={() => {
+                      const parsed = Number(hawkinsInputText);
+                      const safeVal = Number.isFinite(parsed) ? parsed : 20;
+                      updateHawkinsFrequency(safeVal);
+                    }}
+                    className="w-24 px-2.5 py-1.5 text-xs font-mono tabular-nums text-right bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                  />
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <label
+                    htmlFor="hawkinsLevelSelect"
+                    className="text-[11px] font-semibold text-[#64748B] shrink-0"
+                  >
+                    Nível Canônico:
+                  </label>
+                  <select
+                    id="hawkinsLevelSelect"
+                    aria-label="Selecionar nível na Escala de Hawkins"
+                    value={hawkinsInfo.hz}
+                    onChange={(e) => updateHawkinsFrequency(Number(e.target.value))}
+                    className="flex-1 px-2.5 py-1.5 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] font-medium focus:outline-none focus:border-[#D97706]"
+                  >
+                    {HAWKINS_SCALE_TABLE.map((lvl) => (
+                      <option key={lvl.hz} value={lvl.hz}>
+                        {lvl.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <p className="text-xs text-[#64748B]">
+                  Zona: <strong className="text-[#0F172A]">{hawkinsInfo.zone}</strong> · Patamar:{' '}
+                  <strong className="text-[#B45309]">{hawkinsInfo.fullLabel}</strong> —{' '}
+                  {hawkinsInfo.emotion}
+                </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                <label
-                  htmlFor="hawkinsLevelSelect"
-                  className="text-[11px] font-semibold text-[#64748B] shrink-0"
-                >
-                  Nível Canônico:
+              {/* Estresse 0-9 */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <label htmlFor="stressSlider" className="font-semibold text-[#0F172A]">
+                    Nível de Estresse & Sobrecarga Neural (0–9)
+                  </label>
+                  <span
+                    className={`font-mono tabular-nums font-semibold ${
+                      sheet.spiritualPsycho.stressLevel >= 4 ? 'text-[#BA1A1A]' : 'text-[#0F172A]'
+                    }`}
+                  >
+                    {sheet.spiritualPsycho.stressLevel} / 9
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <input
+                    id="stressSlider"
+                    type="range"
+                    min={0}
+                    max={9}
+                    step={1}
+                    value={sheet.spiritualPsycho.stressLevel}
+                    onChange={(e) =>
+                      updateSheetAndSync((prev) => ({
+                        ...prev,
+                        spiritualPsycho: {
+                          ...prev.spiritualPsycho,
+                          stressLevel: Number(e.target.value),
+                        },
+                      }))
+                    }
+                    className="flex-1 clinical-slider"
+                  />
+                  <input
+                    aria-label="Valor numérico de estresse de 0 a 9"
+                    type="number"
+                    min={0}
+                    max={9}
+                    value={sheet.spiritualPsycho.stressLevel}
+                    onChange={(e) =>
+                      updateSheetAndSync((prev) => ({
+                        ...prev,
+                        spiritualPsycho: {
+                          ...prev.spiritualPsycho,
+                          stressLevel: Math.max(0, Math.min(9, Number(e.target.value) || 0)),
+                        },
+                      }))
+                    }
+                    className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums text-right bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                  />
+                </div>
+                <p className="text-xs text-[#64748B]">
+                  Nível ≥ 4 indica hiperatividade simpática e aciona contenção Anti-Catarse.
+                </p>
+              </div>
+
+              {/* Polaridade Yin / Yang (%) */}
+              <div className="space-y-2 pt-3 border-t border-[#E2E8F0]">
+                <div className="flex items-center justify-between text-xs">
+                  <label htmlFor="yinYangSlider" className="font-semibold text-[#0F172A]">
+                    Polaridade Yin / Yang (%)
+                  </label>
+                  <span className="font-mono tabular-nums font-semibold text-[#B45309]">
+                    {sheet.spiritualPsycho.yinPercent}% Yin · {sheet.spiritualPsycho.yangPercent}% Yang
+                  </span>
+                </div>
+                <input
+                  id="yinYangSlider"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={sheet.spiritualPsycho.yangPercent}
+                  onChange={(e) => {
+                    const yang = Number(e.target.value);
+                    updateSheetAndSync((prev) => ({
+                      ...prev,
+                      spiritualPsycho: {
+                        ...prev.spiritualPsycho,
+                        yangPercent: yang,
+                        yinPercent: 100 - yang,
+                      },
+                    }));
+                  }}
+                  className="w-full clinical-slider"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-[#64748B] mb-1">% Yin (Retração)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={sheet.spiritualPsycho.yinPercent}
+                      onChange={(e) => {
+                        const yin = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                        updateSheetAndSync((prev) => ({
+                          ...prev,
+                          spiritualPsycho: {
+                            ...prev.spiritualPsycho,
+                            yinPercent: yin,
+                            yangPercent: 100 - yin,
+                          },
+                        }));
+                      }}
+                      className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#64748B] mb-1">% Yang (Expansão)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={sheet.spiritualPsycho.yangPercent}
+                      onChange={(e) => {
+                        const yang = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                        updateSheetAndSync((prev) => ({
+                          ...prev,
+                          spiritualPsycho: {
+                            ...prev.spiritualPsycho,
+                            yangPercent: yang,
+                            yinPercent: 100 - yang,
+                          },
+                        }));
+                      }}
+                      className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Mesa Radiônica Indicada */}
+              <div className="space-y-1.5 pt-3 border-t border-[#E2E8F0]">
+                <label htmlFor="radionicBoard" className="block text-xs font-semibold text-[#0F172A]">
+                  Mesa Radiônica Indicada (Pêndulo)
                 </label>
                 <select
-                  id="hawkinsLevelSelect"
-                  aria-label="Selecionar nível na Escala de Hawkins"
-                  value={hawkinsInfo.hz}
-                  onChange={(e) => updateHawkinsFrequency(Number(e.target.value))}
-                  className="flex-1 px-2.5 py-1.5 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] font-medium focus:outline-none focus:border-[#D97706]"
+                  id="radionicBoard"
+                  value={sheet.spiritualPsycho.recommendedRadionicBoard}
+                  onChange={(e) =>
+                    updateSheetAndSync((prev) => ({
+                      ...prev,
+                      spiritualPsycho: {
+                        ...prev.spiritualPsycho,
+                        recommendedRadionicBoard: e.target.value,
+                      },
+                    }))
+                  }
+                  className="w-full px-3 py-2 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
                 >
-                  {HAWKINS_SCALE_TABLE.map((lvl) => (
-                    <option key={lvl.hz} value={lvl.hz}>
-                      {lvl.label}
+                  {RADIONIC_BOARD_OPTIONS.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
                     </option>
                   ))}
                 </select>
               </div>
-
-              <p className="text-xs text-[#64748B]">
-                Zona: <strong className="text-[#0F172A]">{hawkinsInfo.zone}</strong> · Patamar:{' '}
-                <strong className="text-[#B45309]">{hawkinsInfo.fullLabel}</strong> —{' '}
-                {hawkinsInfo.emotion}
-              </p>
-            </div>
-
-            {/* Estresse 0-9 */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor="stressSlider" className="font-semibold text-[#0F172A]">
-                  Nível de Estresse & Sobrecarga Neural (0–9)
-                </label>
-                <span
-                  className={`font-mono tabular-nums font-semibold ${
-                    sheet.spiritualPsycho.stressLevel >= 4 ? 'text-[#BA1A1A]' : 'text-[#0F172A]'
-                  }`}
-                >
-                  {sheet.spiritualPsycho.stressLevel} / 9
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <input
-                  id="stressSlider"
-                  type="range"
-                  min={0}
-                  max={9}
-                  step={1}
-                  value={sheet.spiritualPsycho.stressLevel}
-                  onChange={(e) =>
-                    updateSheetAndSync((prev) => ({
-                      ...prev,
-                      spiritualPsycho: {
-                        ...prev.spiritualPsycho,
-                        stressLevel: Number(e.target.value),
-                      },
-                    }))
-                  }
-                  className="flex-1 clinical-slider"
-                />
-                <input
-                  aria-label="Valor numérico de estresse de 0 a 9"
-                  type="number"
-                  min={0}
-                  max={9}
-                  value={sheet.spiritualPsycho.stressLevel}
-                  onChange={(e) =>
-                    updateSheetAndSync((prev) => ({
-                      ...prev,
-                      spiritualPsycho: {
-                        ...prev.spiritualPsycho,
-                        stressLevel: Math.max(0, Math.min(9, Number(e.target.value) || 0)),
-                      },
-                    }))
-                  }
-                  className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums text-right bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
-                />
-              </div>
-              <p className="text-xs text-[#64748B]">
-                Nível ≥ 4 indica hiperatividade simpática e aciona contenção Anti-Catarse.
-              </p>
-            </div>
-
-            {/* Polaridade Yin / Yang (%) */}
-            <div className="space-y-2 pt-3 border-t border-[#E2E8F0]">
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor="yinYangSlider" className="font-semibold text-[#0F172A]">
-                  Polaridade Yin / Yang (%)
-                </label>
-                <span className="font-mono tabular-nums font-semibold text-[#B45309]">
-                  {sheet.spiritualPsycho.yinPercent}% Yin · {sheet.spiritualPsycho.yangPercent}% Yang
-                </span>
-              </div>
-              <input
-                id="yinYangSlider"
-                type="range"
-                min={0}
-                max={100}
-                step={5}
-                value={sheet.spiritualPsycho.yangPercent}
-                onChange={(e) => {
-                  const yang = Number(e.target.value);
-                  updateSheetAndSync((prev) => ({
-                    ...prev,
-                    spiritualPsycho: {
-                      ...prev.spiritualPsycho,
-                      yangPercent: yang,
-                      yinPercent: 100 - yang,
-                    },
-                  }));
-                }}
-                className="w-full clinical-slider"
-              />
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] text-[#64748B] mb-1">% Yin (Retração)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={sheet.spiritualPsycho.yinPercent}
-                    onChange={(e) => {
-                      const yin = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                      updateSheetAndSync((prev) => ({
-                        ...prev,
-                        spiritualPsycho: {
-                          ...prev.spiritualPsycho,
-                          yinPercent: yin,
-                          yangPercent: 100 - yin,
-                        },
-                      }));
-                    }}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-[#64748B] mb-1">% Yang (Expansão)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={sheet.spiritualPsycho.yangPercent}
-                    onChange={(e) => {
-                      const yang = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                      updateSheetAndSync((prev) => ({
-                        ...prev,
-                        spiritualPsycho: {
-                          ...prev.spiritualPsycho,
-                          yangPercent: yang,
-                          yinPercent: 100 - yang,
-                        },
-                      }));
-                    }}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Mesa Radiônica Indicada */}
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                activateDockContext('therapeutics');
-              }}
-              onFocusCapture={(e) => {
-                e.stopPropagation();
-                activateDockContext('therapeutics');
-              }}
-              className="space-y-1.5 pt-3 border-t border-[#E2E8F0]"
-            >
-              <label htmlFor="radionicBoard" className="block text-xs font-semibold text-[#0F172A]">
-                Mesa Radiônica Indicada (Pêndulo)
-              </label>
-              <select
-                id="radionicBoard"
-                value={sheet.spiritualPsycho.recommendedRadionicBoard}
-                onChange={(e) =>
-                  updateSheetAndSync((prev) => ({
-                    ...prev,
-                    spiritualPsycho: {
-                      ...prev.spiritualPsycho,
-                      recommendedRadionicBoard: e.target.value,
-                    },
-                  }))
-                }
-                className="w-full px-3 py-2 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
-              >
-                {RADIONIC_BOARD_OPTIONS.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </select>
             </div>
           </div>
+        </AccordionSection>
 
-          {/* Áreas da Vida */}
-          <div
-            onClick={() => activateDockContext('causes_triage')}
-            onFocusCapture={() => activateDockContext('causes_triage')}
-            className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-4"
+        {/* Bloco 3: Áreas da Vida */}
+        <AccordionSection
+          number={3}
+          subtitle="Áreas da Vida"
+          title="RHEN · 5 Pilares Vitais"
+          badgeText={getSectionBadge(3)}
+          isOpen={accordionOpen[3]}
+          onToggle={() => toggleAccordion(3)}
+          activeContextCheck={activeDockContext === 'causes_triage'}
+          onActivateContext={() => activateDockContext('causes_triage')}
+        >
+          <div className="space-y-3">
+            {LIFE_AREAS_CONFIG.map((area) => {
+              const current = sheet.lifeAreas[area.key];
+              return (
+                <div key={area.key} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#0F172A]">{area.label}</span>
+                    <span
+                      className={`font-medium ${
+                        current === 'Péssimo' || current === 'Ruim'
+                          ? 'text-[#BA1A1A]'
+                          : 'text-[#B45309]'
+                      }`}
+                    >
+                      {current}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {LIFE_AREA_RATINGS.map((rating) => {
+                      const active = current === rating;
+                      return (
+                        <button
+                          key={rating}
+                          type="button"
+                          onClick={() =>
+                            updateSheetAndSync((prev) => ({
+                              ...prev,
+                              lifeAreas: {
+                                ...prev.lifeAreas,
+                                [area.key]: rating,
+                              },
+                            }))
+                          }
+                          className={`py-1.5 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                            active
+                              ? rating === 'Péssimo' || rating === 'Ruim'
+                                ? 'bg-[#BA1A1A] text-white border-[#BA1A1A]'
+                                : 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0] hover:border-[#CBD5E1]'
+                          }`}
+                        >
+                          {rating}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </AccordionSection>
+
+        {/* Bloco 4: Campos Eletromagnéticos */}
+        {(isDomainVisible('Mental') ||
+          isDomainVisible('Emocional') ||
+          isDomainVisible('Espiritual') ||
+          isDomainVisible('Físico')) && (
+          <AccordionSection
+            number={4}
+            subtitle="Campos Eletromagnéticos"
+            title="Corpos Sutis & Chakras Afetados"
+            badgeText={getSectionBadge(4)}
+            isOpen={accordionOpen[4]}
+            onToggle={() => toggleAccordion(4)}
+            activeContextCheck={activeDockContext === 'electromagnetic'}
+            onActivateContext={() => activateDockContext('electromagnetic')}
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <div className="flex items-center gap-2">
-                <HeartHandshake className="w-4 h-4 text-[#B45309]" />
-                <h2 className="font-serif text-lg font-bold text-[#0F172A]">Áreas da Vida</h2>
-              </div>
-              <span className="text-xs text-[#64748B]">RHEN · 5 Pilares</span>
-            </div>
-
-            <div className="space-y-3">
-              {LIFE_AREAS_CONFIG.map((area) => {
-                const current = sheet.lifeAreas[area.key];
-                return (
-                  <div key={area.key} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#0F172A]">{area.label}</span>
-                      <span
-                        className={`font-medium ${
-                          current === 'Péssimo' || current === 'Ruim'
-                            ? 'text-[#BA1A1A]'
-                            : 'text-[#B45309]'
-                        }`}
-                      >
-                        {current}
-                      </span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {sheet.electromagneticFields.map((field) => (
+                <div
+                  key={field.id}
+                  className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#0F172A]">{field.label}</span>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        aria-label={`Desequilíbrio % ${field.label}`}
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={field.imbalancePercent}
+                        onChange={(e) => {
+                          const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                          updateSheetAndSync((prev) => ({
+                            ...prev,
+                            electromagneticFields: prev.electromagneticFields.map((f) =>
+                              f.id === field.id ? { ...f, imbalancePercent: val } : f
+                            ),
+                          }));
+                        }}
+                        className="w-16 px-2 py-1 text-xs font-mono text-right bg-white border border-[#CBD5E1] rounded-md"
+                      />
+                      <span className="text-xs font-mono text-[#64748B]">%</span>
                     </div>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {LIFE_AREA_RATINGS.map((rating) => {
-                        const active = current === rating;
+                  </div>
+
+                  <input
+                    aria-label={`Barra de desequilíbrio ${field.label}`}
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={field.imbalancePercent}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      updateSheetAndSync((prev) => ({
+                        ...prev,
+                        electromagneticFields: prev.electromagneticFields.map((f) =>
+                          f.id === field.id ? { ...f, imbalancePercent: val } : f
+                        ),
+                      }));
+                    }}
+                    className="w-full clinical-slider"
+                  />
+
+                  <div>
+                    <p className="text-[11px] font-medium text-[#64748B] mb-1.5">
+                      Chakras afetados:
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CHAKRA_SHORT_NAMES.map((ch) => {
+                        const checked = field.affectedChakras.includes(ch);
+                        const chakraColor = getChakraColor(ch);
                         return (
                           <button
-                            key={rating}
+                            key={ch}
                             type="button"
+                            aria-pressed={checked}
                             onClick={() =>
                               updateSheetAndSync((prev) => ({
                                 ...prev,
-                                lifeAreas: {
-                                  ...prev.lifeAreas,
-                                  [area.key]: rating,
-                                },
+                                electromagneticFields: prev.electromagneticFields.map((f) => {
+                                  if (f.id !== field.id) return f;
+                                  const next = f.affectedChakras.includes(ch)
+                                    ? f.affectedChakras.filter((x) => x !== ch)
+                                    : [...f.affectedChakras, ch];
+                                  return { ...f, affectedChakras: next };
+                                }),
                               }))
                             }
-                            className={`py-1.5 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
-                              active
-                                ? rating === 'Péssimo' || rating === 'Ruim'
-                                  ? 'bg-[#BA1A1A] text-white border-[#BA1A1A]'
-                                  : 'bg-[#0F172A] text-white border-[#0F172A]'
-                                : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0] hover:border-[#CBD5E1]'
+                            style={
+                              checked
+                                ? {
+                                    backgroundColor: chakraColor.bg,
+                                    color: chakraColor.text,
+                                    borderColor: chakraColor.border,
+                                  }
+                                : {
+                                    backgroundColor: '#FFFFFF',
+                                    color: '#334155',
+                                    borderColor: '#CBD5E1',
+                                  }
+                            }
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all duration-150 cursor-pointer ${
+                              checked
+                                ? 'shadow-sm ring-1 ring-black/5'
+                                : 'hover:bg-[#F8FAFC]'
                             }`}
                           >
-                            {rating}
+                            {checked ? (
+                              <Check className="w-3 h-3 shrink-0" strokeWidth={2.75} />
+                            ) : (
+                              <span
+                                className="w-2 h-2 rounded-full shrink-0"
+                                style={{ backgroundColor: chakraColor.bg }}
+                              />
+                            )}
+                            <span>{ch}</span>
                           </button>
                         );
                       })}
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
+          </AccordionSection>
+        )}
 
-        {/* Right Column: Electromagnetic Fields, 7 Chakras + Glands, Auric Field, Spiritual Disturbances */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Campos Eletromagnéticos */}
-          {(isDomainVisible('Mental') ||
-            isDomainVisible('Emocional') ||
-            isDomainVisible('Espiritual') ||
-            isDomainVisible('Físico')) && (
-            <div
-              onClick={() => activateDockContext('electromagnetic')}
-              onFocusCapture={() => activateDockContext('electromagnetic')}
-              className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-4 transition-colors ${
-                activeDockContext === 'electromagnetic' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-              }`}
-            >
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-                <h2 className="font-serif text-lg font-bold text-[#0F172A]">
-                  Campos Eletromagnéticos (Corpos Sutis)
-                </h2>
-                <span className="text-xs text-[#64748B]">% de desequilíbrio + chakras afetados</span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {sheet.electromagneticFields.map((field) => (
-                  <div
-                    key={field.id}
-                    className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#0F172A]">{field.label}</span>
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          aria-label={`Desequilíbrio % ${field.label}`}
-                          type="number"
-                          min={0}
-                          max={100}
-                          value={field.imbalancePercent}
-                          onChange={(e) => {
-                            const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                            updateSheetAndSync((prev) => ({
-                              ...prev,
-                              electromagneticFields: prev.electromagneticFields.map((f) =>
-                                f.id === field.id ? { ...f, imbalancePercent: val } : f
-                              ),
-                            }));
-                          }}
-                          className="w-16 px-2 py-1 text-xs font-mono text-right bg-white border border-[#CBD5E1] rounded-md"
-                        />
-                        <span className="text-xs font-mono text-[#64748B]">%</span>
-                      </div>
-                    </div>
-
-                    <input
-                      aria-label={`Barra de desequilíbrio ${field.label}`}
-                      type="range"
-                      min={0}
-                      max={100}
-                      step={5}
-                      value={field.imbalancePercent}
-                      onChange={(e) => {
-                        const val = Number(e.target.value);
-                        updateSheetAndSync((prev) => ({
-                          ...prev,
-                          electromagneticFields: prev.electromagneticFields.map((f) =>
-                            f.id === field.id ? { ...f, imbalancePercent: val } : f
-                          ),
-                        }));
-                      }}
-                      className="w-full clinical-slider"
-                    />
-
-                    <div>
-                      <p className="text-[11px] font-medium text-[#64748B] mb-1.5">
-                        Chakras afetados:
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {CHAKRA_SHORT_NAMES.map((ch) => {
-                          const checked = field.affectedChakras.includes(ch);
-                          const chakraColor = getChakraColor(ch);
-                          return (
-                            <button
-                              key={ch}
-                              type="button"
-                              aria-pressed={checked}
-                              onClick={() =>
-                                updateSheetAndSync((prev) => ({
-                                  ...prev,
-                                  electromagneticFields: prev.electromagneticFields.map((f) => {
-                                    if (f.id !== field.id) return f;
-                                    const next = f.affectedChakras.includes(ch)
-                                      ? f.affectedChakras.filter((x) => x !== ch)
-                                      : [...f.affectedChakras, ch];
-                                    return { ...f, affectedChakras: next };
-                                  }),
-                                }))
-                              }
-                              style={
-                                checked
-                                  ? {
-                                      backgroundColor: chakraColor.bg,
-                                      color: chakraColor.text,
-                                      borderColor: chakraColor.border,
-                                    }
-                                  : {
-                                      backgroundColor: '#FFFFFF',
-                                      color: '#334155',
-                                      borderColor: '#CBD5E1',
-                                    }
-                              }
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all duration-150 cursor-pointer ${
-                                checked
-                                  ? 'shadow-sm ring-1 ring-black/5'
-                                  : 'hover:bg-[#F8FAFC]'
-                              }`}
-                            >
-                              {checked ? (
-                                <Check className="w-3 h-3 shrink-0" strokeWidth={2.75} />
-                              ) : (
-                                <span
-                                  className="w-2 h-2 rounded-full shrink-0"
-                                  style={{ backgroundColor: chakraColor.bg }}
-                                />
-                              )}
-                              <span>{ch}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* 7 Chakras + Glândulas */}
-          <div
-            onClick={() => activateDockContext('chakras')}
-            onFocusCapture={() => activateDockContext('chakras')}
-            className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-4 transition-colors ${
-              activeDockContext === 'chakras' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-            }`}
-          >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h2 className="font-serif text-lg font-bold text-[#0F172A]">
-                7 Chakras & Glândulas Endócrinas Correspondentes
-              </h2>
-              <span className="text-xs text-[#64748B]">Polaridade · % Desequilíbrio · Corpo Físico</span>
-            </div>
-
-            <div className="space-y-3">
-              {sheet.chakras.map((ch) => {
-                const chakraColor = CHAKRA_COLORS[ch.id as keyof typeof CHAKRA_COLORS] ?? getChakraColor(ch.id || ch.name);
-                return (
+        {/* Bloco 5: 7 Chakras & Glândulas */}
+        <AccordionSection
+          number={5}
+          subtitle="Sistema Endócrino & Sutis"
+          title="7 Chakras & Glândulas Endócrinas Correspondentes"
+          badgeText={getSectionBadge(5)}
+          isOpen={accordionOpen[5]}
+          onToggle={() => toggleAccordion(5)}
+          activeContextCheck={activeDockContext === 'chakras'}
+          onActivateContext={() => activateDockContext('chakras')}
+        >
+          <div className="space-y-3">
+            {sheet.chakras.map((ch) => {
+              const chakraColor = CHAKRA_COLORS[ch.id as keyof typeof CHAKRA_COLORS] ?? getChakraColor(ch.id || ch.name);
+              return (
                 <div
                   key={ch.id}
                   style={{ borderLeftWidth: '5px', borderLeftColor: chakraColor.bg }}
@@ -2144,7 +2391,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     })}
                   </div>
 
-                  {/* 3. Controle de % de Desequilíbrio (Slider + Input Numérico Isolado) */}
+                  {/* 3. Controle de % de Desequilíbrio */}
                   <div className="flex items-center gap-2 shrink-0">
                     <input
                       aria-label={`Desequilíbrio % ${ch.name}`}
@@ -2214,36 +2461,24 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     <span>Afeta físico</span>
                   </label>
                 </div>
-                );
-              })}
-            </div>
+              );
+            })}
           </div>
+        </AccordionSection>
 
-          {/* Campo Áurico */}
-          {isDomainVisible('Aura') && (
-            <div
-              onClick={() => activateDockContext('aura_bovis')}
-              onFocusCapture={() => activateDockContext('aura_bovis')}
-              className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-5 transition-colors ${
-                activeDockContext === 'aura_bovis' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-              }`}
-            >
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-                <div className="flex items-center gap-2">
-                  <Sun className="w-4 h-4 text-[#B45309]" />
-                  <h2 className="font-serif text-lg font-bold text-[#0F172A]">
-                    Campo Áurico & Cromoterapia
-                  </h2>
-                </div>
-                <span
-                  className={`font-mono text-xs font-semibold ${
-                    sheet.auricField.protectionPercent < 50 ? 'text-[#BA1A1A]' : 'text-[#B45309]'
-                  }`}
-                >
-                  Proteção: {sheet.auricField.protectionPercent}% · Tamanho: {sheet.auricField.sizePercent}%
-                </span>
-              </div>
-
+        {/* Bloco 6: Campo Áurico & Cromoterapia */}
+        {isDomainVisible('Aura') && (
+          <AccordionSection
+            number={6}
+            subtitle="Bioenergética Áurica"
+            title="Campo Áurico & Cromoterapia"
+            badgeText={getSectionBadge(6)}
+            isOpen={accordionOpen[6]}
+            onToggle={() => toggleAccordion(6)}
+            activeContextCheck={activeDockContext === 'aura_bovis'}
+            onActivateContext={() => activateDockContext('aura_bovis')}
+          >
+            <div className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Proteção */}
                 <div className="space-y-2.5 p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0]">
@@ -2391,21 +2626,39 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </div>
               </div>
 
-              {/* Cores em Falta (mín. 3) & Cores em Excesso (mín. 3) */}
+              {/* Cores em Falta & Cores em Excesso */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#0F172A]">Cores em Falta (mín. 3)</span>
                     <span
                       className={`font-mono font-semibold ${
-                        sheet.auricField.missingColors.length < 3
+                        sheet.auricField.missingColors.length < 3 &&
+                        !sheet.auricField.missingColors.includes('Nenhuma cor em falta')
                           ? 'text-[#BA1A1A]'
                           : 'text-[#B45309]'
                       }`}
                     >
-                      {sheet.auricField.missingColors.length}/3 mín.
+                      {sheet.auricField.missingColors.includes('Nenhuma cor em falta')
+                        ? '✓ Pleno'
+                        : `${sheet.auricField.missingColors.length}/3 mín.`}
                     </span>
                   </div>
+
+                  <div className="pb-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleColorTag('missingColors', 'Nenhuma cor em falta')}
+                      className={`w-full py-1.5 px-3 text-xs font-semibold rounded-lg border transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
+                        sheet.auricField.missingColors.includes('Nenhuma cor em falta')
+                          ? 'bg-emerald-100 text-emerald-900 border-emerald-400 font-bold shadow-xs'
+                          : 'bg-emerald-50/70 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/60'
+                      }`}
+                    >
+                      <span>✓ Nenhuma cor em falta</span>
+                    </button>
+                  </div>
+
                   <div className="flex flex-wrap gap-1.5">
                     {PRIMARY_AURIC_COLORS.map((c) => {
                       const selected = sheet.auricField.missingColors.includes(c.name);
@@ -2464,14 +2717,32 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     <span className="font-semibold text-[#0F172A]">Cores em Excesso (mín. 3)</span>
                     <span
                       className={`font-mono font-semibold ${
-                        sheet.auricField.excessColors.length < 3
+                        sheet.auricField.excessColors.length < 3 &&
+                        !sheet.auricField.excessColors.includes('Nenhuma cor em excesso')
                           ? 'text-[#BA1A1A]'
                           : 'text-[#B45309]'
                       }`}
                     >
-                      {sheet.auricField.excessColors.length}/3 mín.
+                      {sheet.auricField.excessColors.includes('Nenhuma cor em excesso')
+                        ? '✓ Pleno'
+                        : `${sheet.auricField.excessColors.length}/3 mín.`}
                     </span>
                   </div>
+
+                  <div className="pb-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleColorTag('excessColors', 'Nenhuma cor em excesso')}
+                      className={`w-full py-1.5 px-3 text-xs font-semibold rounded-lg border transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
+                        sheet.auricField.excessColors.includes('Nenhuma cor em excesso')
+                          ? 'bg-emerald-100 text-emerald-900 border-emerald-400 font-bold shadow-xs'
+                          : 'bg-emerald-50/70 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/60'
+                      }`}
+                    >
+                      <span>✓ Nenhuma cor em excesso</span>
+                    </button>
+                  </div>
+
                   <div className="flex flex-wrap gap-1.5">
                     {PRIMARY_AURIC_COLORS.map((c) => {
                       const selected = sheet.auricField.excessColors.includes(c.name);
@@ -2526,7 +2797,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </div>
               </div>
 
-              {/* Cruzamento Automático Cores da Aura × 7 Chakras */}
+              {/* Cruzamento Automático */}
               {(() => {
                 const correlation = analyzeAuricColorsChakraCorrelation(
                   sheet.auricField.missingColors,
@@ -2561,28 +2832,22 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 );
               })()}
             </div>
-          )}
+          </AccordionSection>
+        )}
 
-          {/* Distúrbios Espirituais, Implantes, Carma e Virtudes */}
-          {isDomainVisible('Espiritual') && (
-            <div
-              onClick={() => activateDockContext('causes_triage')}
-              onFocusCapture={() => activateDockContext('causes_triage')}
-              className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-5 transition-colors ${
-                activeDockContext === 'causes_triage' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-              }`}
-            >
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-                <h2 className="font-serif text-lg font-bold text-[#0F172A]">
-                  Varredura Espiritual, Implantes, Carma & Virtudes
-                </h2>
-                <span className="font-mono text-xs font-semibold text-[#B45309]">
-                  {sheet.spiritualPsycho.spiritualDisturbances.length +
-                    sheet.spiritualPsycho.implantsDetected.length}{' '}
-                  interferências
-                </span>
-              </div>
-
+        {/* Bloco 7: Varredura Espiritual, Implantes, Carma & Virtudes */}
+        {isDomainVisible('Espiritual') && (
+          <AccordionSection
+            number={7}
+            subtitle="Interferências Sutis"
+            title="Varredura Espiritual, Implantes, Carma & Virtudes"
+            badgeText={getSectionBadge(7)}
+            isOpen={accordionOpen[7]}
+            onToggle={() => toggleAccordion(7)}
+            activeContextCheck={activeDockContext === 'causes_triage'}
+            onActivateContext={() => activateDockContext('causes_triage')}
+          >
+            <div className="space-y-5">
               {/* Distúrbios Espirituais */}
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-[#0F172A]">
@@ -2729,646 +2994,729 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </div>
               </div>
 
-              {/* Virtudes */}
-              <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
-                <p className="text-xs font-semibold text-[#0F172A]">Virtudes a Ancorar na Sessão</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {VIRTUE_OPTIONS.map((v) => {
-                    const selected = sheet.spiritualPsycho.virtuesToAnchor.includes(v);
-                    return (
+              {/* Virtudes & Aspectos a Aprimorar */}
+              <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
+                <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                  Virtudes &amp; Aspectos a Aprimorar
+                </h4>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Subgrupo A — Virtudes Ativas do Consultado */}
+                  <div className="space-y-2 p-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0]">
+                    <p className="text-xs font-semibold text-[#0F172A]">
+                      Virtudes Ativas do Consultado (Forças a Utilizar a seu Favor)
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Array.from(
+                        new Set([...ACTIVE_VIRTUE_OPTIONS, ...(sheet.spiritualPsycho.activeVirtues || [])])
+                      ).map((v) => {
+                        const selected = (sheet.spiritualPsycho.activeVirtues || []).includes(v);
+                        return (
+                          <button
+                            key={`active-virtue-${v}`}
+                            type="button"
+                            onClick={() => toggleListValue('activeVirtues', v)}
+                            className={`px-2.5 py-1 text-xs font-medium rounded-md border cursor-pointer ${
+                              selected
+                                ? 'bg-[#16A34A] text-white border-[#16A34A]'
+                                : 'bg-white text-[#45464D] border-[#E2E8F0]'
+                            }`}
+                          >
+                            {v}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex gap-1.5 pt-1">
+                      <input
+                        type="text"
+                        value={customActiveVirtue}
+                        onChange={(e) => setCustomActiveVirtue(e.target.value)}
+                        placeholder="Outra virtude ativa do consultado..."
+                        className="flex-1 px-2.5 py-1 text-xs bg-white border border-[#CBD5E1] rounded"
+                      />
                       <button
-                        key={v}
                         type="button"
-                        onClick={() => toggleListValue('virtuesToAnchor', v)}
-                        className={`px-3 py-1 text-xs font-medium rounded-md border cursor-pointer ${
-                          selected
-                            ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                            : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0]'
+                        onClick={() => {
+                          if (!customActiveVirtue.trim()) return;
+                          toggleListValue('activeVirtues', customActiveVirtue.trim());
+                          setCustomActiveVirtue('');
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold bg-[#0F172A] text-white rounded cursor-pointer"
+                      >
+                        + Incluir
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Subgrupo B — Virtudes & Aspectos a Aprimorar */}
+                  <div className="space-y-2 p-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0]">
+                    <p className="text-xs font-semibold text-[#0F172A]">
+                      Virtudes &amp; Aspectos a Aprimorar (Ancoragem na Sessão)
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Array.from(
+                        new Set([...ANCHOR_VIRTUE_OPTIONS, ...(sheet.spiritualPsycho.virtuesToAnchor || [])])
+                      ).map((v) => {
+                        const selected = (sheet.spiritualPsycho.virtuesToAnchor || []).includes(v);
+                        return (
+                          <button
+                            key={`anchor-virtue-${v}`}
+                            type="button"
+                            onClick={() => toggleListValue('virtuesToAnchor', v)}
+                            className={`px-2.5 py-1 text-xs font-medium rounded-md border cursor-pointer ${
+                              selected
+                                ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                                : 'bg-white text-[#45464D] border-[#E2E8F0]'
+                            }`}
+                          >
+                            {v}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex gap-1.5 pt-1">
+                      <input
+                        type="text"
+                        value={customAnchorVirtue}
+                        onChange={(e) => setCustomAnchorVirtue(e.target.value)}
+                        placeholder="Outra virtude ou aspecto a aprimorar..."
+                        className="flex-1 px-2.5 py-1 text-xs bg-white border border-[#CBD5E1] rounded"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!customAnchorVirtue.trim()) return;
+                          toggleListValue('virtuesToAnchor', customAnchorVirtue.trim());
+                          setCustomAnchorVirtue('');
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold bg-[#0F172A] text-white rounded cursor-pointer"
+                      >
+                        + Incluir
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </AccordionSection>
+        )}
+
+        {/* Bloco 8: 15 Sistemas Orgânicos e 38 Órgãos / Glândulas (ANSAE) */}
+        {isDomainVisible('Órgãos') && (
+          <AccordionSection
+            number={8}
+            subtitle="Anatomia e Fisiologia Energética"
+            title="15 Sistemas Orgânicos e 38 Órgãos / Glândulas (ANSAE)"
+            badgeText={getSectionBadge(8)}
+            isOpen={accordionOpen[8]}
+            onToggle={() => toggleAccordion(8)}
+            activeContextCheck={activeDockContext === 'ansae_organs'}
+            onActivateContext={() => activateDockContext('ansae_organs')}
+          >
+            <div className="space-y-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+                <div className="flex items-center gap-2.5">
+                  <Activity className="w-5 h-5 text-[#B45309]" />
+                  <div>
+                    <p className="text-xs text-[#64748B]">
+                      Informe o % de Desequilíbrio e a Energia de Saúde em Ångströms (0 a 18.000 Å, passo 500). Valores &lt; 6.500 Å acionam o Protocolo Anti-Catarse automaticamente.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleFillHealthyDefaults}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#166534] bg-[#DCFCE7] border border-[#16A34A]/40 rounded-lg hover:bg-[#BBF7D0] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Preencher Padrão Saudável (9.500 Å)
+                  </button>
+                  <span
+                    className={`font-mono tabular-nums text-xs font-semibold ${
+                      affectedSystemsCount >= 3 || previewProtocol.riskTriggered
+                        ? 'text-[#BA1A1A]'
+                        : 'text-[#0F172A]'
+                    }`}
+                  >
+                    {imbalancedOrgansCount} órgão(s) · {affectedSystemsCount} sistema(s) em atenção
+                  </span>
+                </div>
+              </div>
+
+              {/* Legenda Faixas de Bovis */}
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span className="font-semibold text-[#64748B]">Indicador Bovis (Å):</span>
+                <span className="px-2 py-0.5 rounded border bg-[#BA1A1A]/10 text-[#93000A] border-[#BA1A1A]/40 font-medium">
+                  &lt; 6.500 Å · Alerta Crítico
+                </span>
+                <span className="px-2 py-0.5 rounded border bg-[#FEF3C7] text-[#92400E] border-[#D97706]/50 font-medium">
+                  6.500 Å · Limiar Mínimo
+                </span>
+                <span className="px-2 py-0.5 rounded border bg-[#DCFCE7] text-[#166534] border-[#16A34A]/40 font-medium">
+                  ≥ 7.000 Å · Equilíbrio
+                </span>
+              </div>
+
+              {/* Filter by System Sigla */}
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveSystemTab('ALL')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border cursor-pointer ${
+                    activeSystemTab === 'ALL'
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0]'
+                  }`}
+                >
+                  Todos os 15 Sistemas (38)
+                </button>
+                {SYSTEM_CODES_ORDER.map((code) => {
+                  const countInSys = sheet.organs.filter(
+                    (o) =>
+                      o.systemCode === code &&
+                      (o.isImbalanced ||
+                        (typeof o.healthEnergyAngstroms === 'number' && o.healthEnergyAngstroms < 6500))
+                  ).length;
+                  const sysEntry = allSystems.find((s) => s.systemCode === code);
+                  const sysAlert =
+                    Boolean(sysEntry?.isImbalanced) ||
+                    (typeof sysEntry?.healthEnergyAngstroms === 'number' &&
+                      sysEntry.healthEnergyAngstroms < 6500);
+                  const active = activeSystemTab === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setActiveSystemTab(code)}
+                      title={ANSAE_SYSTEMS_META[code]}
+                      className={`px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg border cursor-pointer ${
+                        active
+                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          : countInSys > 0 || sysAlert
+                          ? 'bg-[#BA1A1A]/8 text-[#BA1A1A] border-[#BA1A1A]/40'
+                          : 'bg-white text-[#45464D] border-[#E2E8F0] hover:border-[#D97706]'
+                      }`}
+                    >
+                      {code}
+                      {countInSys > 0 ? ` (${countInSys})` : ''}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* 15 Sistemas Orgânicos (Aferição Sistêmica) */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
+                    Bloco A · 15 Sistemas Orgânicos (Aferição Sistêmica ANSAE)
+                  </h3>
+                  <span className="text-[11px] text-[#64748B]">
+                    Registro direto de % Desequilíbrio e Energia de Saúde (Å)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {filteredSystems.map((sys) => {
+                    const band = getEnergyBandMeta(sys.healthEnergyAngstroms);
+                    const isAlert =
+                      sys.isImbalanced ||
+                      (typeof sys.healthEnergyAngstroms === 'number' &&
+                        sys.healthEnergyAngstroms < 6500);
+
+                    return (
+                      <div
+                        key={sys.systemCode}
+                        className={`p-3.5 rounded-xl border transition-colors space-y-2.5 ${
+                          band.cardBorderClass
+                            ? band.cardBorderClass
+                            : sys.isImbalanced
+                            ? 'bg-[#BA1A1A]/5 border-[#BA1A1A]/40'
+                            : 'bg-[#FAF8F5] border-[#E2E8F0]'
                         }`}
                       >
-                        {v}
-                      </button>
+                        <div className="flex items-start justify-between gap-2">
+                          <label className="flex items-start gap-2.5 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={sys.isImbalanced}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                updateSheetAndSync(
+                                  (prev) => ({
+                                    ...prev,
+                                    systems: (prev.systems || []).map((s) =>
+                                      s.systemCode === sys.systemCode
+                                        ? {
+                                            ...s,
+                                            isImbalanced: checked,
+                                            imbalancePercent:
+                                              checked && s.imbalancePercent === 0
+                                                ? 35
+                                                : checked
+                                                ? s.imbalancePercent
+                                                : 0,
+                                            durationValue:
+                                              checked && s.durationValue === 0
+                                                ? 7
+                                                : checked
+                                                ? s.durationValue
+                                                : 0,
+                                          }
+                                        : s
+                                    ),
+                                  }),
+                                  true,
+                                  false
+                                );
+                              }}
+                              className="w-4 h-4 mt-0.5 accent-[#0F172A] cursor-pointer"
+                            />
+                            <div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <p className="text-xs font-bold text-[#0F172A]">
+                                  [{sys.systemCode}] {sys.systemName}
+                                </p>
+                                {isHighlightedByAnamnesis([sys.systemName, sys.systemCode]) && (
+                                  <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40 rounded inline-flex items-center gap-1">
+                                    Sinalizado na Anamnese
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className={`inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border ${band.badgeClass}`}
+                                >
+                                  {band.label}
+                                </span>
+                                {typeof sys.healthEnergyAngstroms === 'number' && (
+                                  <span className="text-[10px] font-mono text-[#45464D]">
+                                    {formatAngstromsBR(sys.healthEnergyAngstroms)}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </label>
+                          {isAlert ? (
+                            <AlertTriangle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
+                          ) : (
+                            <CheckCircle2 className="w-4 h-4 text-[#94A3B8] shrink-0" />
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#E2E8F0]/80">
+                          <div>
+                            <label className="block text-[10px] text-[#64748B] mb-0.5">
+                              % Desequilíbrio
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              value={sys.imbalancePercent}
+                              onChange={(e) => {
+                                const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                                updateSheetAndSync(
+                                  (prev) => ({
+                                    ...prev,
+                                    systems: (prev.systems || []).map((s) =>
+                                      s.systemCode === sys.systemCode
+                                        ? {
+                                            ...s,
+                                            imbalancePercent: val,
+                                            isImbalanced: val > 0 ? true : s.isImbalanced,
+                                          }
+                                        : s
+                                    ),
+                                  }),
+                                  true,
+                                  false
+                                );
+                              }}
+                              className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-semibold text-[#0F172A] mb-0.5">
+                              Energia (Å)
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={18000}
+                              step={500}
+                              placeholder={sys.isImbalanced ? '6500' : '9500'}
+                              value={sys.healthEnergyAngstroms ?? ''}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                const parsed =
+                                  raw === ''
+                                    ? undefined
+                                    : Math.max(0, Math.min(18000, Number(raw)));
+                                updateSheetAndSync(
+                                  (prev) => ({
+                                    ...prev,
+                                    systems: (prev.systems || []).map((s) =>
+                                      s.systemCode === sys.systemCode
+                                        ? {
+                                            ...s,
+                                            healthEnergyAngstroms: Number.isNaN(parsed)
+                                              ? undefined
+                                              : parsed,
+                                          }
+                                        : s
+                                    ),
+                                  }),
+                                  true,
+                                  false
+                                );
+                              }}
+                              className={`w-full px-2 py-1 text-xs font-mono border rounded ${band.inputClass}`}
+                            />
+                          </div>
+                        </div>
+
+                        {sys.isImbalanced ? (
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10px] text-[#64748B] mb-0.5">Tempo</label>
+                              <input
+                                type="number"
+                                min={0}
+                                max={365}
+                                value={sys.durationValue}
+                                onChange={(e) => {
+                                  const val = Math.max(0, Number(e.target.value) || 0);
+                                  updateSheetAndSync(
+                                    (prev) => ({
+                                      ...prev,
+                                      systems: (prev.systems || []).map((s) =>
+                                        s.systemCode === sys.systemCode
+                                          ? { ...s, durationValue: val }
+                                          : s
+                                      ),
+                                    }),
+                                    true,
+                                    false
+                                  );
+                                }}
+                                className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] text-[#64748B] mb-0.5">Unidade</label>
+                              <select
+                                value={sys.durationUnit}
+                                onChange={(e) => {
+                                  const unit = e.target.value as 'h' | 'd' | 'm';
+                                  updateSheetAndSync(
+                                    (prev) => ({
+                                      ...prev,
+                                      systems: (prev.systems || []).map((s) =>
+                                        s.systemCode === sys.systemCode
+                                          ? { ...s, durationUnit: unit }
+                                          : s
+                                      ),
+                                    }),
+                                    true,
+                                    false
+                                  );
+                                }}
+                                className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
+                              >
+                                <option value="h">horas</option>
+                                <option value="d">dias</option>
+                                <option value="m">meses</option>
+                              </select>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateSheetAndSync(
+                                  (prev) => ({
+                                    ...prev,
+                                    systems: (prev.systems || []).map((s) =>
+                                      s.systemCode === sys.systemCode
+                                        ? { ...s, healthEnergyAngstroms: 9500 }
+                                        : s
+                                    ),
+                                  }),
+                                  true,
+                                  false
+                                )
+                              }
+                              className="text-[10px] font-semibold text-[#166534] hover:underline cursor-pointer"
+                            >
+                              Preencher Padrão Saudável (9.500 Å)
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 38 Órgãos e Glândulas Grid */}
+              <div className="space-y-3 pt-2 border-t border-[#E2E8F0]">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
+                    Bloco B · 38 Órgãos e Glândulas (Detalhamento Anatômico ANSAE)
+                  </h3>
+                  <span className="text-[11px] text-[#64748B]">
+                    Energia (Å) ao lado de % Desequilíbrio
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {filteredOrgans.map((organ) => {
+                    const band = getEnergyBandMeta(organ.healthEnergyAngstroms);
+                    const isAlert =
+                      organ.isImbalanced ||
+                      (typeof organ.healthEnergyAngstroms === 'number' &&
+                        organ.healthEnergyAngstroms < 6500);
+
+                    return (
+                      <div
+                        key={organ.id}
+                        className={`p-3.5 rounded-xl border transition-colors space-y-2.5 ${
+                          band.cardBorderClass
+                            ? band.cardBorderClass
+                            : organ.isImbalanced
+                            ? 'bg-[#BA1A1A]/5 border-[#BA1A1A]/40'
+                            : 'bg-[#FAF8F5] border-[#E2E8F0]'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <label className="flex items-start gap-2.5 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={organ.isImbalanced}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                updateSheetAndSync(
+                                  (prev) => ({
+                                    ...prev,
+                                    organs: prev.organs.map((o) =>
+                                      o.id === organ.id
+                                        ? {
+                                            ...o,
+                                            isImbalanced: checked,
+                                            imbalancePercent:
+                                              checked && o.imbalancePercent === 0
+                                                ? 35
+                                                : checked
+                                                ? o.imbalancePercent
+                                                : 0,
+                                            durationValue:
+                                              checked && o.durationValue === 0
+                                                ? 7
+                                                : checked
+                                                ? o.durationValue
+                                                : 0,
+                                          }
+                                        : o
+                                    ),
+                                  }),
+                                  true,
+                                  false
+                                );
+                              }}
+                              className="w-4 h-4 mt-0.5 accent-[#0F172A] cursor-pointer"
+                            />
+                            <div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <p className="text-xs font-bold text-[#0F172A]">{organ.organName}</p>
+                                {isHighlightedByAnamnesis([organ.organName, organ.systemName, organ.systemCode]) && (
+                                  <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40 rounded inline-flex items-center gap-1">
+                                    Sinalizado na Anamnese
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[11px] font-mono text-[#64748B]">
+                                {organ.systemCode} · {organ.systemName}
+                              </p>
+                              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className={`inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border ${band.badgeClass}`}
+                                >
+                                  {band.label}
+                                </span>
+                                {typeof organ.healthEnergyAngstroms === 'number' && (
+                                  <span className="text-[10px] font-mono text-[#45464D]">
+                                    {formatAngstromsBR(organ.healthEnergyAngstroms)}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </label>
+                          {isAlert ? (
+                            <AlertTriangle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
+                          ) : (
+                            <CheckCircle2 className="w-4 h-4 text-[#94A3B8] shrink-0" />
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#E2E8F0]/80">
+                          <div>
+                            <label className="block text-[10px] text-[#64748B] mb-0.5">
+                              % Desequilíbrio
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              value={organ.imbalancePercent}
+                              onChange={(e) => {
+                                const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                                updateSheetAndSync(
+                                  (prev) => ({
+                                    ...prev,
+                                    organs: prev.organs.map((o) =>
+                                      o.id === organ.id
+                                        ? {
+                                            ...o,
+                                            imbalancePercent: val,
+                                            isImbalanced: val > 0 ? true : o.isImbalanced,
+                                          }
+                                        : o
+                                    ),
+                                  }),
+                                  true,
+                                  false
+                                );
+                              }}
+                              className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-semibold text-[#0F172A] mb-0.5">
+                              Energia (Å)
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={18000}
+                              step={500}
+                              placeholder={organ.isImbalanced ? '6500' : '9500'}
+                              value={organ.healthEnergyAngstroms ?? ''}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                const parsed =
+                                  raw === ''
+                                    ? undefined
+                                    : Math.max(0, Math.min(18000, Number(raw)));
+                                updateSheetAndSync(
+                                  (prev) => ({
+                                    ...prev,
+                                    organs: prev.organs.map((o) =>
+                                      o.id === organ.id
+                                        ? {
+                                            ...o,
+                                            healthEnergyAngstroms: Number.isNaN(parsed)
+                                              ? undefined
+                                              : parsed,
+                                          }
+                                        : o
+                                    ),
+                                  }),
+                                  true,
+                                  false
+                                );
+                              }}
+                              className={`w-full px-2 py-1 text-xs font-mono border rounded ${band.inputClass}`}
+                            />
+                          </div>
+                        </div>
+
+                        {organ.isImbalanced ? (
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10px] text-[#64748B] mb-0.5">Tempo</label>
+                              <input
+                                type="number"
+                                min={0}
+                                max={365}
+                                value={organ.durationValue}
+                                onChange={(e) => {
+                                  const val = Math.max(0, Number(e.target.value) || 0);
+                                  updateSheetAndSync(
+                                    (prev) => ({
+                                      ...prev,
+                                      organs: prev.organs.map((o) =>
+                                        o.id === organ.id ? { ...o, durationValue: val } : o
+                                      ),
+                                    }),
+                                    true,
+                                    false
+                                  );
+                                }}
+                                className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] text-[#64748B] mb-0.5">Unidade</label>
+                              <select
+                                value={organ.durationUnit}
+                                onChange={(e) => {
+                                  const unit = e.target.value as 'h' | 'd' | 'm';
+                                  updateSheetAndSync(
+                                    (prev) => ({
+                                      ...prev,
+                                      organs: prev.organs.map((o) =>
+                                        o.id === organ.id ? { ...o, durationUnit: unit } : o
+                                      ),
+                                    }),
+                                    true,
+                                    false
+                                  );
+                                }}
+                                className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
+                              >
+                                <option value="h">horas</option>
+                                <option value="d">dias</option>
+                                <option value="m">meses</option>
+                              </select>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateSheetAndSync(
+                                  (prev) => ({
+                                    ...prev,
+                                    organs: prev.organs.map((o) =>
+                                      o.id === organ.id ? { ...o, healthEnergyAngstroms: 9500 } : o
+                                    ),
+                                  }),
+                                  true,
+                                  false
+                                )
+                              }
+                              className="text-[10px] font-semibold text-[#166534] hover:underline cursor-pointer"
+                            >
+                              Preencher Padrão Saudável (9.500 Å)
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
               </div>
             </div>
-          )}
-        </div>
+          </AccordionSection>
+        )}
       </div>
-
-      {/* Full-Width Section: 15 Sistemas Orgânicos & 38 Órgãos/Glândulas (ANSAE) */}
-      {isDomainVisible('Órgãos') && (
-        <section
-          onClick={() => activateDockContext('ansae_organs')}
-          onFocusCapture={() => activateDockContext('ansae_organs')}
-          className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-6 transition-colors ${
-            activeDockContext === 'ansae_organs' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-          }`}
-        >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
-            <div className="flex items-center gap-2.5">
-              <Activity className="w-5 h-5 text-[#B45309]" />
-              <div>
-                <h2 className="font-serif text-xl font-bold text-[#0F172A]">
-                  15 Sistemas Orgânicos e 38 Órgãos / Glândulas (ANSAE)
-                </h2>
-                <p className="text-xs text-[#64748B]">
-                  Informe o % de Desequilíbrio e a Energia de Saúde em Ångströms (0 a 18.000 Å, passo 500). Valores &lt; 6.500 Å acionam o Protocolo Anti-Catarse automaticamente.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleFillHealthyDefaults}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#166534] bg-[#DCFCE7] border border-[#16A34A]/40 rounded-lg hover:bg-[#BBF7D0] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Preencher Padrão Saudável (9.500 Å)
-              </button>
-              <span
-                className={`font-mono tabular-nums text-xs font-semibold ${
-                  affectedSystemsCount >= 3 || previewProtocol.riskTriggered
-                    ? 'text-[#BA1A1A]'
-                    : 'text-[#0F172A]'
-                }`}
-              >
-                {imbalancedOrgansCount} órgão(s) · {affectedSystemsCount} sistema(s) em atenção
-              </span>
-            </div>
-          </div>
-
-          {/* Legenda Faixas de Bovis */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="font-semibold text-[#64748B]">Indicador Bovis (Å):</span>
-            <span className="px-2 py-0.5 rounded border bg-[#BA1A1A]/10 text-[#93000A] border-[#BA1A1A]/40 font-medium">
-              &lt; 6.500 Å · Alerta Crítico
-            </span>
-            <span className="px-2 py-0.5 rounded border bg-[#FEF3C7] text-[#92400E] border-[#D97706]/50 font-medium">
-              6.500 Å · Limiar Mínimo
-            </span>
-            <span className="px-2 py-0.5 rounded border bg-[#DCFCE7] text-[#166534] border-[#16A34A]/40 font-medium">
-              ≥ 7.000 Å · Equilíbrio
-            </span>
-          </div>
-
-          {/* Filter by System Sigla */}
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveSystemTab('ALL')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg border cursor-pointer ${
-                activeSystemTab === 'ALL'
-                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                  : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0]'
-              }`}
-            >
-              Todos os 15 Sistemas (38)
-            </button>
-            {SYSTEM_CODES_ORDER.map((code) => {
-              const countInSys = sheet.organs.filter(
-                (o) =>
-                  o.systemCode === code &&
-                  (o.isImbalanced ||
-                    (typeof o.healthEnergyAngstroms === 'number' && o.healthEnergyAngstroms < 6500))
-              ).length;
-              const sysEntry = allSystems.find((s) => s.systemCode === code);
-              const sysAlert =
-                Boolean(sysEntry?.isImbalanced) ||
-                (typeof sysEntry?.healthEnergyAngstroms === 'number' &&
-                  sysEntry.healthEnergyAngstroms < 6500);
-              const active = activeSystemTab === code;
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setActiveSystemTab(code)}
-                  title={ANSAE_SYSTEMS_META[code]}
-                  className={`px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg border cursor-pointer ${
-                    active
-                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                      : countInSys > 0 || sysAlert
-                      ? 'bg-[#BA1A1A]/8 text-[#BA1A1A] border-[#BA1A1A]/40'
-                      : 'bg-white text-[#45464D] border-[#E2E8F0] hover:border-[#D97706]'
-                  }`}
-                >
-                  {code}
-                  {countInSys > 0 ? ` (${countInSys})` : ''}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 15 Sistemas Orgânicos (Aferição Sistêmica) */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
-                Bloco A · 15 Sistemas Orgânicos (Aferição Sistêmica ANSAE)
-              </h3>
-              <span className="text-[11px] text-[#64748B]">
-                Registro direto de % Desequilíbrio e Energia de Saúde (Å)
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {filteredSystems.map((sys) => {
-                const band = getEnergyBandMeta(sys.healthEnergyAngstroms);
-                const isAlert =
-                  sys.isImbalanced ||
-                  (typeof sys.healthEnergyAngstroms === 'number' &&
-                    sys.healthEnergyAngstroms < 6500);
-
-                return (
-                  <div
-                    key={sys.systemCode}
-                    className={`p-3.5 rounded-xl border transition-colors space-y-2.5 ${
-                      band.cardBorderClass
-                        ? band.cardBorderClass
-                        : sys.isImbalanced
-                        ? 'bg-[#BA1A1A]/5 border-[#BA1A1A]/40'
-                        : 'bg-[#FAF8F5] border-[#E2E8F0]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <label className="flex items-start gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={sys.isImbalanced}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            updateSheetAndSync(
-                              (prev) => ({
-                                ...prev,
-                                systems: (prev.systems || []).map((s) =>
-                                  s.systemCode === sys.systemCode
-                                    ? {
-                                        ...s,
-                                        isImbalanced: checked,
-                                        imbalancePercent:
-                                          checked && s.imbalancePercent === 0
-                                            ? 35
-                                            : checked
-                                            ? s.imbalancePercent
-                                            : 0,
-                                        durationValue:
-                                          checked && s.durationValue === 0
-                                            ? 7
-                                            : checked
-                                            ? s.durationValue
-                                            : 0,
-                                      }
-                                    : s
-                                ),
-                              }),
-                              true,
-                              false
-                            );
-                          }}
-                          className="w-4 h-4 mt-0.5 accent-[#0F172A] cursor-pointer"
-                        />
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="text-xs font-bold text-[#0F172A]">
-                              [{sys.systemCode}] {sys.systemName}
-                            </p>
-                            {isHighlightedByAnamnesis([sys.systemName, sys.systemCode]) && (
-                              <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40 rounded inline-flex items-center gap-1">
-                                Sinalizado na Anamnese
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={`inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border ${band.badgeClass}`}
-                            >
-                              {band.label}
-                            </span>
-                            {typeof sys.healthEnergyAngstroms === 'number' && (
-                              <span className="text-[10px] font-mono text-[#45464D]">
-                                {formatAngstromsBR(sys.healthEnergyAngstroms)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </label>
-                      {isAlert ? (
-                        <AlertTriangle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
-                      ) : (
-                        <CheckCircle2 className="w-4 h-4 text-[#94A3B8] shrink-0" />
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#E2E8F0]/80">
-                      <div>
-                        <label className="block text-[10px] text-[#64748B] mb-0.5">
-                          % Desequilíbrio
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          value={sys.imbalancePercent}
-                          onChange={(e) => {
-                            const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                            updateSheetAndSync(
-                              (prev) => ({
-                                ...prev,
-                                systems: (prev.systems || []).map((s) =>
-                                  s.systemCode === sys.systemCode
-                                    ? {
-                                        ...s,
-                                        imbalancePercent: val,
-                                        isImbalanced: val > 0 ? true : s.isImbalanced,
-                                      }
-                                    : s
-                                ),
-                              }),
-                              true,
-                              false
-                            );
-                          }}
-                          className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] font-semibold text-[#0F172A] mb-0.5">
-                          Energia (Å)
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={18000}
-                          step={500}
-                          placeholder={sys.isImbalanced ? '6500' : '9500'}
-                          value={sys.healthEnergyAngstroms ?? ''}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            const parsed =
-                              raw === ''
-                                ? undefined
-                                : Math.max(0, Math.min(18000, Number(raw)));
-                            updateSheetAndSync(
-                              (prev) => ({
-                                ...prev,
-                                systems: (prev.systems || []).map((s) =>
-                                  s.systemCode === sys.systemCode
-                                    ? {
-                                        ...s,
-                                        healthEnergyAngstroms: Number.isNaN(parsed)
-                                          ? undefined
-                                          : parsed,
-                                      }
-                                    : s
-                                ),
-                              }),
-                              true,
-                              false
-                            );
-                          }}
-                          className={`w-full px-2 py-1 text-xs font-mono border rounded ${band.inputClass}`}
-                        />
-                      </div>
-                    </div>
-
-                    {sys.isImbalanced ? (
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-[10px] text-[#64748B] mb-0.5">Tempo</label>
-                          <input
-                            type="number"
-                            min={0}
-                            max={365}
-                            value={sys.durationValue}
-                            onChange={(e) => {
-                              const val = Math.max(0, Number(e.target.value) || 0);
-                              updateSheetAndSync(
-                                (prev) => ({
-                                  ...prev,
-                                  systems: (prev.systems || []).map((s) =>
-                                    s.systemCode === sys.systemCode
-                                      ? { ...s, durationValue: val }
-                                      : s
-                                  ),
-                                }),
-                                true,
-                                false
-                              );
-                            }}
-                            className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-[#64748B] mb-0.5">Unidade</label>
-                          <select
-                            value={sys.durationUnit}
-                            onChange={(e) => {
-                              const unit = e.target.value as 'h' | 'd' | 'm';
-                              updateSheetAndSync(
-                                (prev) => ({
-                                  ...prev,
-                                  systems: (prev.systems || []).map((s) =>
-                                    s.systemCode === sys.systemCode
-                                      ? { ...s, durationUnit: unit }
-                                      : s
-                                  ),
-                                }),
-                                true,
-                                false
-                              );
-                            }}
-                            className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
-                          >
-                            <option value="h">horas</option>
-                            <option value="d">dias</option>
-                            <option value="m">meses</option>
-                          </select>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateSheetAndSync(
-                              (prev) => ({
-                                ...prev,
-                                systems: (prev.systems || []).map((s) =>
-                                  s.systemCode === sys.systemCode
-                                    ? { ...s, healthEnergyAngstroms: 9500 }
-                                    : s
-                                ),
-                              }),
-                              true,
-                              false
-                            )
-                          }
-                          className="text-[10px] font-semibold text-[#166534] hover:underline cursor-pointer"
-                        >
-                          Preencher Padrão Saudável (9.500 Å)
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 38 Órgãos e Glândulas Grid */}
-          <div className="space-y-3 pt-2 border-t border-[#E2E8F0]">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
-                Bloco B · 38 Órgãos e Glândulas (Detalhamento Anatômico ANSAE)
-              </h3>
-              <span className="text-[11px] text-[#64748B]">
-                Energia (Å) ao lado de % Desequilíbrio
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {filteredOrgans.map((organ) => {
-                const band = getEnergyBandMeta(organ.healthEnergyAngstroms);
-                const isAlert =
-                  organ.isImbalanced ||
-                  (typeof organ.healthEnergyAngstroms === 'number' &&
-                    organ.healthEnergyAngstroms < 6500);
-
-                return (
-                  <div
-                    key={organ.id}
-                    className={`p-3.5 rounded-xl border transition-colors space-y-2.5 ${
-                      band.cardBorderClass
-                        ? band.cardBorderClass
-                        : organ.isImbalanced
-                        ? 'bg-[#BA1A1A]/5 border-[#BA1A1A]/40'
-                        : 'bg-[#FAF8F5] border-[#E2E8F0]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <label className="flex items-start gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={organ.isImbalanced}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            updateSheetAndSync(
-                              (prev) => ({
-                                ...prev,
-                                organs: prev.organs.map((o) =>
-                                  o.id === organ.id
-                                    ? {
-                                        ...o,
-                                        isImbalanced: checked,
-                                        imbalancePercent:
-                                          checked && o.imbalancePercent === 0
-                                            ? 35
-                                            : checked
-                                            ? o.imbalancePercent
-                                            : 0,
-                                        durationValue:
-                                          checked && o.durationValue === 0
-                                            ? 7
-                                            : checked
-                                            ? o.durationValue
-                                            : 0,
-                                      }
-                                    : o
-                                ),
-                              }),
-                              true,
-                              false
-                            );
-                          }}
-                          className="w-4 h-4 mt-0.5 accent-[#0F172A] cursor-pointer"
-                        />
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="text-xs font-bold text-[#0F172A]">{organ.organName}</p>
-                            {isHighlightedByAnamnesis([organ.organName, organ.systemName, organ.systemCode]) && (
-                              <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40 rounded inline-flex items-center gap-1">
-                                Sinalizado na Anamnese
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] font-mono text-[#64748B]">
-                            {organ.systemCode} · {organ.systemName}
-                          </p>
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={`inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border ${band.badgeClass}`}
-                            >
-                              {band.label}
-                            </span>
-                            {typeof organ.healthEnergyAngstroms === 'number' && (
-                              <span className="text-[10px] font-mono text-[#45464D]">
-                                {formatAngstromsBR(organ.healthEnergyAngstroms)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </label>
-                      {isAlert ? (
-                        <AlertTriangle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
-                      ) : (
-                        <CheckCircle2 className="w-4 h-4 text-[#94A3B8] shrink-0" />
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#E2E8F0]/80">
-                      <div>
-                        <label className="block text-[10px] text-[#64748B] mb-0.5">
-                          % Desequilíbrio
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          value={organ.imbalancePercent}
-                          onChange={(e) => {
-                            const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                            updateSheetAndSync(
-                              (prev) => ({
-                                ...prev,
-                                organs: prev.organs.map((o) =>
-                                  o.id === organ.id
-                                    ? {
-                                        ...o,
-                                        imbalancePercent: val,
-                                        isImbalanced: val > 0 ? true : o.isImbalanced,
-                                      }
-                                    : o
-                                ),
-                              }),
-                              true,
-                              false
-                            );
-                          }}
-                          className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] font-semibold text-[#0F172A] mb-0.5">
-                          Energia (Å)
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={18000}
-                          step={500}
-                          placeholder={organ.isImbalanced ? '6500' : '9500'}
-                          value={organ.healthEnergyAngstroms ?? ''}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            const parsed =
-                              raw === ''
-                                ? undefined
-                                : Math.max(0, Math.min(18000, Number(raw)));
-                            updateSheetAndSync(
-                              (prev) => ({
-                                ...prev,
-                                organs: prev.organs.map((o) =>
-                                  o.id === organ.id
-                                    ? {
-                                        ...o,
-                                        healthEnergyAngstroms: Number.isNaN(parsed)
-                                          ? undefined
-                                          : parsed,
-                                      }
-                                    : o
-                                ),
-                              }),
-                              true,
-                              false
-                            );
-                          }}
-                          className={`w-full px-2 py-1 text-xs font-mono border rounded ${band.inputClass}`}
-                        />
-                      </div>
-                    </div>
-
-                    {organ.isImbalanced ? (
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-[10px] text-[#64748B] mb-0.5">Tempo</label>
-                          <input
-                            type="number"
-                            min={0}
-                            max={365}
-                            value={organ.durationValue}
-                            onChange={(e) => {
-                              const val = Math.max(0, Number(e.target.value) || 0);
-                              updateSheetAndSync(
-                                (prev) => ({
-                                  ...prev,
-                                  organs: prev.organs.map((o) =>
-                                    o.id === organ.id ? { ...o, durationValue: val } : o
-                                  ),
-                                }),
-                                true,
-                                false
-                              );
-                            }}
-                            className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-[#64748B] mb-0.5">Unidade</label>
-                          <select
-                            value={organ.durationUnit}
-                            onChange={(e) => {
-                              const unit = e.target.value as 'h' | 'd' | 'm';
-                              updateSheetAndSync(
-                                (prev) => ({
-                                  ...prev,
-                                  organs: prev.organs.map((o) =>
-                                    o.id === organ.id ? { ...o, durationUnit: unit } : o
-                                  ),
-                                }),
-                                true,
-                                false
-                              );
-                            }}
-                            className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
-                          >
-                            <option value="h">horas</option>
-                            <option value="d">dias</option>
-                            <option value="m">meses</option>
-                          </select>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateSheetAndSync(
-                              (prev) => ({
-                                ...prev,
-                                organs: prev.organs.map((o) =>
-                                  o.id === organ.id ? { ...o, healthEnergyAngstroms: 9500 } : o
-                                ),
-                              }),
-                              true,
-                              false
-                            )
-                          }
-                          className="text-[10px] font-semibold text-[#166534] hover:underline cursor-pointer"
-                        >
-                          Preencher Padrão Saudável (9.500 Å)
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Escala Subjetiva de Percepção do Consulente (0 a 10) */}
       <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-4">
@@ -3879,6 +4227,20 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
 
                 <button
                   type="button"
+                  onClick={() => setIsDockSectorsDrawerOpen((v) => !v)}
+                  title="Seleção rápida de setores (múltipla escolha)"
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold rounded border transition-colors cursor-pointer whitespace-nowrap ${
+                    dockSelectedSectorIndices.length > 0 || isDockSectorsDrawerOpen
+                      ? 'bg-[#D97706] text-white border-[#F59E0B]'
+                      : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <span>Setores ({dockSelectedSectorIndices.length})</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => toggleExpandedSafe(true)}
                   title="Expandir biômetro na tela"
                   aria-label="Expandir biômetro na tela"
@@ -3900,6 +4262,180 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </button>
               </div>
             </div>
+
+            {/* Collapsible Dock Sectors Selection Drawer */}
+            {isDockSectorsDrawerOpen && (
+              <div className="bg-[#FAF8F5] border-b border-[#E2E8F0] p-3 sm:p-4 space-y-3 shrink-0 shadow-inner">
+                <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Compass className="w-4 h-4 text-[#B45309]" />
+                    <h3 className="font-serif text-xs font-bold text-[#0F172A] truncate">
+                      Seleção Rápida de Setores — {activeDockBiometer.name}
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {dockSelectedSectorIndices.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setDockSelectedSectorIndices([])}
+                        className="text-[10px] font-semibold text-[#BA1A1A] hover:underline cursor-pointer"
+                      >
+                        Desmarcar Todos
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsDockSectorsDrawerOpen(false)}
+                      className="text-[11px] text-[#64748B] hover:text-[#0F172A] cursor-pointer font-bold px-1.5"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                {/* Quick Search */}
+                <div>
+                  <input
+                    type="text"
+                    value={dockSectorSearchQuery}
+                    onChange={(e) => setDockSectorSearchQuery(e.target.value)}
+                    placeholder="Filtrar setores..."
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                  />
+                </div>
+
+                {/* Pill Buttons Grid */}
+                <div className="max-h-36 overflow-y-auto flex flex-wrap gap-1.5 p-1">
+                  {(() => {
+                    const ov = biometerOverrides[activeDockBiometer.id];
+                    const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+                    const query = dockSectorSearchQuery.toLowerCase().trim();
+                    return items.map((item, idx) => {
+                      if (query && !item.toLowerCase().includes(query)) return null;
+                      const selected = dockSelectedSectorIndices.includes(idx);
+                      return (
+                        <button
+                          key={`dock-sec-${idx}-${item}`}
+                          type="button"
+                          onClick={() => {
+                            setDockSelectedSectorIndices((prev) =>
+                              prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+                            );
+                          }}
+                          className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                            selected
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-white text-[#45464D] border-[#CBD5E1] hover:border-[#D97706]'
+                          }`}
+                        >
+                          {item}
+                        </button>
+                      );
+                    });
+                  })()}
+                </div>
+
+                {/* Custom Complement Input */}
+                <div className="flex gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={dockCustomComplement}
+                    onChange={(e) => setDockCustomComplement(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const ov = biometerOverrides[activeDockBiometer.id];
+                        const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+                        const names = dockSelectedSectorIndices.map((i) => items[i]).filter(Boolean);
+                        let combined = names.join(', ');
+                        if (dockCustomComplement.trim()) {
+                          combined = combined ? `${combined} | Obs: ${dockCustomComplement.trim()}` : dockCustomComplement.trim();
+                        }
+                        if (!combined) return;
+                        handleRecordBiometerReading(activeDockBiometer, combined);
+                        setDockRecordedNotice(`✓ Registrado: "${combined}"`);
+                        setDockSelectedSectorIndices([]);
+                        setDockCustomComplement('');
+                        setIsDockSectorsDrawerOpen(false);
+                        setTimeout(() => setDockRecordedNotice(null), 3500);
+                      }
+                    }}
+                    placeholder="Outro achado nesta prancha..."
+                    className="flex-1 px-2.5 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded-lg"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ov = biometerOverrides[activeDockBiometer.id];
+                      const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+                      const names = dockSelectedSectorIndices.map((i) => items[i]).filter(Boolean);
+                      let combined = names.join(', ');
+                      if (dockCustomComplement.trim()) {
+                        combined = combined ? `${combined} | Obs: ${dockCustomComplement.trim()}` : dockCustomComplement.trim();
+                      }
+                      if (!combined) return;
+                      handleRecordBiometerReading(activeDockBiometer, combined);
+                      setDockRecordedNotice(`✓ Registrado: "${combined}"`);
+                      setDockSelectedSectorIndices([]);
+                      setDockCustomComplement('');
+                      setIsDockSectorsDrawerOpen(false);
+                      setTimeout(() => setDockRecordedNotice(null), 3500);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold bg-[#0F172A] text-white rounded-lg cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+
+                {/* Summary & Confirmation Button */}
+                <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
+                  <div>
+                    <p className="text-[10px] text-[#64748B]">Itens selecionados:</p>
+                    <p className="text-xs font-bold text-[#0F172A] max-w-[240px] sm:max-w-md truncate">
+                      {(() => {
+                        const ov = biometerOverrides[activeDockBiometer.id];
+                        const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+                        const names = dockSelectedSectorIndices.map((i) => items[i]).filter(Boolean);
+                        let combined = names.join(', ');
+                        if (dockCustomComplement.trim()) {
+                          combined = combined ? `${combined} | Obs: ${dockCustomComplement.trim()}` : dockCustomComplement.trim();
+                        }
+                        return combined || 'Nenhum item selecionado';
+                      })()}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ov = biometerOverrides[activeDockBiometer.id];
+                      const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+                      const names = dockSelectedSectorIndices.map((i) => items[i]).filter(Boolean);
+                      let combined = names.join(', ');
+                      if (dockCustomComplement.trim()) {
+                        combined = combined ? `${combined} | Obs: ${dockCustomComplement.trim()}` : dockCustomComplement.trim();
+                      }
+                      if (!combined) return;
+                      handleRecordBiometerReading(activeDockBiometer, combined);
+                      setDockRecordedNotice(`✓ Registrado com sucesso: "${combined}"`);
+                      setDockSelectedSectorIndices([]);
+                      setDockCustomComplement('');
+                      setIsDockSectorsDrawerOpen(false);
+                      setTimeout(() => setDockRecordedNotice(null), 3500);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <Check className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    ✓ Registrar Leitura na Ficha
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {dockRecordedNotice && (
+              <div className="px-3 py-1 bg-[#FEF3C7] border-b border-[#F59E0B]/40 text-[#B45309] text-xs font-semibold text-center shrink-0">
+                {dockRecordedNotice}
+              </div>
+            )}
 
             {/* Mobile/Tablet Horizontal Related Shortcuts Strip */}
             {shortcutBiometers.length > 1 && (
@@ -3925,27 +4461,176 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               </div>
             )}
 
-            {/* HD Biometer Prancha Display - Portrait Centralizada com Largura Total */}
+            {/* Half-Scan Mode Controls & Prancha Display */}
+            {activeDockResolvedImgUrl && !dockImgError && (
+              <div className="px-3 py-2 bg-[#FAF8F5] border-b border-[#E2E8F0] space-y-2.5 shrink-0">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  {/* View Mode Pills */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <div
+                      role="group"
+                      aria-label="Modo de visualização da prancha no dock"
+                      className="inline-flex items-center bg-white border border-[#CBD5E1] rounded-lg p-0.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setDockViewMode('full')}
+                        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                          dockViewMode === 'full'
+                            ? 'bg-[#0F172A] text-white'
+                            : 'text-[#64748B] hover:text-[#0F172A]'
+                        }`}
+                      >
+                        Inteiro
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDockViewMode('half-1')}
+                        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                          dockViewMode === 'half-1'
+                            ? 'bg-[#B45309] text-white'
+                            : 'text-[#64748B] hover:text-[#0F172A]'
+                        }`}
+                      >
+                        Metade 1
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDockViewMode('half-2')}
+                        className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                          dockViewMode === 'half-2'
+                            ? 'bg-[#B45309] text-white'
+                            : 'text-[#64748B] hover:text-[#0F172A]'
+                        }`}
+                      >
+                        Metade 2
+                      </button>
+                    </div>
+
+                    {dockIsCircularImage && dockViewMode === 'full' && (
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-50 border border-amber-200 text-[11px] font-semibold text-[#92400E]">
+                        Circular 1:1
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Split Orientation Toggle */}
+                  <div
+                    role="group"
+                    aria-label="Orientação do corte em metades"
+                    className="inline-flex items-center gap-1 bg-white border border-[#CBD5E1] rounded-lg p-0.5 self-start sm:self-auto"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setDockSplitOrientation('lr')}
+                      className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-colors cursor-pointer ${
+                        dockSplitOrientation === 'lr'
+                          ? 'bg-[#FEF3C7] text-[#92400E]'
+                          : 'text-[#64748B] hover:text-[#0F172A]'
+                      }`}
+                    >
+                      <Columns2 className="w-3 h-3 shrink-0" />
+                      Esquerda / Direita
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDockSplitOrientation('tb')}
+                      className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-colors cursor-pointer ${
+                        dockSplitOrientation === 'tb'
+                          ? 'bg-[#FEF3C7] text-[#92400E]'
+                          : 'text-[#64748B] hover:text-[#0F172A]'
+                      }`}
+                    >
+                      <Rows2 className="w-3 h-3 shrink-0" />
+                      Superior / Inferior
+                    </button>
+                  </div>
+                </div>
+
+                {dockViewMode !== 'full' && (
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/95 border border-[#D97706]/30 text-[11px] font-semibold text-[#92400E] shadow-xs">
+                    <span>
+                      {dockViewMode === 'half-1'
+                        ? dockSplitOrientation === 'lr'
+                          ? 'Varredura Ampliada · Metade 1/2 (Esquerda)'
+                          : 'Varredura Ampliada · Metade 1/2 (Superior)'
+                        : dockSplitOrientation === 'lr'
+                        ? 'Varredura Ampliada · Metade 2/2 (Direita)'
+                        : 'Varredura Ampliada · Metade 2/2 (Inferior)'}
+                    </span>
+                    <span className="font-mono text-[10px] text-[#64748B]">185% · +10% margem</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* HD Biometer Prancha Display */}
             <div
+              ref={dockStageRef}
               onDoubleClick={() => toggleExpandedSafe(true)}
               onTouchEnd={(e) => handlePranchaTouchEnd(e, true)}
-              className="w-full flex items-center justify-center overflow-hidden px-2 py-1.5 bg-[#FAF8F5] cursor-zoom-in select-none"
+              className={`w-full flex items-center justify-center overflow-hidden px-2 py-1.5 bg-[#FAF8F5] cursor-zoom-in select-none ${
+                dockViewMode !== 'full'
+                  ? dockSplitOrientation === 'tb'
+                    ? 'overflow-x-auto overflow-y-hidden'
+                    : 'overflow-hidden'
+                  : 'overflow-hidden max-h-[34dvh]'
+              }`}
               title="Duplo toque ou duplo clique para ampliar na tela"
             >
               {activeDockResolvedImgUrl && !dockImgError ? (
-                <img
-                  key={`dock-img-${activeDockBiometer.id}`}
-                  src={activeDockResolvedImgUrl}
-                  alt={activeDockBiometer.name}
-                  onError={() => {
-                    if (!dockImgFallbackTried) {
-                      setDockImgFallbackTried(true);
-                    } else {
-                      setDockImgError(true);
-                    }
-                  }}
-                  className="w-full max-w-[96vw] h-auto max-h-[34dvh] object-contain mx-auto block select-none pointer-events-none drop-shadow-sm rounded"
-                />
+                dockViewMode === 'full' ? (
+                  <img
+                    key={`dock-img-${activeDockBiometer.id}`}
+                    src={activeDockResolvedImgUrl}
+                    alt={activeDockBiometer.name}
+                    onLoad={(e) => {
+                      const img = e.currentTarget;
+                      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                        setDockNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+                      }
+                    }}
+                    onError={() => {
+                      if (!dockImgFallbackTried) {
+                        setDockImgFallbackTried(true);
+                      } else {
+                        setDockImgError(true);
+                      }
+                    }}
+                    className="w-full max-w-[96vw] h-auto max-h-[32dvh] object-contain mx-auto block select-none pointer-events-none drop-shadow-sm rounded"
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: `${dockHalfScanMetrics.frameW}px`,
+                      height: `${dockHalfScanMetrics.frameH}px`,
+                    }}
+                    className="relative overflow-hidden rounded-lg bg-white border border-[#E2E8F0] shadow-inner flex items-center justify-center shrink-0 mx-auto"
+                  >
+                    <div
+                      style={{
+                        width: `${dockHalfScanMetrics.baseW}px`,
+                        height: `${dockHalfScanMetrics.baseH}px`,
+                        transform: `translate(${dockHalfScanMetrics.tx}, ${dockHalfScanMetrics.ty}) scale(${dockHalfScanMetrics.scale})`,
+                        transformOrigin: 'center center',
+                      }}
+                      className="transition-transform duration-300 ease-out flex items-center justify-center shrink-0"
+                    >
+                      <img
+                        key={`${activeDockBiometer.id}-half`}
+                        src={activeDockResolvedImgUrl}
+                        alt={activeDockBiometer.name}
+                        onLoad={(e) => {
+                          const img = e.currentTarget;
+                          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                            setDockNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+                          }
+                        }}
+                        className="w-full h-full object-contain select-none"
+                      />
+                    </div>
+                  </div>
+                )
               ) : (
                 <div className="text-center space-y-1 px-4 py-6">
                   <p className="text-xs font-semibold text-[#0F172A]">{activeDockBiometer.name}</p>
@@ -3955,6 +4640,44 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Quick-Cycle Action Button Directly Below Board */}
+            {activeDockResolvedImgUrl && !dockImgError && (
+              <div className="px-3 py-2 bg-[#FAF8F5] border-t border-[#E2E8F0] shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCycleDockViewMode}
+                  className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border transition-all duration-200 cursor-pointer ${
+                    dockViewMode === 'full'
+                      ? dockIsCircularImage
+                        ? 'bg-[#B45309] text-white border-[#B45309] ring-2 ring-[#F59E0B]/35 shadow-sm hover:bg-[#92400E]'
+                        : 'bg-[#0F172A] text-white border-[#0F172A] hover:bg-[#1E293B]'
+                      : dockViewMode === 'half-1'
+                      ? 'bg-[#B45309] text-white border-[#B45309] shadow-sm hover:bg-[#92400E]'
+                      : 'bg-[#0F172A] text-white border-[#0F172A] hover:bg-[#1E293B]'
+                  }`}
+                >
+                  {dockViewMode === 'full' && (
+                    <>
+                      <Maximize2 className="w-4 h-4 shrink-0" />
+                      <span>Ampliar Metade 1/2 para Pendular</span>
+                    </>
+                  )}
+                  {dockViewMode === 'half-1' && (
+                    <>
+                      <span>Próxima Metade (2/2)</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" />
+                    </>
+                  )}
+                  {dockViewMode === 'half-2' && (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                      <span>Concluir Varredura (Visão Completa)</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
 
             {/* Active Quantum Witness Footer at the base of the biometer board */}
             <div className="px-3 sm:px-5 py-1.5 bg-[#0F172A]/95 text-white border-t border-[#D97706]/40 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">

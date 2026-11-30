@@ -338,8 +338,15 @@ function buildFallbackChakraAuraHabitsText(
     sheet.auricField.excessColors
   );
 
+  const hasNoMissing = sheet.auricField.missingColors.some((c) => /nenhuma cor em falta/i.test(c));
+  const hasNoExcess = sheet.auricField.excessColors.some((c) => /nenhuma cor em excesso/i.test(c));
+
   const missingColorsText =
-    colorCorrelation.missingMappings.length > 0
+    hasNoMissing && hasNoExcess
+      ? 'Harmonia cromática plena (nenhuma cor em falta ou em excesso).'
+      : hasNoMissing
+      ? 'Nenhuma cor em falta (espectro suprido).'
+      : colorCorrelation.missingMappings.length > 0
       ? `Cores que nutrem ${isPet ? 'o campo do pet' : 'seu campo'} e chakras neste ciclo: ${colorCorrelation.missingMappings.join(
           ', '
         )}. ${
@@ -350,7 +357,9 @@ function buildFallbackChakraAuraHabitsText(
       : '';
 
   const excessColorsText =
-    colorCorrelation.excessMappings.length > 0
+    !(hasNoMissing && hasNoExcess) && hasNoExcess
+      ? 'Nenhuma cor em excesso (sem sobrecargas cromáticas).'
+      : !(hasNoMissing && hasNoExcess) && colorCorrelation.excessMappings.length > 0
       ? `Cores e centros em excesso que pedem desaceleração e limpeza: ${colorCorrelation.excessMappings.join(
           ', '
         )} (${colorCorrelation.summaryText}).`
@@ -944,7 +953,14 @@ export async function downloadTherapistDocx(
       }),
       new TableRow({
         children: [
-          buildTableCell('Virtudes a Ancorar', true),
+          buildTableCell('Virtudes Ativas (Potenciais)', true),
+          buildTableCell(`${sheet.spiritualPsycho.activeVirtues?.length || 0} selecionada(s)`),
+          buildTableCell(sheet.spiritualPsycho.activeVirtues?.join(', ') || 'Coragem, Discernimento'),
+        ],
+      }),
+      new TableRow({
+        children: [
+          buildTableCell('Virtudes & Aspectos a Aprimorar (Ancorados)', true),
           buildTableCell(`${sheet.spiritualPsycho.virtuesToAnchor.length} selecionada(s)`),
           buildTableCell(sheet.spiritualPsycho.virtuesToAnchor.join(', ') || 'Serenidade'),
         ],
@@ -2251,7 +2267,8 @@ export async function downloadTherapistPdf(
         ...sheet.spiritualPsycho.karmicCommitments,
       ].join('; ') || 'Sem registros densos',
     ],
-    ['Virtudes a Ancorar', sheet.spiritualPsycho.virtuesToAnchor.join(', ') || 'Serenidade'],
+    ['Virtudes Ativas (Potenciais)', sheet.spiritualPsycho.activeVirtues?.join(', ') || 'Coragem, Discernimento'],
+    ['Virtudes & Aspectos a Aprimorar (Ancorados)', sheet.spiritualPsycho.virtuesToAnchor.join(', ') || 'Serenidade'],
     ['Mesa Radiônica Indicada', sheet.spiritualPsycho.recommendedRadionicBoard],
   ]);
 
@@ -2742,6 +2759,12 @@ export function buildWhatsAppShareUrl(
     }`,
     missingColors
       ? `*Cores da Aura para nutrir ${isPet ? 'o campo do pet' : 'seu campo'}:* ${missingColors}`
+      : '',
+    sheet.spiritualPsycho.activeVirtues?.length
+      ? `*Virtudes Ativas do Consultado (Potenciais a Favor):* ${sheet.spiritualPsycho.activeVirtues.join(', ')}`
+      : '',
+    sheet.spiritualPsycho.virtuesToAnchor.length
+      ? `*Virtudes &amp; Aspectos a Aprimorar (Ancorados na Mesa):* ${sheet.spiritualPsycho.virtuesToAnchor.join(', ')}`
       : '',
     remediesSummary
       ? `*Remédios Sutis em apoio vibracional à distância:* ${remediesSummary} _(apoio complementar — nunca suspenda medicações prescritas pelo ${

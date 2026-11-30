@@ -413,7 +413,12 @@ export function createDefaultAnsaeRhenSheet(
       spiritualDisturbances: fromRoom?.sensitivity.interferenceTypes || [],
       implantsDetected: [],
       karmicCommitments: [],
-      virtuesToAnchor: ['Serenidade', 'Discernimento', 'Vitalidade'],
+      activeVirtues:
+        (fromRoom?.sensitivity as any)?.activeVirtues || ['Coragem', 'Discernimento', 'Resiliência'],
+      virtuesToAnchor:
+        (fromRoom?.sensitivity as any)?.virtuesToAnchor ||
+        (fromRoom?.sensitivity as any)?.virtues ||
+        ['Serenidade', 'Perdão', 'Vitalidade'],
       recommendedRadionicBoard:
         bovis < 6500
           ? 'Mesa de Assepsia & Blindagem Anti-Catarse'
