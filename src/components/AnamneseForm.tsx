@@ -699,10 +699,17 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
       if (err instanceof DOMException && err.name === 'AbortError') {
         setCopilotError(AUDIO_CONNECTION_FALLBACK_MSG);
       } else {
-        setCopilotNeedsApiKey(isMissingGeminiApiKeyError(err));
-        setCopilotError(
-          err instanceof Error && err.message ? err.message : AUDIO_CONNECTION_FALLBACK_MSG
-        );
+        const needsKey = isMissingGeminiApiKeyError(err);
+        setCopilotNeedsApiKey(needsKey);
+        if (needsKey) {
+          setCopilotError(
+            'Chave API Gemini não configurada ou inválida. Preencha sua chave em Minha Clínica / Perfil → Chave API Gemini para ativar a Escuta Ativa e Análise IA.'
+          );
+        } else {
+          setCopilotError(
+            err instanceof Error && err.message ? err.message : AUDIO_CONNECTION_FALLBACK_MSG
+          );
+        }
       }
     } finally {
       window.clearTimeout(timeoutId);

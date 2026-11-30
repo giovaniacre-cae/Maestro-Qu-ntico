@@ -1,4 +1,3 @@
-import { GoogleGenAI } from '@google/genai';
 import { CopilotAnalysisResult, InteragentType } from '../types/quantum';
 import { FollowUpCategory } from './storage';
 
@@ -75,6 +74,14 @@ export interface FollowUpAnalysisResult {
 
 export const GEMINI_API_KEY_STORAGE_KEY = 'maestro_gemini_api_key';
 export const OPEN_PROFILE_MODAL_EVENT = 'maestro_open_profile_modal';
+export const GEMINI_API_KEY_UPDATED_EVENT = 'maestro_gemini_api_key_updated';
+
+export const PRIMARY_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+];
 
 export function openProfileModalForApiKey(): void {
   if (typeof window === 'undefined') return;
@@ -86,48 +93,34 @@ export function openProfileModalForApiKey(): void {
 export class MissingGeminiApiKeyError extends Error {
   constructor() {
     super(
-      'Chave API Gemini não configurada. Preencha sua chave em Minha Clínica / Perfil → Chave API Gemini para ativar a Escuta Ativa e Análise IA.'
+      'Chave API Gemini não configurada ou inválida. Preencha sua chave em Minha Clínica / Perfil → Chave API Gemini para ativar a Escuta Ativa e Análise IA.'
     );
     this.name = 'MissingGeminiApiKeyError';
   }
 }
 
+function isAbortError(err: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) return true;
+  return err instanceof DOMException && err.name === 'AbortError';
+}
+
+function isAuthKeyError(err: unknown): boolean {
+  if (err instanceof MissingGeminiApiKeyError) return true;
+  const msg = err instanceof Error ? err.message : String(err);
+  const code = (err as { code?: number })?.code;
+  if (code === 400 && /API_KEY|key/i.test(msg)) return true;
+  if (code === 401 || code === 403) return true;
+  return /API_KEY_INVALID|PERMISSION_DENIED|API key not valid|consumer invalid|\b401\b|\b403\b/i.test(msg);
+}
+
 export function isMissingGeminiApiKeyError(err: unknown): boolean {
   if (err instanceof MissingGeminiApiKeyError) return true;
-  if (err instanceof Error) {
-    return (
-      err.name === 'MissingGeminiApiKeyError' ||
-      /Chave API Gemini/i.test(err.message) ||
-      /API_KEY_INVALID|PERMISSION_DENIED|API key not valid/i.test(err.message)
-    );
-  }
-  return false;
+  return isAuthKeyError(err);
 }
 
 export function normalizeAudioBlobMimeType(blobOrMime: Blob | string): string {
-  const raw = typeof blobOrMime === 'string' ? blobOrMime : blobOrMime.type || '';
-  const base = raw.split(';')[0]?.trim().toLowerCase() || '';
-
-  const aliases: Record<string, string> = {
-    'audio/ogg': 'audio/ogg',
-    'application/ogg': 'audio/ogg',
-    'audio/opus': 'audio/ogg',
-    'audio/mpeg': 'audio/mp3',
-    'audio/mp3': 'audio/mp3',
-    'audio/mp4': 'audio/mp4',
-    'audio/x-m4a': 'audio/mp4',
-    'audio/m4a': 'audio/mp4',
-    'video/mp4': 'audio/mp4',
-    'audio/wav': 'audio/wav',
-    'audio/x-wav': 'audio/wav',
-    'audio/wave': 'audio/wav',
-    'audio/webm': 'audio/webm',
-    'video/webm': 'audio/webm',
-    'audio/aac': 'audio/aac',
-    'audio/flac': 'audio/flac',
-  };
-
-  return aliases[base] || base || 'audio/webm';
+  const raw = typeof blobOrMime === 'string' ? blobOrMime : blobOrMime?.type || '';
+  return (raw || 'audio/webm').split(';')[0].trim() || 'audio/webm';
 }
 
 export function blobToCleanBase64(blob: Blob): Promise<string> {
@@ -167,10 +160,6 @@ export function normalizeBirthDateInput(rawDate?: string): string {
   return '';
 }
 
-export const PRIMARY_GEMINI_MODEL = 'gemini-flash-latest';
-export const FALLBACK_GEMINI_MODEL = 'gemini-flash-lite-latest';
-export const GEMINI_API_KEY_UPDATED_EVENT = 'maestro_gemini_api_key_updated';
-
 function sanitizeApiKeyCandidate(raw?: string): string {
   const cleaned = (raw || '').trim().replace(/['"]/g, '');
   if (!cleaned || cleaned === 'MY_GEMINI_API_KEY') {
@@ -183,12 +172,13 @@ export function getClientGeminiApiKey(): string {
   let storedKey = '';
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
-      const rawStored = window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY);
-      if (rawStored) {
-        storedKey = rawStored.trim().replace(/['"]/g, '');
-        if (storedKey === 'MY_GEMINI_API_KEY') {
-          storedKey = '';
-        }
+      const rawStored =
+        window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY) ||
+        window.localStorage.getItem('maestro_gemini_api_key') ||
+        '';
+      storedKey = rawStored.trim().replace(/['"]/g, '');
+      if (storedKey === 'MY_GEMINI_API_KEY') {
+        storedKey = '';
       }
     }
   } catch {
@@ -211,7 +201,7 @@ export function getClientGeminiApiKey(): string {
     envKey = '';
   }
 
-  return storedKey || viteKey || envKey || '';
+  return (storedKey || viteKey || envKey || '').trim().replace(/['"]/g, '');
 }
 
 export function saveClientGeminiApiKey(value: string): string {
@@ -231,101 +221,119 @@ export function saveClientGeminiApiKey(value: string): string {
   return cleaned;
 }
 
-function requireDirectGeminiClient(): GoogleGenAI {
-  let apiKey = '';
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const rawStored = window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY);
-      if (rawStored) {
-        const cleaned = rawStored.trim().replace(/['"]/g, '');
-        if (cleaned && cleaned !== 'MY_GEMINI_API_KEY') {
-          apiKey = cleaned;
-        }
-      }
+export interface GeminiRestPart {
+  text?: string;
+  inlineData?: {
+    mimeType: string;
+    data: string;
+  };
+}
+
+async function callDirectGeminiRest(
+  model: string,
+  apiKey: string,
+  parts: GeminiRestPart[],
+  signal?: AbortSignal
+): Promise<string> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    model
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const body = {
+    contents: [
+      {
+        parts,
+      },
+    ],
+    generationConfig: {
+      responseMimeType: 'application/json',
+    },
+  };
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    let parsed: { error?: { message?: string; code?: number; status?: string } } | undefined;
+    try {
+      parsed = JSON.parse(errorText);
+    } catch {
+      // not JSON
     }
-  } catch {
-    // Ignore storage read error
+    const status = response.status;
+    const message =
+      parsed?.error?.message ||
+      `Erro na API Gemini (HTTP ${status}): ${errorText.slice(0, 200)}`;
+    const err = new Error(message);
+    (err as { code?: number }).code = parsed?.error?.code || status;
+    (err as { status?: string }).status = parsed?.error?.status || '';
+    throw err;
   }
 
-  if (!apiKey) {
-    apiKey = getClientGeminiApiKey();
+  const data = await response.json();
+  const candidate = data.candidates?.[0];
+  const text =
+    candidate?.content?.parts
+      ?.map((p: { text?: string }) => p.text)
+      .filter(Boolean)
+      .join('\n') || '';
+
+  if (!text) {
+    throw new Error('A API do Gemini retornou uma resposta sem conteúdo textual.');
   }
 
+  return cleanModelJsonText(text);
+}
+
+async function generateJsonWithDirectRestFallback(
+  parts: GeminiRestPart[],
+  signal?: AbortSignal
+): Promise<string> {
+  const apiKey = getClientGeminiApiKey();
   if (!apiKey) {
     throw new MissingGeminiApiKeyError();
   }
-  return new GoogleGenAI({ apiKey });
-}
 
-function isAbortError(err: unknown, signal?: AbortSignal): boolean {
-  if (signal?.aborted) return true;
-  return err instanceof DOMException && err.name === 'AbortError';
-}
+  const modelsToTry = Array.from(new Set(GEMINI_FALLBACK_MODELS));
+  let lastError: unknown = null;
 
-function isAuthKeyError(err: unknown): boolean {
-  const msg = err instanceof Error ? err.message : String(err);
-  return /API_KEY_INVALID|PERMISSION_DENIED|API key not valid|\b401\b|\b403\b/i.test(msg);
-}
-
-async function generateJsonWithGeminiFallback(
-  ai: GoogleGenAI,
-  contents: unknown,
-  signal?: AbortSignal
-): Promise<string> {
-  const callModel = async (
-    model: string,
-    useZeroThinkingBudget: boolean
-  ): Promise<string> => {
-    const response = await ai.models.generateContent({
-      model,
-      contents: contents as any,
-      config: {
-        ...(useZeroThinkingBudget
-          ? { thinkingConfig: { thinkingBudget: 0 } }
-          : {}),
-        responseMimeType: 'application/json',
-        abortSignal: signal,
-      },
-    });
-    return cleanModelJsonText(response.text);
-  };
-
-  const tryModelWithThinkingFallback = async (model: string): Promise<string> => {
+  for (let i = 0; i < modelsToTry.length; i++) {
+    const model = modelsToTry[i];
     try {
-      return await callModel(model, true);
+      return await callDirectGeminiRest(model, apiKey, parts, signal);
     } catch (err) {
+      lastError = err;
       if (isAbortError(err, signal) || isAuthKeyError(err)) {
         throw err;
       }
       const msg = err instanceof Error ? err.message : String(err);
-      if (/thinking/i.test(msg)) {
-        return await callModel(model, false);
+      const code = (err as { code?: number })?.code;
+      const isNotFoundOrUnavailable =
+        code === 404 ||
+        code === 503 ||
+        /404|503|NOT_FOUND|UNAVAILABLE|overloaded|high demand/i.test(msg);
+
+      if (isNotFoundOrUnavailable && i < modelsToTry.length - 1) {
+        console.warn(
+          `[Gemini REST] Modelo ${model} retornou indisponibilidade/404. Tentando próximo modelo (${modelsToTry[i + 1]}):`,
+          msg
+        );
+        continue;
       }
-      throw err;
-    }
-  };
-
-  try {
-    return await tryModelWithThinkingFallback(PRIMARY_GEMINI_MODEL);
-  } catch (primaryErr) {
-    if (isAbortError(primaryErr, signal) || isAuthKeyError(primaryErr)) {
-      throw primaryErr;
-    }
-
-    console.warn(
-      `[Gemini] Erro de disponibilidade/cota no modelo principal (${PRIMARY_GEMINI_MODEL}). Acionando fallback automático para (${FALLBACK_GEMINI_MODEL}):`,
-      primaryErr
-    );
-
-    try {
-      return await tryModelWithThinkingFallback(FALLBACK_GEMINI_MODEL);
-    } catch (fallbackErr) {
-      if (isAbortError(fallbackErr, signal) || isAuthKeyError(fallbackErr)) {
-        throw fallbackErr;
+      if (i === modelsToTry.length - 1) {
+        throw err;
       }
-      throw fallbackErr;
     }
   }
+
+  throw lastError || new Error('Todas as tentativas de chamada aos modelos Gemini falharam.');
 }
 
 function cleanModelJsonText(raw?: string): string {
@@ -421,7 +429,6 @@ export async function extractAnamnesisFromTextWithGemini(options: {
     typeof mainComplaint === 'string' && mainComplaint.trim() ? mainComplaint.trim() : '';
   const isPet = interagentType === 'pet';
 
-  const directAi = requireDirectGeminiClient();
   const complaintContext = cleanComplaint
     ? `\nQueixa/Foco Principal já informado pelo terapeuta: "${cleanComplaint}".`
     : '';
@@ -454,7 +461,13 @@ Extraia todos os campos da Ficha de Anamnese mencionados no relato (use "" quand
   }
 }`;
 
-  const jsonText = await generateJsonWithGeminiFallback(directAi, prompt, signal);
+  const parts: GeminiRestPart[] = [
+    {
+      text: prompt,
+    },
+  ];
+
+  const jsonText = await generateJsonWithDirectRestFallback(parts, signal);
   if (!jsonText) {
     throw new Error('O Gemini retornou uma resposta vazia ao analisar a transcrição da anamnese.');
   }
@@ -473,9 +486,8 @@ export async function extractAnamnesisFromAudioBlob(
     throw new Error('Nenhum áudio válido foi gravado para extração.');
   }
 
-  const directAi = requireDirectGeminiClient();
+  const cleanMime = (recordedBlob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
   const audioBase64 = await blobToCleanBase64(recordedBlob);
-  const mimeType = (recordedBlob.type || '').split(';')[0] || 'audio/webm';
 
   const runTextResilienceIfAvailable = async (
     audioErr: unknown
@@ -547,19 +559,17 @@ Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura exata:
 }`;
 
   try {
-    const jsonText = await generateJsonWithGeminiFallback(
-      directAi,
-      [
-        {
-          inlineData: {
-            data: audioBase64,
-            mimeType,
-          },
+    const parts: GeminiRestPart[] = [
+      {
+        inlineData: {
+          mimeType: cleanMime,
+          data: audioBase64,
         },
-        { text: prompt },
-      ],
-      signal
-    );
+      },
+      { text: prompt },
+    ];
+
+    const jsonText = await generateJsonWithDirectRestFallback(parts, signal);
     if (!jsonText) {
       throw new Error('O Gemini retornou uma resposta vazia ao transcrever o áudio.');
     }
@@ -587,9 +597,8 @@ export async function analyzeFollowUpAudioWithGemini(
   const { file, mimeType, patientName, category, activeGraphics, clinicalContext, signal } =
     input;
 
-  const directAi = requireDirectGeminiClient();
+  const cleanMime = (file.type || mimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
   const audioBase64 = await blobToCleanBase64(file);
-  const normalizedMime = (file.type || '').split(';')[0] || (mimeType || '').split(';')[0] || 'audio/webm';
 
   const categoryLabelMap: Record<FollowUpCategory, string> = {
     sonho: 'Sonho / Simbologia Onírica',
@@ -642,19 +651,17 @@ Execute duas etapas e retorne EXCLUSIVAMENTE um JSON válido com estas três cha
   "patientFeedbackMessage": "Mensagem acolhedora, tranquilizadora e humanizada pronta para enviar ao paciente via WhatsApp (sem asteriscos ou markdown)."
 }`;
 
-  const jsonText = await generateJsonWithGeminiFallback(
-    directAi,
-    [
-      {
-        inlineData: {
-          data: audioBase64,
-          mimeType: normalizedMime,
-        },
+  const parts: GeminiRestPart[] = [
+    {
+      inlineData: {
+        mimeType: cleanMime,
+        data: audioBase64,
       },
-      { text: prompt },
-    ],
-    signal
-  );
+    },
+    { text: prompt },
+  ];
+
+  const jsonText = await generateJsonWithDirectRestFallback(parts, signal);
   if (!jsonText) {
     throw new Error('O Gemini retornou uma resposta vazia ao transcrever o áudio do diário.');
   }
@@ -671,7 +678,6 @@ export async function analyzeFollowUpTextWithGemini(
 ): Promise<FollowUpAnalysisResult> {
   const { patientName, category, narrative, activeGraphics, clinicalContext, signal } = input;
 
-  const directAi = requireDirectGeminiClient();
   const graphicsText =
     activeGraphics.length > 0
       ? activeGraphics.join(', ')
@@ -720,7 +726,11 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas duas chaves:
   "patientFeedbackMessage": "Devolutiva acolhedora, tranquilizadora e humanizada pronta para enviar ao paciente por WhatsApp (sem asteriscos)."
 }`;
 
-  const jsonText = await generateJsonWithGeminiFallback(directAi, prompt, signal);
+  const parts: GeminiRestPart[] = [
+    { text: prompt },
+  ];
+
+  const jsonText = await generateJsonWithDirectRestFallback(parts, signal);
   if (!jsonText) {
     throw new Error('O Gemini retornou uma resposta vazia ao analisar o relato.');
   }
