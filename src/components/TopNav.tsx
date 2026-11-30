@@ -19,6 +19,7 @@ import {
   getProfessionalProfile,
   importFullBackup,
 } from '../utils/storage';
+import { OPEN_PROFILE_MODAL_EVENT } from '../utils/geminiAudio';
 import { ProfessionalProfileModal } from './ProfessionalProfileModal';
 
 interface TopNavProps {
@@ -45,6 +46,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 }) => {
   const [profile, setProfile] = useState<ProfessionalProfile>(() => getProfessionalProfile());
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [focusApiKeyOnOpen, setFocusApiKeyOnOpen] = useState(false);
   const [isBackupMenuOpen, setIsBackupMenuOpen] = useState(false);
   const [restoreMode, setRestoreMode] = useState<BackupRestoreMode>('merge');
   const [isRestoring, setIsRestoring] = useState(false);
@@ -60,11 +62,19 @@ export const TopNav: React.FC<TopNavProps> = ({
     const syncProfile = () => {
       setProfile(getProfessionalProfile());
     };
+    const handleOpenProfile = (event: Event) => {
+      const customEvt = event as CustomEvent<{ focusApiKey?: boolean }>;
+      setIsBackupMenuOpen(false);
+      setFocusApiKeyOnOpen(Boolean(customEvt.detail?.focusApiKey));
+      setIsProfileModalOpen(true);
+    };
     window.addEventListener(PROFESSIONAL_PROFILE_UPDATED_EVENT, syncProfile);
     window.addEventListener(BACKUP_RESTORED_EVENT, syncProfile);
+    window.addEventListener(OPEN_PROFILE_MODAL_EVENT, handleOpenProfile);
     return () => {
       window.removeEventListener(PROFESSIONAL_PROFILE_UPDATED_EVENT, syncProfile);
       window.removeEventListener(BACKUP_RESTORED_EVENT, syncProfile);
+      window.removeEventListener(OPEN_PROFILE_MODAL_EVENT, handleOpenProfile);
     };
   }, []);
 
@@ -364,7 +374,11 @@ export const TopNav: React.FC<TopNavProps> = ({
 
       <ProfessionalProfileModal
         isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
+        focusApiKey={focusApiKeyOnOpen}
+        onClose={() => {
+          setIsProfileModalOpen(false);
+          setFocusApiKeyOnOpen(false);
+        }}
       />
     </>
   );

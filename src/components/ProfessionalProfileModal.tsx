@@ -2,7 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Building2,
   Check,
+  Eye,
+  EyeOff,
   ImageUp,
+  KeyRound,
   Palette,
   RotateCcw,
   Trash2,
@@ -16,10 +19,15 @@ import {
   resetProfessionalProfile,
   saveProfessionalProfile,
 } from '../utils/storage';
+import {
+  getClientGeminiApiKey,
+  saveClientGeminiApiKey,
+} from '../utils/geminiAudio';
 
 interface ProfessionalProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
+  focusApiKey?: boolean;
 }
 
 interface PalettePreset {
@@ -110,8 +118,11 @@ async function resizeLogoFileToPngDataUrl(file: File): Promise<string> {
 export const ProfessionalProfileModal: React.FC<ProfessionalProfileModalProps> = ({
   isOpen,
   onClose,
+  focusApiKey = false,
 }) => {
   const [form, setForm] = useState<ProfessionalProfile>(() => getProfessionalProfile());
+  const [geminiApiKey, setGeminiApiKey] = useState<string>(() => getClientGeminiApiKey());
+  const [showApiKey, setShowApiKey] = useState<boolean>(false);
   const [logoProcessing, setLogoProcessing] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -120,13 +131,22 @@ export const ProfessionalProfileModal: React.FC<ProfessionalProfileModalProps> =
   } | null>(null);
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const apiKeyInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setForm(getProfessionalProfile());
+    setGeminiApiKey(getClientGeminiApiKey());
+    setShowApiKey(false);
     setConfirmingReset(false);
     setFeedback(null);
-  }, [isOpen]);
+    if (focusApiKey) {
+      window.setTimeout(() => {
+        apiKeyInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        apiKeyInputRef.current?.focus();
+      }, 120);
+    }
+  }, [isOpen, focusApiKey]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -182,6 +202,7 @@ export const ProfessionalProfileModal: React.FC<ProfessionalProfileModalProps> =
     e.preventDefault();
     try {
       const saved = saveProfessionalProfile(form);
+      saveClientGeminiApiKey(geminiApiKey);
       setForm(saved);
       onClose();
     } catch (err) {
@@ -216,7 +237,7 @@ export const ProfessionalProfileModal: React.FC<ProfessionalProfileModalProps> =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0F172A]/60 backdrop-blur-xs"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-[#0F172A]/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="professional-profile-title"
@@ -420,6 +441,43 @@ export const ProfessionalProfileModal: React.FC<ProfessionalProfileModalProps> =
                     className="w-full px-3 py-2 text-sm bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#B45309]"
                   />
                 </label>
+
+                <div className="sm:col-span-2 pt-3 mt-1 border-t border-[#E2E8F0] space-y-1.5">
+                  <label
+                    htmlFor="clinicGeminiApiKey"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
+                    <span>Chave API Gemini (Ativa Escuta Ativa &amp; Análise IA)</span>
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      ref={apiKeyInputRef}
+                      id="clinicGeminiApiKey"
+                      type={showApiKey ? 'text' : 'password'}
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={geminiApiKey}
+                      onChange={(e) => {
+                        setGeminiApiKey(e.target.value);
+                        setFeedback(null);
+                      }}
+                      placeholder="Cole sua chave Gemini (ex.: AIza...)"
+                      className="w-full pl-3 pr-10 py-2 text-sm font-mono bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#B45309]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowApiKey((prev) => !prev)}
+                      aria-label={showApiKey ? 'Ocultar chave API' : 'Mostrar chave API'}
+                      className="absolute right-2.5 p-1 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                    >
+                      {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#64748B] leading-relaxed">
+                    Armazenada localmente neste navegador (<code className="font-mono">localStorage</code>) para executar transcrição de áudio e análises clínicas diretamente no cliente, mesmo em hospedagens estáticas.
+                  </p>
+                </div>
               </div>
             </section>
 

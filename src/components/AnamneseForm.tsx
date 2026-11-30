@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Bot,
   Check,
+  KeyRound,
   Mic,
   Pause,
   PawPrint,
@@ -28,7 +29,11 @@ import { formatInteragentDisplayLabel, isPetInteragent } from '../utils/antiCath
 import {
   extractAnamnesisFromAudioBlob,
   extractAnamnesisFromTextWithGemini,
+  GEMINI_API_KEY_UPDATED_EVENT,
   GeminiAudioExtractionResult,
+  getClientGeminiApiKey,
+  isMissingGeminiApiKeyError,
+  openProfileModalForApiKey,
 } from '../utils/geminiAudio';
 
 interface AnamneseFormProps {
@@ -117,6 +122,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
     anamnesis.copilotAnalysis || null
   );
   const [copilotError, setCopilotError] = useState<string | null>(null);
+  const [copilotNeedsApiKey, setCopilotNeedsApiKey] = useState<boolean>(false);
   const [micStatusNote, setMicStatusNote] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
@@ -153,6 +159,22 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
     setTranscript(anamnesis.sessionTranscript || '');
     setCopilotAnalysis(anamnesis.copilotAnalysis || null);
   }, [anamnesis.id, anamnesis.sessionTranscript, anamnesis.copilotAnalysis]);
+
+  useEffect(() => {
+    const handleApiKeyUpdated = () => {
+      if (getClientGeminiApiKey()) {
+        setCopilotError(null);
+        setCopilotNeedsApiKey(false);
+        setSuccessNotice(
+          'Chave API Gemini salva! Clique em "Reprocessar Áudio com IA" ou "Finalizar & Extrair Dados para Anamnese".'
+        );
+      }
+    };
+    window.addEventListener(GEMINI_API_KEY_UPDATED_EVENT, handleApiKeyUpdated);
+    return () => {
+      window.removeEventListener(GEMINI_API_KEY_UPDATED_EVENT, handleApiKeyUpdated);
+    };
+  }, []);
 
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | null = null;
@@ -385,6 +407,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
   const startRecording = async () => {
     setCopilotError(null);
+    setCopilotNeedsApiKey(false);
     setMicStatusNote(null);
     setSuccessNotice(null);
 
@@ -629,6 +652,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
   const processCapturedDataWithAI = async (blobToProcess: Blob | null, textFallback: string) => {
     setIsAnalyzing(true);
     setCopilotError(null);
+    setCopilotNeedsApiKey(false);
     setMicStatusNote(null);
     setSuccessNotice(null);
 
@@ -675,6 +699,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
       if (err instanceof DOMException && err.name === 'AbortError') {
         setCopilotError(AUDIO_CONNECTION_FALLBACK_MSG);
       } else {
+        setCopilotNeedsApiKey(isMissingGeminiApiKeyError(err));
         setCopilotError(
           err instanceof Error && err.message ? err.message : AUDIO_CONNECTION_FALLBACK_MSG
         );
@@ -1308,9 +1333,23 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
           )}
 
           {copilotError && (
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FEF2F2] border border-[#BA1A1A]/40 text-xs text-[#93000A]">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{copilotError}</span>
+            <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#BA1A1A]/40 text-xs text-[#93000A] space-y-2.5">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{copilotError}</span>
+              </div>
+              {copilotNeedsApiKey && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => openProfileModalForApiKey()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    Configurar Chave API agora
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

@@ -73,8 +73,36 @@ export interface FollowUpAnalysisResult {
   patientFeedbackMessage: string;
 }
 
-const SINGLE_REQUEST_BASE64_LIMIT = 650_000;
-const CHUNK_BASE64_SIZE = 320_000;
+export const GEMINI_API_KEY_STORAGE_KEY = 'maestro_gemini_api_key';
+export const OPEN_PROFILE_MODAL_EVENT = 'maestro_open_profile_modal';
+
+export function openProfileModalForApiKey(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(OPEN_PROFILE_MODAL_EVENT, { detail: { focusApiKey: true } })
+  );
+}
+
+export class MissingGeminiApiKeyError extends Error {
+  constructor() {
+    super(
+      'Chave API Gemini não configurada. Preencha sua chave em Minha Clínica / Perfil → Chave API Gemini para ativar a Escuta Ativa e Análise IA.'
+    );
+    this.name = 'MissingGeminiApiKeyError';
+  }
+}
+
+export function isMissingGeminiApiKeyError(err: unknown): boolean {
+  if (err instanceof MissingGeminiApiKeyError) return true;
+  if (err instanceof Error) {
+    return (
+      err.name === 'MissingGeminiApiKeyError' ||
+      /Chave API Gemini/i.test(err.message) ||
+      /API_KEY_INVALID|PERMISSION_DENIED|API key not valid/i.test(err.message)
+    );
+  }
+  return false;
+}
 
 export function normalizeAudioBlobMimeType(blobOrMime: Blob | string): string {
   const raw = typeof blobOrMime === 'string' ? blobOrMime : blobOrMime.type || '';
@@ -139,31 +167,69 @@ export function normalizeBirthDateInput(rawDate?: string): string {
   return '';
 }
 
-function getClientGeminiApiKey(): string {
-  let envKey = '';
+export const GEMINI_API_KEY_UPDATED_EVENT = 'maestro_gemini_api_key_updated';
+
+function sanitizeApiKeyCandidate(raw?: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed || trimmed === 'MY_GEMINI_API_KEY') {
+    return '';
+  }
+  return trimmed;
+}
+
+export function getClientGeminiApiKey(): string {
+  let storedKey = '';
   try {
-    envKey = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
+    if (typeof window !== 'undefined' && window.localStorage) {
+      storedKey = sanitizeApiKeyCandidate(
+        window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY) || ''
+      );
+    }
   } catch {
-    envKey = '';
+    storedKey = '';
   }
 
   let viteKey = '';
   try {
-    viteKey = import.meta.env.VITE_GEMINI_API_KEY || '';
+    viteKey = sanitizeApiKeyCandidate(import.meta.env.VITE_GEMINI_API_KEY || '');
   } catch {
     viteKey = '';
   }
 
-  const chosen = (envKey || viteKey || '').trim();
-  if (!chosen || chosen === 'MY_GEMINI_API_KEY') {
-    return '';
+  let envKey = '';
+  try {
+    envKey = sanitizeApiKeyCandidate(
+      process.env.GEMINI_API_KEY || process.env.API_KEY || ''
+    );
+  } catch {
+    envKey = '';
   }
-  return chosen;
+
+  return storedKey || viteKey || envKey || '';
 }
 
-function createDirectGeminiClient(): GoogleGenAI | null {
+export function saveClientGeminiApiKey(value: string): string {
+  const trimmed = value.trim();
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      if (trimmed) {
+        window.localStorage.setItem(GEMINI_API_KEY_STORAGE_KEY, trimmed);
+      } else {
+        window.localStorage.removeItem(GEMINI_API_KEY_STORAGE_KEY);
+      }
+      window.dispatchEvent(new CustomEvent(GEMINI_API_KEY_UPDATED_EVENT));
+    }
+  } catch {
+    // Ignore storage write restrictions
+  }
+  return trimmed;
+}
+
+function requireDirectGeminiClient(): GoogleGenAI {
   const apiKey = getClientGeminiApiKey();
-  if (!apiKey) return null;
+  if (!apiKey) {
+    throw new MissingGeminiApiKeyError();
+  }
   return new GoogleGenAI({ apiKey });
 }
 
@@ -228,44 +294,6 @@ async function generateJsonWithGeminiFallback(
       return await callModel('gemini-3.1-flash-lite', false);
     }
   }
-}
-
-function getApiBase(): string {
-  return (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
-}
-
-async function parseJsonOrThrowDetailedError<T>(res: Response, endpointLabel: string): Promise<T> {
-  const rawText = await res.text();
-  if (!rawText || !rawText.trim()) {
-    throw new Error(
-      `O servidor retornou uma resposta vazia (HTTP ${res.status}) em ${endpointLabel}.`
-    );
-  }
-
-  let parsed: T & { error?: unknown };
-  try {
-    parsed = JSON.parse(rawText) as T & { error?: unknown };
-  } catch {
-    if (res.status === 404) {
-      throw new Error(
-        `Rota ${endpointLabel} indisponível neste ambiente estático (HTTP 404). Verifique se GEMINI_API_KEY / VITE_GEMINI_API_KEY está configurada nas variáveis do projeto para execução direta no navegador.`
-      );
-    }
-    const snippet = rawText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
-    throw new Error(
-      `HTTP ${res.status} em ${endpointLabel}${snippet ? `: ${snippet}` : ''}`
-    );
-  }
-
-  if (!res.ok) {
-    const message =
-      parsed && typeof parsed.error === 'string' && parsed.error.trim()
-        ? parsed.error.trim()
-        : `Erro HTTP ${res.status} ao processar requisição em ${endpointLabel}.`;
-    throw new Error(message);
-  }
-
-  return parsed;
 }
 
 function cleanModelJsonText(raw?: string): string {
@@ -361,16 +389,15 @@ export async function extractAnamnesisFromTextWithGemini(options: {
     typeof mainComplaint === 'string' && mainComplaint.trim() ? mainComplaint.trim() : '';
   const isPet = interagentType === 'pet';
 
-  const directAi = createDirectGeminiClient();
-  if (directAi) {
-    const complaintContext = cleanComplaint
-      ? `\nQueixa/Foco Principal já informado pelo terapeuta: "${cleanComplaint}".`
-      : '';
-    const nameInstruction = hasExplicitPatientName
-      ? `O nome do interagente já está definido no topo como "${cleanName}" (retorne "" em patientName para não sobrescrever).`
-      : `Extraia o nome do paciente/animal se citado no relato, ou "".`;
+  const directAi = requireDirectGeminiClient();
+  const complaintContext = cleanComplaint
+    ? `\nQueixa/Foco Principal já informado pelo terapeuta: "${cleanComplaint}".`
+    : '';
+  const nameInstruction = hasExplicitPatientName
+    ? `O nome do interagente já está definido no topo como "${cleanName}" (retorne "" em patientName para não sobrescrever).`
+    : `Extraia o nome do paciente/animal se citado no relato, ou "".`;
 
-    const prompt = `Você é o Copiloto Clínico IA do sistema "Maestro Quântico" (Maestro Terapias Vibracionais).
+  const prompt = `Você é o Copiloto Clínico IA do sistema "Maestro Quântico" (Maestro Terapias Vibracionais).
 Analise a transcrição abaixo da escuta ativa de uma consulta presencial com ${isPet ? `o tutor do animal "${cleanName}"` : `o consulente "${cleanName}"`}.${complaintContext}
 ${nameInstruction}
 
@@ -395,31 +422,13 @@ Extraia todos os campos da Ficha de Anamnese mencionados no relato (use "" quand
   }
 }`;
 
-    const jsonText = await generateJsonWithGeminiFallback(directAi, prompt, signal);
-    if (!jsonText) {
-      throw new Error('O Gemini retornou uma resposta vazia ao analisar a transcrição da anamnese.');
-    }
-
-    const parsed = JSON.parse(jsonText) as Record<string, unknown>;
-    return mapTranscribedPayload(parsed, cleanText, true);
+  const jsonText = await generateJsonWithGeminiFallback(directAi, prompt, signal);
+  if (!jsonText) {
+    throw new Error('O Gemini retornou uma resposta vazia ao analisar a transcrição da anamnese.');
   }
 
-  const apiBase = getApiBase();
-  const res = await fetch(`${apiBase}/api/anamnese/copilot`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal,
-    body: JSON.stringify({
-      transcript: cleanText,
-      patientName,
-      mainComplaint,
-    }),
-  });
-  const copilotData = await parseJsonOrThrowDetailedError<Record<string, unknown>>(
-    res,
-    '/api/anamnese/copilot'
-  );
-  return mapTranscribedPayload(copilotData, cleanText, true);
+  const parsed = JSON.parse(jsonText) as Record<string, unknown>;
+  return mapTranscribedPayload(parsed, cleanText, true);
 }
 
 export async function extractAnamnesisFromAudioBlob(
@@ -432,22 +441,18 @@ export async function extractAnamnesisFromAudioBlob(
     throw new Error('Nenhum áudio válido foi gravado para extração.');
   }
 
+  const directAi = requireDirectGeminiClient();
   const audioBase64 = await blobToCleanBase64(recordedBlob);
   const mimeType = normalizeAudioBlobMimeType(recordedBlob);
-  const ext = mimeType.includes('mp4')
-    ? 'mp4'
-    : mimeType.includes('ogg')
-    ? 'ogg'
-    : mimeType.includes('wav')
-    ? 'wav'
-    : mimeType.includes('mp3') || mimeType.includes('mpeg')
-    ? 'mp3'
-    : 'webm';
 
   const runTextResilienceIfAvailable = async (
     audioErr: unknown
   ): Promise<GeminiAudioExtractionResult> => {
-    if (isAbortError(audioErr, signal)) {
+    if (
+      isAbortError(audioErr, signal) ||
+      isAuthKeyError(audioErr) ||
+      isMissingGeminiApiKeyError(audioErr)
+    ) {
       throw audioErr;
     }
     const cleanFallbackText = (partialTranscript || '').trim();
@@ -467,29 +472,26 @@ export async function extractAnamnesisFromAudioBlob(
     });
   };
 
-  // 1. Direct browser execution via @google/genai (Via Principal: Áudio Multimodal)
-  const directAi = createDirectGeminiClient();
-  if (directAi) {
-    const cleanName =
-      typeof patientName === 'string' && patientName.trim() ? patientName.trim() : 'Paciente';
-    const hasExplicitPatientName = Boolean(
-      typeof patientName === 'string' && patientName.trim()
-    );
-    const cleanComplaint =
-      typeof mainComplaint === 'string' && mainComplaint.trim() ? mainComplaint.trim() : '';
-    const isPet = interagentType === 'pet';
-    const complaintHint = cleanComplaint
-      ? `\nQueixa/Foco Principal já registrado pelo terapeuta: "${cleanComplaint}".`
+  const cleanName =
+    typeof patientName === 'string' && patientName.trim() ? patientName.trim() : 'Paciente';
+  const hasExplicitPatientName = Boolean(
+    typeof patientName === 'string' && patientName.trim()
+  );
+  const cleanComplaint =
+    typeof mainComplaint === 'string' && mainComplaint.trim() ? mainComplaint.trim() : '';
+  const isPet = interagentType === 'pet';
+  const complaintHint = cleanComplaint
+    ? `\nQueixa/Foco Principal já registrado pelo terapeuta: "${cleanComplaint}".`
+    : '';
+  const partialHint =
+    typeof partialTranscript === 'string' && partialTranscript.trim()
+      ? `\nRascunho parcial em tempo real (apoio para nomes próprios): "${partialTranscript.trim()}"`
       : '';
-    const partialHint =
-      typeof partialTranscript === 'string' && partialTranscript.trim()
-        ? `\nRascunho parcial em tempo real (apoio para nomes próprios): "${partialTranscript.trim()}"`
-        : '';
-    const nameInstruction = hasExplicitPatientName
-      ? `\nO nome do interagente já está preenchido no topo como "${cleanName}" (retorne "" em patientName para preservá-lo).`
-      : '';
+  const nameInstruction = hasExplicitPatientName
+    ? `\nO nome do interagente já está preenchido no topo como "${cleanName}" (retorne "" em patientName para preservá-lo).`
+    : '';
 
-    const prompt = `Você é o Copiloto Clínico IA do sistema "Maestro Quântico" (Maestro Terapias Vibracionais).
+  const prompt = `Você é o Copiloto Clínico IA do sistema "Maestro Quântico" (Maestro Terapias Vibracionais).
 Ouça atentamente a gravação de áudio da consulta presencial com ${isPet ? `o tutor do animal "${cleanName}"` : `o consulente "${cleanName}"`}.${complaintHint}${partialHint}${nameInstruction}
 
 Execute duas ações em uma única resposta JSON:
@@ -512,84 +514,28 @@ Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura exata:
   }
 }`;
 
-    try {
-      const jsonText = await generateJsonWithGeminiFallback(
-        directAi,
-        [
-          {
-            inlineData: {
-              data: audioBase64,
-              mimeType,
-            },
-          },
-          { text: prompt },
-        ],
-        signal
-      );
-      if (!jsonText) {
-        throw new Error('O Gemini retornou uma resposta vazia ao transcrever o áudio.');
-      }
-
-      const parsed = JSON.parse(jsonText) as Record<string, unknown>;
-      return mapTranscribedPayload(parsed, partialTranscript, false);
-    } catch (audioErr) {
-      return runTextResilienceIfAvailable(audioErr);
-    }
-  }
-
-  // 2. Backend fallback when running full-stack with server-side GEMINI_API_KEY
   try {
-    const apiBase = getApiBase();
-    let uploadId: string | undefined;
-
-    if (audioBase64.length > SINGLE_REQUEST_BASE64_LIMIT) {
-      const generatedId = `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const totalChunks = Math.ceil(audioBase64.length / CHUNK_BASE64_SIZE);
-
-      for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
-        const start = chunkIndex * CHUNK_BASE64_SIZE;
-        const chunkData = audioBase64.slice(start, start + CHUNK_BASE64_SIZE);
-        const chunkRes = await fetch(`${apiBase}/api/anamnese/transcribe-chunk`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal,
-          body: JSON.stringify({
-            uploadId: generatedId,
-            chunkIndex,
-            totalChunks,
-            chunkData,
-          }),
-        });
-        await parseJsonOrThrowDetailedError<{ ok: boolean }>(
-          chunkRes,
-          '/api/anamnese/transcribe-chunk'
-        );
-      }
-      uploadId = generatedId;
+    const jsonText = await generateJsonWithGeminiFallback(
+      directAi,
+      [
+        {
+          inlineData: {
+            data: audioBase64,
+            mimeType,
+          },
+        },
+        { text: prompt },
+      ],
+      signal
+    );
+    if (!jsonText) {
+      throw new Error('O Gemini retornou uma resposta vazia ao transcrever o áudio.');
     }
 
-    const res = await fetch(`${apiBase}/api/anamnese/transcribe`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal,
-      body: JSON.stringify({
-        ...(uploadId ? { uploadId } : { audioBase64 }),
-        mimeType,
-        fileName: `consulta.${ext}`,
-        patientName,
-        mainComplaint,
-        partialTranscript,
-        interagentType,
-      }),
-    });
-
-    const data = await parseJsonOrThrowDetailedError<Record<string, unknown>>(
-      res,
-      '/api/anamnese/transcribe'
-    );
-    return mapTranscribedPayload(data, partialTranscript, false);
-  } catch (serverAudioErr) {
-    return runTextResilienceIfAvailable(serverAudioErr);
+    const parsed = JSON.parse(jsonText) as Record<string, unknown>;
+    return mapTranscribedPayload(parsed, partialTranscript, false);
+  } catch (audioErr) {
+    return runTextResilienceIfAvailable(audioErr);
   }
 }
 
@@ -606,54 +552,53 @@ export async function analyzeAnamnesisTextWithGemini(options: {
 export async function analyzeFollowUpAudioWithGemini(
   input: FollowUpAudioAnalysisInput
 ): Promise<FollowUpAnalysisResult> {
-  const { file, mimeType, fileName, patientName, category, activeGraphics, clinicalContext, signal } =
+  const { file, mimeType, patientName, category, activeGraphics, clinicalContext, signal } =
     input;
 
+  const directAi = requireDirectGeminiClient();
   const audioBase64 = await blobToCleanBase64(file);
   const normalizedMime = normalizeAudioBlobMimeType(mimeType || file.type || 'audio/webm');
 
-  const directAi = createDirectGeminiClient();
-  if (directAi) {
-    const categoryLabelMap: Record<FollowUpCategory, string> = {
-      sonho: 'Sonho / Simbologia Onírica',
-      catarse_sintoma: 'Sintoma Físico / Catarse de Limpeza',
-      evolucao_emocional: 'Evolução Emocional / Percepção Mental',
-      retorno_geral: 'Retorno Geral de Acompanhamento',
-    };
-    const graphicsText =
-      activeGraphics.length > 0
-        ? activeGraphics.join(', ')
-        : 'Nenhum gráfico ativo no momento';
+  const categoryLabelMap: Record<FollowUpCategory, string> = {
+    sonho: 'Sonho / Simbologia Onírica',
+    catarse_sintoma: 'Sintoma Físico / Catarse de Limpeza',
+    evolucao_emocional: 'Evolução Emocional / Percepção Mental',
+    retorno_geral: 'Retorno Geral de Acompanhamento',
+  };
+  const graphicsText =
+    activeGraphics.length > 0
+      ? activeGraphics.join(', ')
+      : 'Nenhum gráfico ativo no momento';
 
-    const contextLines = [
-      clinicalContext?.therapeuticFocus
-        ? `Intenção central da anamnese: ${clinicalContext.therapeuticFocus}`
-        : '',
-      typeof clinicalContext?.bovis === 'number'
-        ? `Nível de Bovis aferido: ${clinicalContext.bovis.toLocaleString('pt-BR')} Å`
-        : '',
-      clinicalContext?.hawkinsLabel
-        ? `Escala de Hawkins: ${clinicalContext.hawkinsLabel}`
-        : typeof clinicalContext?.hawkins === 'number'
-        ? `Escala de Hawkins: ${clinicalContext.hawkins} Hz`
-        : '',
-      typeof clinicalContext?.auricProtection === 'number'
-        ? `Proteção áurica: ${clinicalContext.auricProtection}%`
-        : '',
-      clinicalContext?.imbalancedChakras?.length
-        ? `Chakras em desequilíbrio: ${clinicalContext.imbalancedChakras.join(', ')}`
-        : clinicalContext?.chakrasSummary
-        ? `Chakras: ${clinicalContext.chakrasSummary}`
-        : '',
-      clinicalContext?.criticalOrgans?.length
-        ? `Órgãos em alerta: ${clinicalContext.criticalOrgans.join(', ')}`
-        : '',
-      clinicalContext?.phaseLabel ? `Fase da mesa: ${clinicalContext.phaseLabel}` : '',
-    ]
-      .filter(Boolean)
-      .join(' | ');
+  const contextLines = [
+    clinicalContext?.therapeuticFocus
+      ? `Intenção central da anamnese: ${clinicalContext.therapeuticFocus}`
+      : '',
+    typeof clinicalContext?.bovis === 'number'
+      ? `Nível de Bovis aferido: ${clinicalContext.bovis.toLocaleString('pt-BR')} Å`
+      : '',
+    clinicalContext?.hawkinsLabel
+      ? `Escala de Hawkins: ${clinicalContext.hawkinsLabel}`
+      : typeof clinicalContext?.hawkins === 'number'
+      ? `Escala de Hawkins: ${clinicalContext.hawkins} Hz`
+      : '',
+    typeof clinicalContext?.auricProtection === 'number'
+      ? `Proteção áurica: ${clinicalContext.auricProtection}%`
+      : '',
+    clinicalContext?.imbalancedChakras?.length
+      ? `Chakras em desequilíbrio: ${clinicalContext.imbalancedChakras.join(', ')}`
+      : clinicalContext?.chakrasSummary
+      ? `Chakras: ${clinicalContext.chakrasSummary}`
+      : '',
+    clinicalContext?.criticalOrgans?.length
+      ? `Órgãos em alerta: ${clinicalContext.criticalOrgans.join(', ')}`
+      : '',
+    clinicalContext?.phaseLabel ? `Fase da mesa: ${clinicalContext.phaseLabel}` : '',
+  ]
+    .filter(Boolean)
+    .join(' | ');
 
-    const prompt = `Você é o Analista Clínico Integrativo e Simbólico do sistema "Maestro Quântico" (Maestro Terapias Vibracionais, conduzido pelo terapeuta Giovani Caetano).
+  const prompt = `Você é o Analista Clínico Integrativo e Simbólico do sistema "Maestro Quântico" (Maestro Terapias Vibracionais, conduzido pelo terapeuta Giovani Caetano).
 Ouça atentamente este áudio enviado pelo paciente "${patientName}" (categoria: ${categoryLabelMap[category]}).
 Gráficos radiônicos ativos na mesa neste momento: ${graphicsText}.
 ${contextLines ? `Contexto clínico do paciente: ${contextLines}.` : ''}
@@ -665,49 +610,28 @@ Execute duas etapas e retorne EXCLUSIVAMENTE um JSON válido com estas três cha
   "patientFeedbackMessage": "Mensagem acolhedora, tranquilizadora e humanizada pronta para enviar ao paciente via WhatsApp (sem asteriscos ou markdown)."
 }`;
 
-    const jsonText = await generateJsonWithGeminiFallback(
-      directAi,
-      [
-        {
-          inlineData: {
-            data: audioBase64,
-            mimeType: normalizedMime,
-          },
+  const jsonText = await generateJsonWithGeminiFallback(
+    directAi,
+    [
+      {
+        inlineData: {
+          data: audioBase64,
+          mimeType: normalizedMime,
         },
-        { text: prompt },
-      ],
-      signal
-    );
-    if (!jsonText) {
-      throw new Error('O Gemini retornou uma resposta vazia ao transcrever o áudio do diário.');
-    }
-    const parsed = JSON.parse(jsonText) as Record<string, unknown>;
-    return {
-      transcription: cleanStr(parsed.transcription),
-      therapistAnalysis: cleanStr(parsed.therapistAnalysis),
-      patientFeedbackMessage: cleanStr(parsed.patientFeedbackMessage),
-    };
-  }
-
-  const apiBase = getApiBase();
-  const res = await fetch(`${apiBase}/api/clinical/analyze-dream-audio`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal,
-    body: JSON.stringify({
-      audioBase64,
-      mimeType: normalizedMime,
-      fileName,
-      patientName,
-      category,
-      activeGraphics,
-      clinicalContext,
-    }),
-  });
-  return parseJsonOrThrowDetailedError<FollowUpAnalysisResult>(
-    res,
-    '/api/clinical/analyze-dream-audio'
+      },
+      { text: prompt },
+    ],
+    signal
   );
+  if (!jsonText) {
+    throw new Error('O Gemini retornou uma resposta vazia ao transcrever o áudio do diário.');
+  }
+  const parsed = JSON.parse(jsonText) as Record<string, unknown>;
+  return {
+    transcription: cleanStr(parsed.transcription),
+    therapistAnalysis: cleanStr(parsed.therapistAnalysis),
+    patientFeedbackMessage: cleanStr(parsed.patientFeedbackMessage),
+  };
 }
 
 export async function analyzeFollowUpTextWithGemini(
@@ -715,41 +639,40 @@ export async function analyzeFollowUpTextWithGemini(
 ): Promise<FollowUpAnalysisResult> {
   const { patientName, category, narrative, activeGraphics, clinicalContext, signal } = input;
 
-  const directAi = createDirectGeminiClient();
-  if (directAi) {
-    const graphicsText =
-      activeGraphics.length > 0
-        ? activeGraphics.join(', ')
-        : 'Nenhum gráfico ativo no momento';
-    const contextLines = [
-      clinicalContext?.therapeuticFocus
-        ? `Intenção central: ${clinicalContext.therapeuticFocus}`
-        : '',
-      typeof clinicalContext?.bovis === 'number'
-        ? `Bovis: ${clinicalContext.bovis.toLocaleString('pt-BR')} Å`
-        : '',
-      clinicalContext?.hawkinsLabel
-        ? `Hawkins: ${clinicalContext.hawkinsLabel}`
-        : typeof clinicalContext?.hawkins === 'number'
-        ? `Hawkins: ${clinicalContext.hawkins} Hz`
-        : '',
-      typeof clinicalContext?.auricProtection === 'number'
-        ? `Proteção áurica: ${clinicalContext.auricProtection}%`
-        : '',
-      clinicalContext?.imbalancedChakras?.length
-        ? `Chakras em desequilíbrio: ${clinicalContext.imbalancedChakras.join(', ')}`
-        : clinicalContext?.chakrasSummary
-        ? `Chakras: ${clinicalContext.chakrasSummary}`
-        : '',
-      clinicalContext?.criticalOrgans?.length
-        ? `Órgãos em alerta: ${clinicalContext.criticalOrgans.join(', ')}`
-        : '',
-      clinicalContext?.phaseLabel ? `Fase da mesa: ${clinicalContext.phaseLabel}` : '',
-    ]
-      .filter(Boolean)
-      .join(' | ');
+  const directAi = requireDirectGeminiClient();
+  const graphicsText =
+    activeGraphics.length > 0
+      ? activeGraphics.join(', ')
+      : 'Nenhum gráfico ativo no momento';
+  const contextLines = [
+    clinicalContext?.therapeuticFocus
+      ? `Intenção central: ${clinicalContext.therapeuticFocus}`
+      : '',
+    typeof clinicalContext?.bovis === 'number'
+      ? `Bovis: ${clinicalContext.bovis.toLocaleString('pt-BR')} Å`
+      : '',
+    clinicalContext?.hawkinsLabel
+      ? `Hawkins: ${clinicalContext.hawkinsLabel}`
+      : typeof clinicalContext?.hawkins === 'number'
+      ? `Hawkins: ${clinicalContext.hawkins} Hz`
+      : '',
+    typeof clinicalContext?.auricProtection === 'number'
+      ? `Proteção áurica: ${clinicalContext.auricProtection}%`
+      : '',
+    clinicalContext?.imbalancedChakras?.length
+      ? `Chakras em desequilíbrio: ${clinicalContext.imbalancedChakras.join(', ')}`
+      : clinicalContext?.chakrasSummary
+      ? `Chakras: ${clinicalContext.chakrasSummary}`
+      : '',
+    clinicalContext?.criticalOrgans?.length
+      ? `Órgãos em alerta: ${clinicalContext.criticalOrgans.join(', ')}`
+      : '',
+    clinicalContext?.phaseLabel ? `Fase da mesa: ${clinicalContext.phaseLabel}` : '',
+  ]
+    .filter(Boolean)
+    .join(' | ');
 
-    const prompt = `Você é o Analista Clínico Integrativo e Simbólico do sistema "Maestro Quântico" (Maestro Terapias Vibracionais).
+  const prompt = `Você é o Analista Clínico Integrativo e Simbólico do sistema "Maestro Quântico" (Maestro Terapias Vibracionais).
 Analise o relato abaixo do paciente "${patientName}" (categoria: ${category}).
 Gráficos ativos na mesa: ${graphicsText}.
 ${contextLines ? `Contexto clínico: ${contextLines}.` : ''}
@@ -765,29 +688,13 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas duas chaves:
   "patientFeedbackMessage": "Devolutiva acolhedora, tranquilizadora e humanizada pronta para enviar ao paciente por WhatsApp (sem asteriscos)."
 }`;
 
-    const jsonText = await generateJsonWithGeminiFallback(directAi, prompt, signal);
-    if (!jsonText) {
-      throw new Error('O Gemini retornou uma resposta vazia ao analisar o relato.');
-    }
-    const parsed = JSON.parse(jsonText) as Record<string, unknown>;
-    return {
-      therapistAnalysis: cleanStr(parsed.therapistAnalysis),
-      patientFeedbackMessage: cleanStr(parsed.patientFeedbackMessage),
-    };
+  const jsonText = await generateJsonWithGeminiFallback(directAi, prompt, signal);
+  if (!jsonText) {
+    throw new Error('O Gemini retornou uma resposta vazia ao analisar o relato.');
   }
-
-  const apiBase = getApiBase();
-  const res = await fetch(`${apiBase}/api/clinical/analyze-dream`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal,
-    body: JSON.stringify({
-      patientName,
-      category,
-      narrative,
-      activeGraphics,
-      clinicalContext,
-    }),
-  });
-  return parseJsonOrThrowDetailedError<FollowUpAnalysisResult>(res, '/api/clinical/analyze-dream');
+  const parsed = JSON.parse(jsonText) as Record<string, unknown>;
+  return {
+    therapistAnalysis: cleanStr(parsed.therapistAnalysis),
+    patientFeedbackMessage: cleanStr(parsed.patientFeedbackMessage),
+  };
 }

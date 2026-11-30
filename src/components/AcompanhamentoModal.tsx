@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   FileAudio,
+  KeyRound,
   Loader2,
   MessageCircle,
   Mic,
@@ -26,6 +27,10 @@ import { InteragentType } from '../types/quantum';
 import {
   analyzeFollowUpAudioWithGemini,
   analyzeFollowUpTextWithGemini,
+  GEMINI_API_KEY_UPDATED_EVENT,
+  getClientGeminiApiKey,
+  isMissingGeminiApiKeyError,
+  openProfileModalForApiKey,
 } from '../utils/geminiAudio';
 
 export interface FollowUpClinicalContext {
@@ -186,6 +191,7 @@ export const AcompanhamentoModal: React.FC<AcompanhamentoModalProps> = ({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzingMode, setAnalyzingMode] = useState<'text' | 'audio' | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
+  const [needsApiKey, setNeedsApiKey] = useState<boolean>(false);
   const [noticeText, setNoticeText] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -202,6 +208,20 @@ export const AcompanhamentoModal: React.FC<AcompanhamentoModalProps> = ({
   useEffect(() => {
     setLogs(getPatientFollowUpLogs(patientId, patientName));
   }, [patientId, patientName]);
+
+  useEffect(() => {
+    const handleApiKeyUpdated = () => {
+      if (getClientGeminiApiKey()) {
+        setErrorText(null);
+        setNeedsApiKey(false);
+        setNoticeText('Chave API Gemini salva! Você já pode analisar ou transcrever o relato.');
+      }
+    };
+    window.addEventListener(GEMINI_API_KEY_UPDATED_EVENT, handleApiKeyUpdated);
+    return () => {
+      window.removeEventListener(GEMINI_API_KEY_UPDATED_EVENT, handleApiKeyUpdated);
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -408,6 +428,7 @@ export const AcompanhamentoModal: React.FC<AcompanhamentoModalProps> = ({
     }
 
     setErrorText(null);
+    setNeedsApiKey(false);
     setNoticeText(null);
     setIsAnalyzing(true);
     setAnalyzingMode('audio');
@@ -445,6 +466,7 @@ export const AcompanhamentoModal: React.FC<AcompanhamentoModalProps> = ({
           'A transcrição excedeu o tempo limite. Tente um áudio mais curto ou verifique sua conexão.'
         );
       } else {
+        setNeedsApiKey(isMissingGeminiApiKeyError(err));
         setErrorText(
           err instanceof Error
             ? err.message
@@ -477,6 +499,7 @@ export const AcompanhamentoModal: React.FC<AcompanhamentoModalProps> = ({
     }
 
     setErrorText(null);
+    setNeedsApiKey(false);
     setNoticeText(null);
     setIsAnalyzing(true);
     setAnalyzingMode('text');
@@ -505,6 +528,7 @@ export const AcompanhamentoModal: React.FC<AcompanhamentoModalProps> = ({
       if (err instanceof DOMException && err.name === 'AbortError') {
         setErrorText('Tempo limite excedido ao consultar a IA. Tente novamente em instantes.');
       } else {
+        setNeedsApiKey(isMissingGeminiApiKeyError(err));
         setErrorText(
           err instanceof Error
             ? err.message
@@ -788,9 +812,23 @@ export const AcompanhamentoModal: React.FC<AcompanhamentoModalProps> = ({
             </div>
 
             {errorText && (
-              <div className="flex items-start gap-2 p-3 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/30 text-xs text-[#991B1B]">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{errorText}</span>
+              <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/30 text-xs text-[#991B1B] space-y-2.5">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{errorText}</span>
+                </div>
+                {needsApiKey && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => openProfileModalForApiKey()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer"
+                    >
+                      <KeyRound className="w-3.5 h-3.5 text-[#F59E0B]" />
+                      Configurar Chave API agora
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
