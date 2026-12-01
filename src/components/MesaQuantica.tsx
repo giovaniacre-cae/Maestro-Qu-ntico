@@ -6,7 +6,10 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
+  Columns2,
   Compass,
   Copy,
   FileText,
@@ -14,10 +17,15 @@ import {
   Layers,
   Leaf,
   Lock,
+  Maximize2,
+  Minimize2,
   PauseCircle,
+  PawPrint,
   Play,
   Radio,
   RefreshCw,
+  Rows2,
+  Search,
   ShieldCheck,
   Sparkles,
   Square,
@@ -25,6 +33,7 @@ import {
   Trash2,
   TrendingUp,
   Volume2,
+  X,
 } from 'lucide-react';
 import {
   BUILTIN_THERAPEUTIC_KITS,
@@ -32,6 +41,7 @@ import {
   buildKitFromCurrentProtocol,
 } from '../data/therapeuticKits';
 import {
+  BiometerDefinition,
   ClinicalAnsaeRhenSheet,
   ClinicalSessionRecord,
   SessionMilestoneType,
@@ -55,10 +65,18 @@ import {
   isPetInteragent,
   resolveCrystalForChart,
 } from '../utils/antiCatharsis';
+import { BUILTIN_32_BIOMETERS } from '../data/biometrosData';
 import {
   BACKUP_RESTORED_EVENT,
+  loadBiometerOverrides,
+  loadClinicalDatabase,
+  loadCustomBiometers,
   loadCustomTherapeuticKits,
+  loadHiddenOfficialBiometers,
+  saveClinicalDatabase,
+  saveCustomBiometers,
   saveCustomTherapeuticKits,
+  saveHiddenOfficialBiometers,
 } from '../utils/storage';
 import { solfeggioSynth } from '../utils/audioSynth';
 import {
@@ -68,6 +86,13 @@ import {
 } from './AddPendulatedChartPanel';
 import { CrystalChartSelector } from './CrystalChartSelector';
 import { EnergeticRemedyEmitterPanel } from './EnergeticRemedyEmitterPanel';
+import { BiometrosModal, resolveBiometerImageUrl } from './BiometrosModal';
+import {
+  CONTEXTUAL_BIOMETER_MAP,
+  CONTEXT_ORDER,
+  SintoniaContextKey,
+  findBiometerInCatalog,
+} from './SintoniaSensitiva';
 
 export interface SelectedTherapeutics {
   florals: string[];
@@ -209,6 +234,249 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   const [timerValue, setTimerValue] = useState<number>(72);
   const [timerUnit, setTimerUnit] = useState<ChartDurationUnit>('horas');
   const [timerCustomEnd, setTimerCustomEnd] = useState<string>('');
+
+  // Interactive Biometers Dock state
+  const [customBiometers, setCustomBiometers] = useState<BiometerDefinition[]>(() =>
+    loadCustomBiometers()
+  );
+  const [hiddenOfficialBiometers, setHiddenOfficialBiometers] = useState<string[]>(() =>
+    loadHiddenOfficialBiometers()
+  );
+  const [biometerOverrides, setBiometerOverrides] = useState<Record<string, { items?: string[] }>>(() =>
+    loadBiometerOverrides()
+  );
+  const [isDockPinned, setIsDockPinned] = useState<boolean>(false);
+  const [activeDockContext, setActiveDockContext] = useState<SintoniaContextKey>('causes_triage');
+  const [selectedDockBiometerId, setSelectedDockBiometerId] = useState<string>('bio-06');
+  const [isDockSectorsDrawerOpen, setIsDockSectorsDrawerOpen] = useState<boolean>(false);
+  const [dockSelectedSectorIndices, setDockSelectedSectorIndices] = useState<number[]>([]);
+  const [dockSectorSearchQuery, setDockSectorSearchQuery] = useState<string>('');
+  const [dockCustomComplement, setDockCustomComplement] = useState<string>('');
+  const [dockViewMode, setDockViewMode] = useState<'full' | 'half-1' | 'half-2'>('full');
+  const [dockSplitOrientation, setDockSplitOrientation] = useState<'lr' | 'tb'>('lr');
+  const [isBiometersOpen, setIsBiometersOpen] = useState<boolean>(false);
+  const [biometersInitialCategory, setBiometersInitialCategory] = useState<string>('Todos');
+  const [dockRecordedNotice, setDockRecordedNotice] = useState<string | null>(null);
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [dockImgError, setDockImgError] = useState<boolean>(false);
+  const [dockImgFallbackTried, setDockImgFallbackTried] = useState<boolean>(false);
+  const [dockNaturalSize, setDockNaturalSize] = useState<{ width: number; height: number }>({
+    width: 800,
+    height: 800,
+  });
+
+  const dockStageRef = useRef<HTMLDivElement | null>(null);
+
+  const allCatalogBiometers = useMemo(() => {
+    const hiddenSet = new Set(hiddenOfficialBiometers);
+    const officialFiltered = BUILTIN_32_BIOMETERS.filter((b) => !hiddenSet.has(b.id));
+    return [...officialFiltered, ...customBiometers];
+  }, [hiddenOfficialBiometers, customBiometers]);
+
+  const totalBiometers = allCatalogBiometers.length;
+
+  const petsBiometers = useMemo(
+    () =>
+      allCatalogBiometers.filter(
+        (b) =>
+          b.category === 'Saúde Animal / PETS' ||
+          /\b(pet|pets|animal|animais|cao|cachorro|gato|felino|vet)\b/i.test(b.name)
+      ),
+    [allCatalogBiometers]
+  );
+
+  const nonPetsBiometers = useMemo(
+    () => allCatalogBiometers.filter((b) => !petsBiometers.includes(b)),
+    [allCatalogBiometers, petsBiometers]
+  );
+
+  const activeContextConfig = CONTEXTUAL_BIOMETER_MAP[activeDockContext] || CONTEXTUAL_BIOMETER_MAP.causes_triage;
+
+  const activeDockBiometer = useMemo(() => {
+    const found = allCatalogBiometers.find((b) => b.id === selectedDockBiometerId);
+    if (found) return found;
+    return (
+      findBiometerInCatalog(allCatalogBiometers, activeContextConfig.primaryHints, activeContextConfig.fallbackIds) ||
+      allCatalogBiometers[0] ||
+      BUILTIN_32_BIOMETERS[0]
+    );
+  }, [allCatalogBiometers, selectedDockBiometerId, activeContextConfig]);
+
+  useEffect(() => {
+    if (activeDockBiometer && activeDockBiometer.id !== selectedDockBiometerId) {
+      setSelectedDockBiometerId(activeDockBiometer.id);
+    }
+  }, [activeDockBiometer, selectedDockBiometerId]);
+
+  const activateDockContext = (ctxKey: SintoniaContextKey) => {
+    setActiveDockContext(ctxKey);
+    const cfg = CONTEXTUAL_BIOMETER_MAP[ctxKey];
+    if (cfg) {
+      const bio = findBiometerInCatalog(allCatalogBiometers, cfg.primaryHints, cfg.fallbackIds);
+      if (bio) {
+        setSelectedDockBiometerId(bio.id);
+      }
+    }
+  };
+
+  const shortcutBiometers = useMemo(() => {
+    return activeContextConfig.shortcutHints.map((sc) => {
+      const bio = findBiometerInCatalog(allCatalogBiometers, sc.hints, sc.fallbackIds) || activeDockBiometer;
+      return { label: sc.label, bio };
+    });
+  }, [activeContextConfig, allCatalogBiometers, activeDockBiometer]);
+
+  const activeDockResolvedImgUrl = useMemo(() => {
+    if (!activeDockBiometer) return '';
+    const ov = biometerOverrides[activeDockBiometer.id] as any;
+    if (ov?.imageUrl) return ov.imageUrl;
+    return resolveBiometerImageUrl(activeDockBiometer.imageUrl);
+  }, [activeDockBiometer, biometerOverrides]);
+
+  const dockIsCircularImage = useMemo(() => {
+    if (!activeDockResolvedImgUrl) return false;
+    const lower = activeDockResolvedImgUrl.toLowerCase();
+    return (
+      lower.includes('bovis') ||
+      lower.includes('circ') ||
+      lower.includes('dial') ||
+      lower.includes('bio-02') ||
+      lower.includes('bio-10') ||
+      lower.includes('bio-17') ||
+      lower.includes('bio-23') ||
+      lower.includes('bio-48')
+    );
+  }, [activeDockResolvedImgUrl]);
+
+  const handleCycleDockViewMode = () => {
+    if (dockViewMode === 'full') {
+      setDockViewMode('half-1');
+    } else if (dockViewMode === 'half-1') {
+      setDockViewMode('half-2');
+    } else {
+      setDockViewMode('full');
+    }
+  };
+
+  const toggleExpandedSafe = (expand: boolean) => {
+    setIsExpanded(expand);
+    if (!expand) {
+      setDockImgError(false);
+      setDockImgFallbackTried(false);
+    }
+  };
+
+  const witnessNameDisplay = anamnesis.fullName || 'Consultunde';
+  const witnessBirthDisplay = anamnesis.birthDate || '';
+
+  const dockHalfScanMetrics = useMemo(() => {
+    const nw = dockNaturalSize.width || 800;
+    const nh = dockNaturalSize.height || 800;
+    const isLr = dockSplitOrientation === 'lr';
+    const isHalf1 = dockViewMode === 'half-1';
+
+    let frameW = 340;
+    let frameH = 240;
+    if (typeof window !== 'undefined') {
+      frameW = Math.min(window.innerWidth - 32, 600);
+      frameH = 220;
+    }
+
+    const scale = 1.85;
+    const baseW = frameW * scale;
+    const baseH = frameH * scale;
+
+    let tx = 0;
+    let ty = 0;
+
+    if (isLr) {
+      const overlapW = baseW * 0.1;
+      if (isHalf1) {
+        tx = (baseW / 2 - frameW / 2) + overlapW / 2;
+      } else {
+        tx = -(baseW / 2 - frameW / 2) - overlapW / 2;
+      }
+      ty = 0;
+    } else {
+      const overlapH = baseH * 0.1;
+      if (isHalf1) {
+        ty = (baseH / 2 - frameH / 2) + overlapH / 2;
+      } else {
+        ty = -(baseH / 2 - frameH / 2) - overlapH / 2;
+      }
+      tx = 0;
+    }
+
+    return { frameW, frameH, baseW, baseH, scale, tx, ty };
+  }, [dockNaturalSize, dockSplitOrientation, dockViewMode]);
+
+  const handlePranchaTouchEnd = (e: React.TouchEvent, expandTarget: boolean) => {
+    if (e.changedTouches.length === 1) {
+      const now = Date.now();
+      const last = (window as any).__lastPranchaTouch || 0;
+      if (now - last < 350) {
+        toggleExpandedSafe(expandTarget);
+      }
+      (window as any).__lastPranchaTouch = now;
+    }
+  };
+
+  const handleRecordBiometerReading = (bio: BiometerDefinition, selectedItem: string) => {
+    if (!ansaeSheet) return;
+    const nextReadings = [
+      {
+        biometerId: bio.id,
+        biometerName: bio.name,
+        selectedItem,
+        recordedAt: new Date().toISOString(),
+      },
+      ...ansaeSheet.biometerReadings.filter((r) => r.biometerId !== bio.id),
+    ];
+    ansaeSheet.biometerReadings = nextReadings;
+    const db = loadClinicalDatabase() as Record<string, any>;
+    if (db[anamnesis.fullName]) {
+      db[anamnesis.fullName].ansaeRhen = ansaeSheet;
+      saveClinicalDatabase(db as any);
+    }
+  };
+
+  const handleSendSelectedAsPendulatedChart = () => {
+    const ov = biometerOverrides[activeDockBiometer.id];
+    const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+    const names = dockSelectedSectorIndices.map((i) => items[i]).filter(Boolean);
+    let combined = names.join(', ');
+    if (dockCustomComplement.trim()) {
+      combined = combined ? `${combined} | Obs: ${dockCustomComplement.trim()}` : dockCustomComplement.trim();
+    }
+    const geometryName = `Prancha / Biômetro: ${activeDockBiometer.name}`;
+    const role = combined ? `Achados pendulados: ${combined}` : `Leitura aferida no biômetro ${activeDockBiometer.name}`;
+    const customFocus = combined || activeDockBiometer.name;
+
+    const payload: AddPendulatedChartPayload = {
+      geometry: {
+        name: geometryName,
+        category: 'regeneracao',
+        role: role,
+        durationHint: protocol.mode === 'escalonado' ? '48h - 72h' : '72h',
+        source: 'therapist',
+        customFocus: customFocus,
+        durationValue: 72,
+        durationUnit: 'horas',
+      },
+      stageTag: protocol.mode === 'escalonado' ? (activeStageTab === 'stage2' ? 'stage2' : 'stage1') : 'single',
+      crystalName: 'Nenhum',
+    };
+
+    const target = onAddPendulatedChart?.(payload);
+    if (target === 'stage1' || target === 'stage2') {
+      setActiveStageTab(target);
+    }
+    setDockRecordedNotice(`✓ Gráfico pendulado "${activeDockBiometer.name}" enviado com sucesso!`);
+    setDockSelectedSectorIndices([]);
+    setDockCustomComplement('');
+    setIsDockSectorsDrawerOpen(false);
+    setTimeout(() => setDockRecordedNotice(null), 4000);
+  };
 
   const allKits = useMemo(
     () => [...BUILTIN_THERAPEUTIC_KITS, ...customKits],
@@ -811,6 +1079,438 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         </div>
       </section>
 
+      {/* Barra Retrátil & Fixável de Biômetros no Topo da Mesa Radiônica */}
+      <section className="bg-white border-2 border-[#D97706]/40 rounded-xl shadow-md overflow-hidden transition-all">
+        {!isDockPinned ? (
+          <div className="px-4 py-3 bg-[#0F172A] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Compass className="w-5 h-5 text-[#F59E0B] shrink-0 animate-pulse" />
+              <div>
+                <p className="text-[10px] font-semibold tracking-wider uppercase text-[#F59E0B]">
+                  Dock de Biômetros Interativo · Mesa Radiônica
+                </p>
+                <p className="text-xs sm:text-sm font-serif font-bold truncate text-white">
+                  Ativo: {String(activeDockBiometer.number).padStart(2, '0')}. {activeDockBiometer.name}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsDockPinned(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow"
+              >
+                <Compass className="w-4 h-4 text-white" />
+                Abrir / Fixar Dock de Biômetros
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col bg-white">
+            {/* Top Bar: Context Selector, Shortcuts, Selectors & Pin/Collapse Button */}
+            <div className="px-3 sm:px-5 py-2 bg-[#0F172A] text-white flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <Compass className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                <select
+                  aria-label="Seção contextual de biômetros"
+                  value={activeDockContext}
+                  onChange={(e) => activateDockContext(e.target.value as SintoniaContextKey)}
+                  className="px-2 py-1 text-[11px] font-semibold bg-[#D97706]/25 text-[#F59E0B] border border-[#D97706]/50 rounded focus:outline-none cursor-pointer"
+                >
+                  {CONTEXT_ORDER.map((key) => (
+                    <option key={key} value={key} className="bg-[#0F172A] text-white">
+                      {CONTEXTUAL_BIOMETER_MAP[key].shortLabel}
+                    </option>
+                  ))}
+                </select>
+
+                <span className="font-serif text-xs sm:text-sm font-bold text-white truncate">
+                  {String(activeDockBiometer.number).padStart(2, '0')}. {activeDockBiometer.name}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <div className="hidden lg:flex items-center gap-1">
+                  {shortcutBiometers.map(({ label, bio }) => {
+                    const active = bio.id === activeDockBiometer.id;
+                    return (
+                      <button
+                        key={`mesa-dock-sc-${bio.id}`}
+                        type="button"
+                        onClick={() => setSelectedDockBiometerId(bio.id)}
+                        className={`px-2 py-0.5 text-[10px] font-semibold rounded border transition-colors cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-[#D97706] text-white border-[#F59E0B]'
+                            : 'bg-white/10 text-[#CBD5E1] border-white/15 hover:bg-white/20'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    activateDockContext(
+                      activeDockContext === 'pets_animal' ? 'causes_triage' : 'pets_animal'
+                    )
+                  }
+                  title="Atalho rápido para biômetros de Saúde Animal / PETS"
+                  className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded border transition-colors cursor-pointer whitespace-nowrap ${
+                    activeDockContext === 'pets_animal'
+                      ? 'bg-[#D97706] text-white border-[#F59E0B]'
+                      : 'bg-white/10 text-[#F59E0B] border-[#D97706]/45 hover:bg-white/20'
+                  }`}
+                >
+                  <PawPrint className="w-3 h-3" />
+                  <span>PETS ({petsBiometers.length})</span>
+                </button>
+
+                <select
+                  aria-label="Trocar biômetro no dock"
+                  value={activeDockBiometer.id}
+                  onChange={(e) => setSelectedDockBiometerId(e.target.value)}
+                  className="max-w-[140px] sm:max-w-[195px] px-2 py-1 text-[11px] bg-[#1E293B] text-white border border-white/20 rounded focus:outline-none focus:border-[#F59E0B] cursor-pointer"
+                >
+                  {petsBiometers.length > 0 && (
+                    <optgroup label="Saúde Animal / PETS">
+                      {petsBiometers.map((b) => (
+                        <option key={`mesa-pet-${b.id}`} value={b.id}>
+                          {String(b.number).padStart(2, '0')}. {b.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <optgroup label={petsBiometers.length > 0 ? 'Demais Biômetros' : 'Catálogo Geral'}>
+                    {nonPetsBiometers.map((b) => (
+                      <option key={`mesa-opt-${b.id}`} value={b.id}>
+                        {String(b.number).padStart(2, '0')}. {b.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+
+                <button
+                  type="button"
+                  onClick={() => setIsDockSectorsDrawerOpen((v) => !v)}
+                  title="Seleção rápida de setores (múltipla escolha)"
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold rounded border transition-colors cursor-pointer whitespace-nowrap ${
+                    dockSelectedSectorIndices.length > 0 || isDockSectorsDrawerOpen
+                      ? 'bg-[#D97706] text-white border-[#F59E0B]'
+                      : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <span>Setores ({dockSelectedSectorIndices.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleExpandedSafe(true)}
+                  title="Expandir biômetro na tela"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Maximize2 className="w-3 h-3" />
+                  <span className="hidden sm:inline">Expandir</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsDockPinned(false)}
+                  title="Recolher dock de biômetros"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-[#CBD5E1] hover:text-white rounded border border-white/15 cursor-pointer whitespace-nowrap"
+                >
+                  <ChevronUp className="w-3.5 h-3.5" />
+                  <span>Recolher</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Collapsible Sectors Selection Drawer */}
+            {isDockSectorsDrawerOpen && (
+              <div className="bg-[#FAF8F5] border-b border-[#E2E8F0] p-3 sm:p-4 space-y-3 shadow-inner">
+                <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Compass className="w-4 h-4 text-[#B45309]" />
+                    <h3 className="font-serif text-xs font-bold text-[#0F172A] truncate">
+                      Seleção Rápida de Setores — {activeDockBiometer.name}
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {dockSelectedSectorIndices.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setDockSelectedSectorIndices([])}
+                        className="text-[10px] font-semibold text-[#BA1A1A] hover:underline cursor-pointer"
+                      >
+                        Desmarcar Todos
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsDockSectorsDrawerOpen(false)}
+                      className="text-[11px] text-[#64748B] hover:text-[#0F172A] cursor-pointer font-bold px-1.5"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <input
+                    type="text"
+                    value={dockSectorSearchQuery}
+                    onChange={(e) => setDockSectorSearchQuery(e.target.value)}
+                    placeholder="Filtrar setores..."
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                  />
+                </div>
+
+                <div className="max-h-36 overflow-y-auto flex flex-wrap gap-1.5 p-1">
+                  {(() => {
+                    const ov = biometerOverrides[activeDockBiometer.id];
+                    const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+                    const query = dockSectorSearchQuery.toLowerCase().trim();
+                    return items.map((item, idx) => {
+                      if (query && !item.toLowerCase().includes(query)) return null;
+                      const selected = dockSelectedSectorIndices.includes(idx);
+                      return (
+                        <button
+                          key={`mesa-sec-${idx}-${item}`}
+                          type="button"
+                          onClick={() => {
+                            setDockSelectedSectorIndices((prev) =>
+                              prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+                            );
+                          }}
+                          className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                            selected
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-white text-[#45464D] border-[#CBD5E1] hover:border-[#D97706]'
+                          }`}
+                        >
+                          {item}
+                        </button>
+                      );
+                    });
+                  })()}
+                </div>
+
+                <div className="flex gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={dockCustomComplement}
+                    onChange={(e) => setDockCustomComplement(e.target.value)}
+                    placeholder="Outro achado nesta prancha..."
+                    className="flex-1 px-2.5 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSendSelectedAsPendulatedChart}
+                    className="px-3 py-1.5 text-xs font-semibold bg-[#B45309] text-white rounded-lg hover:bg-[#92400E] cursor-pointer"
+                  >
+                    + Enviar Pendulado
+                  </button>
+                </div>
+
+                {/* Action Buttons: Registrar Leitura + ✨ Enviar Selecionados como Gráfico Pendulado */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0]">
+                  <div>
+                    <p className="text-[10px] text-[#64748B]">Itens selecionados:</p>
+                    <p className="text-xs font-bold text-[#0F172A] max-w-[280px] sm:max-w-md truncate">
+                      {(() => {
+                        const ov = biometerOverrides[activeDockBiometer.id];
+                        const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+                        const names = dockSelectedSectorIndices.map((i) => items[i]).filter(Boolean);
+                        let combined = names.join(', ');
+                        if (dockCustomComplement.trim()) {
+                          combined = combined ? `${combined} | Obs: ${dockCustomComplement.trim()}` : dockCustomComplement.trim();
+                        }
+                        return combined || 'Nenhum item selecionado';
+                      })()}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const ov = biometerOverrides[activeDockBiometer.id];
+                        const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+                        const names = dockSelectedSectorIndices.map((i) => items[i]).filter(Boolean);
+                        let combined = names.join(', ');
+                        if (dockCustomComplement.trim()) {
+                          combined = combined ? `${combined} | Obs: ${dockCustomComplement.trim()}` : dockCustomComplement.trim();
+                        }
+                        if (!combined) return;
+                        handleRecordBiometerReading(activeDockBiometer, combined);
+                        setDockRecordedNotice(`✓ Registrado na ficha: "${combined}"`);
+                        setDockSelectedSectorIndices([]);
+                        setDockCustomComplement('');
+                        setTimeout(() => setDockRecordedNotice(null), 4000);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] hover:border-[#D97706] rounded-lg cursor-pointer whitespace-nowrap"
+                    >
+                      <Check className="w-3.5 h-3.5 text-[#16A34A]" />
+                      ✓ Registrar na Ficha
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleSendSelectedAsPendulatedChart}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#B45309] hover:bg-[#92400E] rounded-lg cursor-pointer whitespace-nowrap shadow-sm"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#FEF3C7]" />
+                      ✨ Enviar Selecionados como Gráfico Pendulado
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {dockRecordedNotice && (
+              <div className="px-3 py-1.5 bg-[#FEF3C7] border-b border-[#F59E0B]/40 text-[#B45309] text-xs font-semibold text-center">
+                {dockRecordedNotice}
+              </div>
+            )}
+
+            {/* View Mode & Half Scan Controls */}
+            {activeDockResolvedImgUrl && !dockImgError && (
+              <div className="px-3 py-2 bg-[#FAF8F5] border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="inline-flex items-center bg-white border border-[#CBD5E1] rounded-lg p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setDockViewMode('full')}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                      dockViewMode === 'full' ? 'bg-[#0F172A] text-white' : 'text-[#64748B]'
+                    }`}
+                  >
+                    Inteiro
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDockViewMode('half-1')}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                      dockViewMode === 'half-1' ? 'bg-[#B45309] text-white' : 'text-[#64748B]'
+                    }`}
+                  >
+                    Metade 1
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDockViewMode('half-2')}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                      dockViewMode === 'half-2' ? 'bg-[#B45309] text-white' : 'text-[#64748B]'
+                    }`}
+                  >
+                    Metade 2
+                  </button>
+                </div>
+
+                <div className="inline-flex items-center gap-1 bg-white border border-[#CBD5E1] rounded-lg p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setDockSplitOrientation('lr')}
+                    className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-colors cursor-pointer ${
+                      dockSplitOrientation === 'lr' ? 'bg-[#FEF3C7] text-[#92400E]' : 'text-[#64748B]'
+                    }`}
+                  >
+                    <Columns2 className="w-3 h-3" /> Esquerda / Direita
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDockSplitOrientation('tb')}
+                    className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-colors cursor-pointer ${
+                      dockSplitOrientation === 'tb' ? 'bg-[#FEF3C7] text-[#92400E]' : 'text-[#64748B]'
+                    }`}
+                  >
+                    <Rows2 className="w-3 h-3" /> Superior / Inferior
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Prancha Image Display */}
+            <div
+              ref={dockStageRef}
+              onDoubleClick={() => toggleExpandedSafe(true)}
+              className="w-full flex items-center justify-center overflow-hidden px-2 py-2 bg-[#FAF8F5] cursor-zoom-in select-none max-h-[300px]"
+              title="Duplo clique para ampliar em tela cheia"
+            >
+              {activeDockResolvedImgUrl && !dockImgError ? (
+                dockViewMode === 'full' ? (
+                  <img
+                    src={activeDockResolvedImgUrl}
+                    alt={activeDockBiometer.name}
+                    onError={() => setDockImgError(true)}
+                    className="w-full max-w-[92vw] h-auto max-h-[280px] object-contain mx-auto block select-none pointer-events-none rounded"
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: `${dockHalfScanMetrics.frameW}px`,
+                      height: `${dockHalfScanMetrics.frameH}px`,
+                    }}
+                    className="relative overflow-hidden rounded-lg bg-white border border-[#E2E8F0] shadow-inner flex items-center justify-center shrink-0 mx-auto"
+                  >
+                    <div
+                      style={{
+                        width: `${dockHalfScanMetrics.baseW}px`,
+                        height: `${dockHalfScanMetrics.baseH}px`,
+                        transform: `translate(${dockHalfScanMetrics.tx}, ${dockHalfScanMetrics.ty}) scale(${dockHalfScanMetrics.scale})`,
+                        transformOrigin: 'center center',
+                      }}
+                      className="transition-transform duration-300 ease-out flex items-center justify-center shrink-0"
+                    >
+                      <img
+                        src={activeDockResolvedImgUrl}
+                        alt={activeDockBiometer.name}
+                        onError={() => setDockImgError(true)}
+                        className="w-full h-full object-contain select-none"
+                      />
+                    </div>
+                  </div>
+                )
+              ) : (
+                <div className="text-center py-6 px-4">
+                  <p className="text-xs font-semibold text-[#0F172A]">{activeDockBiometer.name}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Cycle Half-Scan Button */}
+            {activeDockResolvedImgUrl && !dockImgError && (
+              <div className="px-3 py-2 bg-[#FAF8F5] border-t border-[#E2E8F0]">
+                <button
+                  type="button"
+                  onClick={handleCycleDockViewMode}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-[#0F172A] text-white hover:bg-[#1E293B] cursor-pointer"
+                >
+                  {dockViewMode === 'full' && (
+                    <>
+                      <Maximize2 className="w-4 h-4 text-[#F59E0B]" />
+                      <span>Ampliar Metade 1/2 para Pendular</span>
+                    </>
+                  )}
+                  {dockViewMode === 'half-1' && (
+                    <>
+                      <span>Próxima Metade (2/2) →</span>
+                    </>
+                  )}
+                  {dockViewMode === 'half-2' && (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-[#F59E0B]" />
+                      <span>Concluir Varredura (Visão Completa)</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
       {/* Síntese ANSAE / RHEN & Biômetros Consultados + Seleção Terapêutica */}
       {ansaeSheet && (
         <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-5">
@@ -992,12 +1692,12 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             <div
               role="tablist"
               aria-label="Etapas do Protocolo Anti-Catarse"
-              className="inline-flex items-center gap-1 p-1 bg-[#FAF8F5] border border-[#E2E8F0] rounded-lg"
+              className="grid grid-cols-3 gap-1 w-full sm:flex sm:w-auto p-1 bg-[#FAF8F5] border border-[#E2E8F0] rounded-lg"
             >
               <button
                 type="button"
                 onClick={() => setActiveStageTab('stage1')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`text-[11px] sm:text-xs text-center leading-tight py-2 px-1.5 whitespace-normal font-semibold rounded-md transition-colors cursor-pointer ${
                   activeStageTab === 'stage1'
                     ? 'bg-[#0F172A] text-white'
                     : 'text-[#64748B] hover:text-[#0F172A]'
@@ -1008,7 +1708,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveStageTab('rest')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`text-[11px] sm:text-xs text-center leading-tight py-2 px-1.5 whitespace-normal font-semibold rounded-md transition-colors cursor-pointer ${
                   activeStageTab === 'rest'
                     ? 'bg-[#0F172A] text-white'
                     : 'text-[#64748B] hover:text-[#0F172A]'
@@ -1019,7 +1719,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveStageTab('stage2')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`text-[11px] sm:text-xs text-center leading-tight py-2 px-1.5 whitespace-normal font-semibold rounded-md transition-colors cursor-pointer ${
                   activeStageTab === 'stage2'
                     ? 'bg-[#0F172A] text-white'
                     : 'text-[#64748B] hover:text-[#0F172A]'
@@ -1047,7 +1747,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 w-full">
               <button
                 type="button"
                 onClick={() => setIsSaveKitFormOpen((prev) => !prev)}
@@ -1117,10 +1817,10 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           {isKitsOpen && (
             <div className="space-y-3">
               {/* Quick 1-click dropdown selector */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-white p-3 rounded-lg border border-[#E2E8F0]">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-white p-3 rounded-lg border border-[#E2E8F0] w-full overflow-hidden">
                 <label
                   htmlFor="quick-kit-selector"
-                  className="text-xs font-semibold text-[#0F172A] whitespace-nowrap"
+                  className="text-xs font-semibold text-[#0F172A] whitespace-nowrap shrink-0"
                 >
                   Aplicar Kit Terapêutico Pronto:
                 </label>
@@ -1128,7 +1828,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                   id="quick-kit-selector"
                   value={selectedKit.id}
                   onChange={(e) => setSelectedKitId(e.target.value)}
-                  className="flex-1 px-3 py-2 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                  className="w-full max-w-full min-w-0 truncate pr-8 text-xs sm:text-sm px-3 py-2 bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
                 >
                   {allKits.map((k) => (
                     <option key={k.id} value={k.id}>
@@ -1740,6 +2440,79 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Fullscreen Biometer Modal View */}
+      {isExpanded && activeDockBiometer && (
+        <div
+          onDoubleClick={() => toggleExpandedSafe(false)}
+          className="fixed inset-0 w-screen h-[100dvh] z-50 bg-slate-950/95 flex flex-col items-center justify-center p-2 overflow-hidden"
+          role="region"
+          aria-label="Biômetro Contextual Ampliado"
+        >
+          <div className="w-full max-w-6xl px-3 py-2 bg-[#0F172A] text-white rounded-lg border border-white/10 flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
+            <span className="font-serif text-sm font-bold text-white truncate">
+              {String(activeDockBiometer.number).padStart(2, '0')}. {activeDockBiometer.name}
+            </span>
+            <button
+              type="button"
+              onClick={() => toggleExpandedSafe(false)}
+              className="px-3 py-1 text-xs font-semibold bg-[#D97706] text-white rounded cursor-pointer"
+            >
+              Voltar ao Dock
+            </button>
+          </div>
+          <div className="w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden">
+            {activeDockResolvedImgUrl && !dockImgError ? (
+              <img
+                src={activeDockResolvedImgUrl}
+                alt={activeDockBiometer.name}
+                onError={() => setDockImgError(true)}
+                className="w-full h-full max-w-[98vw] max-h-[85dvh] object-contain mx-auto block rounded-lg shadow-2xl bg-[#FAF8F5]"
+              />
+            ) : (
+              <p className="text-white text-sm">{activeDockBiometer.name}</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isBiometersOpen && (
+        <BiometrosModal
+          isOpen={isBiometersOpen}
+          onClose={() => {
+            setIsBiometersOpen(false);
+            setBiometerOverrides(loadBiometerOverrides());
+          }}
+          patientName={witnessNameDisplay}
+          birthDate={witnessBirthDisplay}
+          customBiometers={customBiometers}
+          hiddenOfficialBiometers={hiddenOfficialBiometers}
+          onSaveCustomBiometer={(bio) => {
+            const next = [...customBiometers.filter((b) => b.id !== bio.id), bio];
+            setCustomBiometers(next);
+            saveCustomBiometers(next);
+          }}
+          onDeleteCustomBiometer={(id) => {
+            const next = customBiometers.filter((b) => b.id !== id);
+            setCustomBiometers(next);
+            saveCustomBiometers(next);
+          }}
+          onHideOfficialBiometer={(id) => {
+            const next = [...hiddenOfficialBiometers, id];
+            setHiddenOfficialBiometers(next);
+            saveHiddenOfficialBiometers(next);
+          }}
+          onRestoreAllOfficialBiometers={() => {
+            setHiddenOfficialBiometers([]);
+            saveHiddenOfficialBiometers([]);
+          }}
+          onRecordReading={handleRecordBiometerReading}
+          currentHawkinsHz={selectedHz}
+          onSelectHawkinsHz={onSelectHz}
+          totalBiometersCount={totalBiometers}
+          initialCategoryFilter={biometersInitialCategory as any}
+        />
+      )}
     </div>
   );
 };

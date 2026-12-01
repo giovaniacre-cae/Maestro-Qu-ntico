@@ -392,7 +392,7 @@ export const CONTEXTUAL_BIOMETER_MAP: Record<SintoniaContextKey, ContextualBiome
   },
 };
 
-const CONTEXT_ORDER: SintoniaContextKey[] = [
+export const CONTEXT_ORDER: SintoniaContextKey[] = [
   'causes_triage',
   'aura_bovis',
   'hawkins_stress',
@@ -414,7 +414,7 @@ function isVeterinaryAnamnesis(anamnesis: PatientAnamnesis): boolean {
   );
 }
 
-function normalizeBiometerTitle(text: string): string {
+export function normalizeBiometerTitle(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
@@ -424,7 +424,7 @@ function normalizeBiometerTitle(text: string): string {
     .trim();
 }
 
-function findBiometerInCatalog(
+export function findBiometerInCatalog(
   catalog: BiometerDefinition[],
   hints: string[],
   fallbackIds: string[]
