@@ -11,6 +11,7 @@ import {
   Compass,
   HeartHandshake,
   Layers,
+  Loader2,
   Maximize2,
   Minimize2,
   PawPrint,
@@ -60,6 +61,7 @@ import {
   ANSAE_SYSTEMS_META,
   BACKUP_RESTORED_EVENT,
   createDefaultAnsaeRhenSheet,
+  getAnsaeDraftForSession,
   loadBiometerOverrides,
   loadClinicalDatabase,
   loadCustomBiometers,
@@ -69,12 +71,23 @@ import {
   saveCustomBiometers,
   saveHiddenOfficialBiometers,
 } from '../utils/storage';
+import { QuantumRoomSession } from '../types/quantum';
+import {
+  analyzeLongitudinalEvolutionWithGemini,
+  getClientGeminiApiKey,
+  isMissingGeminiApiKeyError,
+  openProfileModalForApiKey,
+} from '../utils/geminiAudio';
 import { BUILTIN_32_BIOMETERS } from '../data/biometrosData';
 import { BiometrosModal, resolveBiometerImageUrl } from './BiometrosModal';
 
 interface SintoniaSensitivaProps {
   anamnesis: PatientAnamnesis;
   sensitivity: SensitivityReading;
+  currentSessionId?: string;
+  sessions?: QuantumRoomSession[];
+  onSelectSession?: (id: string) => void;
+  onReevaluate?: () => void;
   onChange: (updated: SensitivityReading) => void;
   onProcessProtocol: () => void;
   onBackToAnamnesis: () => void;
@@ -809,6 +822,10 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
 export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   anamnesis,
   sensitivity,
+  currentSessionId,
+  sessions,
+  onSelectSession,
+  onReevaluate,
   onChange,
   onProcessProtocol,
   onBackToAnamnesis,
@@ -856,6 +873,68 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   const lastFullscreenToggleRef = useRef<number>(0);
   const landscapeDismissedRef = useRef<boolean>(false);
   const wasLandscapeMobileRef = useRef<boolean>(false);
+
+  // Longitudinal Sessions & Comparative Evolution
+  const patientSessions = useMemo(() => {
+    if (!sessions || !anamnesis.id) return [];
+    return sessions
+      .filter((s) => s.anamnesis.id === anamnesis.id)
+      .sort((a, b) => new Date(a.activatedAt).getTime() - new Date(b.activatedAt).getTime());
+  }, [sessions, anamnesis.id]);
+
+  const previousSession = useMemo(() => {
+    if (!currentSessionId || patientSessions.length <= 1) return null;
+    const idx = patientSessions.findIndex((s) => s.id === currentSessionId);
+    if (idx > 0) return patientSessions[idx - 1];
+    return null;
+  }, [patientSessions, currentSessionId]);
+
+  const [aiEvolutionResult, setAiEvolutionResult] = useState<{
+    parecer: string;
+    harmonizados: string[];
+    prioritarios: string[];
+  } | null>(null);
+  const [isAnalyzingEvolution, setIsAnalyzingEvolution] = useState(false);
+  const [evolutionError, setEvolutionError] = useState<string | null>(null);
+
+  const handleRunAiEvolution = async () => {
+    if (patientSessions.length < 2) return;
+    setIsAnalyzingEvolution(true);
+    setEvolutionError(null);
+    try {
+      const cyclesInput = patientSessions.map((s, idx) => {
+        const dSheet = getAnsaeDraftForSession(s);
+        return {
+          sessionType: s.sessionType || `Ciclo ${idx + 1}`,
+          date: new Date(s.activatedAt).toLocaleDateString('pt-BR'),
+          bovis: s.sensitivity.bovis,
+          hawkinsHz: s.sensitivity.hawkins,
+          hawkinsLabel: s.sensitivity.hawkinsLevel || getHawkinsLabelByHz(s.sensitivity.hawkins),
+          stressLevel: s.sensitivity.stressLevel,
+          auricProtection: s.sensitivity.auricProtection,
+          auricSize: dSheet.auricField?.sizeLabel || 'Regular',
+          imbalancedChakras: dSheet.chakras.filter((c) => c.status !== 'Normal').map((c) => c.name),
+          criticalOrgans: dSheet.organs.filter((o) => o.isImbalanced).map((o) => o.organName),
+          therapeuticFocus: s.anamnesis.therapeuticFocus || 'Geral',
+        };
+      });
+
+      const res = await analyzeLongitudinalEvolutionWithGemini({
+        patientName: formatInteragentDisplayLabel(anamnesis),
+        cycles: cyclesInput,
+      });
+      setAiEvolutionResult(res);
+    } catch (err) {
+      if (isMissingGeminiApiKeyError(err)) {
+        openProfileModalForApiKey();
+        setEvolutionError('Chave API Gemini necessária. Preencha sua chave em Minha Clínica / Perfil.');
+      } else {
+        setEvolutionError(err instanceof Error ? err.message : 'Erro ao gerar análise evolutiva IA.');
+      }
+    } finally {
+      setIsAnalyzingEvolution(false);
+    }
+  };
 
   const handleHideOfficialBiometer = (id: string) => {
     const next = [...hiddenOfficialBiometers, id];
@@ -1667,6 +1746,195 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           : 'pb-[46dvh] sm:pb-[44dvh] lg:pb-[360px]'
       }`}
     >
+      {/* Linha do Tempo de Ciclos & Botão Novo Pós-Tratamento */}
+      {patientSessions.length > 0 && (
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 shadow-sm space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
+            <div className="flex items-center gap-2">
+              <Compass className="w-4 h-4 text-[#B45309]" />
+              <span className="text-xs font-bold text-[#0F172A]">
+                Linha do Tempo de Ciclos &amp; Acompanhamento Longitudinal ({patientSessions.length} avaliações)
+              </span>
+            </div>
+            {onReevaluate && (
+              <button
+                type="button"
+                onClick={onReevaluate}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#B45309] hover:bg-[#92400E] rounded-lg transition-colors cursor-pointer shadow-sm"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#FEF3C7]" />
+                + Novo Pós-Tratamento / Reavaliação
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {patientSessions.map((s, idx) => {
+              const active = s.id === currentSessionId;
+              const dateStr = new Date(s.activatedAt).toLocaleDateString('pt-BR');
+              return (
+                <button
+                  key={`cycle-pill-${s.id}`}
+                  type="button"
+                  onClick={() => onSelectSession?.(s.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-sm'
+                      : 'bg-[#FAF8F5] text-[#45464D] border-[#CBD5E1] hover:border-[#D97706]'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] opacity-80">#{idx + 1}</span>
+                  <span>{s.sessionType || `Avaliação ${idx + 1}`}</span>
+                  <span className="text-[10px] opacity-75">({dateStr})</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Painel de Análise Comparativa (Antes x Depois) */}
+      {patientSessions.length >= 2 && (
+        <div className="bg-white border-2 border-[#D97706]/40 rounded-2xl p-5 shadow-md space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-[#FEF3C7] text-[#B45309]">
+                <Activity className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-serif text-base font-bold text-[#0F172A]">
+                  Painel de Análise Comparativa (Antes × Depois)
+                </h2>
+                <p className="text-xs text-[#64748B]">
+                  Evolução longitudinal entre a Avaliação Inicial ({new Date(patientSessions[0].activatedAt).toLocaleDateString('pt-BR')}) e o ciclo atual.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleRunAiEvolution}
+              disabled={isAnalyzingEvolution}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#B45309] hover:bg-[#92400E] rounded-xl transition-all shadow-sm cursor-pointer disabled:opacity-50"
+            >
+              {isAnalyzingEvolution ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <span>Sintetizando Parecer IA...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 text-[#FEF3C7]" />
+                  <span>Gerar Parecer Evolutivo &amp; Próxima Conduta com IA</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {evolutionError && (
+            <div className="p-3 bg-[#FEF2F2] border border-[#FCA5A5] rounded-xl text-xs text-[#B91C1C]">
+              {evolutionError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-1">
+              <p className="text-[10px] font-semibold text-[#64748B] uppercase">Biômetro Bovis (Vitalidade)</p>
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono font-bold text-[#0F172A]">
+                  {sensitivity.bovis.toLocaleString('pt-BR')} Å
+                </span>
+                {previousSession && (
+                  <span className="text-[10px] font-semibold text-[#B45309]">
+                    Ant.: {previousSession.sensitivity.bovis.toLocaleString('pt-BR')} Å
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-1">
+              <p className="text-[10px] font-semibold text-[#64748B] uppercase">Escala de Hawkins</p>
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono font-bold text-[#0F172A]">
+                  {sensitivity.hawkins} Hz ({sensitivity.hawkinsLevel})
+                </span>
+                {previousSession && (
+                  <span className="text-[10px] font-semibold text-[#B45309]">
+                    Ant.: {previousSession.sensitivity.hawkins} Hz
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-1">
+              <p className="text-[10px] font-semibold text-[#64748B] uppercase">Nível de Estresse</p>
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono font-bold text-[#0F172A]">{sensitivity.stressLevel} / 9</span>
+                {previousSession && (
+                  <span className="text-[10px] font-semibold text-[#B45309]">
+                    Ant.: {previousSession.sensitivity.stressLevel} / 9
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-1">
+              <p className="text-[10px] font-semibold text-[#64748B] uppercase">Proteção Áurica</p>
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono font-bold text-[#0F172A]">{sensitivity.auricProtection}%</span>
+                {previousSession && (
+                  <span className="text-[10px] font-semibold text-[#B45309]">
+                    Ant.: {previousSession.sensitivity.auricProtection}%
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {aiEvolutionResult && (
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] space-y-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#B45309]" />
+                <h3 className="font-serif text-xs font-bold text-[#0F172A]">
+                  Parecer Clínico Evolutivo &amp; Próxima Conduta (IA)
+                </h3>
+              </div>
+              <p className="text-xs text-[#334155] leading-relaxed whitespace-pre-wrap">
+                {aiEvolutionResult.parecer}
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                <div className="p-3 bg-[#F0FDF4] border border-[#BBF7D0] rounded-lg space-y-1">
+                  <p className="text-[11px] font-semibold text-[#15803D]">
+                    ✓ 100% Harmonizado / Homeostase Atingida
+                  </p>
+                  <ul className="text-[11px] text-[#166534] list-disc list-inside space-y-0.5">
+                    {aiEvolutionResult.harmonizados.length > 0 ? (
+                      aiEvolutionResult.harmonizados.map((item, i) => (
+                        <li key={`harm-${i}`}>{item}</li>
+                      ))
+                    ) : (
+                      <li>Evolução positiva contínua em progresso.</li>
+                    )}
+                  </ul>
+                </div>
+                <div className="p-3 bg-[#FEFCE8] border border-[#FEF08A] rounded-lg space-y-1">
+                  <p className="text-[11px] font-semibold text-[#854D0E]">
+                    ⚠ Atenção Prioritária Próxima
+                  </p>
+                  <ul className="text-[11px] text-[#713F12] list-disc list-inside space-y-0.5">
+                    {aiEvolutionResult.prioritarios.length > 0 ? (
+                      aiEvolutionResult.prioritarios.map((item, i) => (
+                        <li key={`prio-${i}`}>{item}</li>
+                      ))
+                    ) : (
+                      <li>Nenhum ponto crítico pendente.</li>
+                    )}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Header */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>

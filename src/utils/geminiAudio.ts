@@ -740,3 +740,64 @@ Retorne EXCLUSIVAMENTE um JSON válido com estas duas chaves:
     patientFeedbackMessage: cleanStr(parsed.patientFeedbackMessage),
   };
 }
+
+export interface LongitudinalEvolutionAnalysisInput {
+  patientName: string;
+  cycles: Array<{
+    sessionType: string;
+    date: string;
+    bovis: number;
+    hawkinsHz: number;
+    hawkinsLabel: string;
+    stressLevel: number;
+    auricProtection: number;
+    auricSize: string;
+    imbalancedChakras: string[];
+    criticalOrgans: string[];
+    therapeuticFocus: string;
+  }>;
+  signal?: AbortSignal;
+}
+
+export async function analyzeLongitudinalEvolutionWithGemini(
+  input: LongitudinalEvolutionAnalysisInput
+): Promise<{ parecer: string; harmonizados: string[]; prioritarios: string[] }> {
+  const { patientName, cycles, signal } = input;
+  const cyclesText = cycles
+    .map(
+      (c, idx) =>
+        `Ciclo ${idx + 1} (${c.sessionType} - ${c.date}): Foco: ${c.therapeuticFocus} | Bovis: ${c.bovis.toLocaleString('pt-BR')} Å | Hawkins: ${c.hawkinsHz} Hz (${c.hawkinsLabel}) | Estresse: ${c.stressLevel}/9 | Proteção Áurica: ${c.auricProtection}% (${c.auricSize}) | Chakras em desequilíbrio: ${c.imbalancedChakras.join(', ') || 'Nenhum'} | Órgãos em alerta: ${c.criticalOrgans.join(', ') || 'Nenhum'}`
+    )
+    .join('\n');
+
+  const prompt = `Você é o Especialista Sênior em Radiestesia Terapêutica e Análise Longitudinal do sistema "Maestro Quântico".
+Analise a evolução dos ciclos terapêuticos do paciente "${patientName}" abaixo:
+
+${cyclesText}
+
+Retorne EXCLUSIVAMENTE um JSON válido com esta estrutura exata:
+{
+  "parecer": "Parecer clínico evolutivo detalhado destacando a progressão energética (Bovis, Hawkins, estresse, chakras), o que melhorou, o que ainda requer atenção e a recomendação de próxima conduta (ou Alta Radiestésica se houver homeostase consolidada).",
+  "harmonizados": ["Lista de aspectos ou órgãos que já atingiram homeostase ou foram 100% harmonizados"],
+  "prioritarios": ["Lista de pontos que exigem atenção prioritária nos próximos ciclos"]
+}`;
+
+  const parts: GeminiRestPart[] = [{ text: prompt }];
+  const jsonText = await generateJsonWithDirectRestFallback(parts, signal);
+  if (!jsonText) {
+    throw new Error('O Gemini retornou uma resposta vazia na análise evolutiva.');
+  }
+  const parsed = JSON.parse(jsonText) as Record<string, unknown>;
+  const harmonizados = Array.isArray(parsed.harmonizados)
+    ? parsed.harmonizados.map((i) => String(i))
+    : [];
+  const prioritarios = Array.isArray(parsed.prioritarios)
+    ? parsed.prioritarios.map((i) => String(i))
+    : [];
+  return {
+    parecer: cleanStr(parsed.parecer),
+    harmonizados,
+    prioritarios,
+  };
+}
+

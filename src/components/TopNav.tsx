@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  BookOpen,
   Building2,
   CheckCircle2,
   DatabaseBackup,
@@ -21,6 +22,7 @@ import {
 } from '../utils/storage';
 import { OPEN_PROFILE_MODAL_EVENT } from '../utils/geminiAudio';
 import { ProfessionalProfileModal } from './ProfessionalProfileModal';
+import { ManualModal } from './ManualModal';
 
 interface TopNavProps {
   activeScreen: ScreenId;
@@ -46,6 +48,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 }) => {
   const [profile, setProfile] = useState<ProfessionalProfile>(() => getProfessionalProfile());
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isManualOpen, setIsManualOpen] = useState(false);
   const [focusApiKeyOnOpen, setFocusApiKeyOnOpen] = useState(false);
   const [isBackupMenuOpen, setIsBackupMenuOpen] = useState(false);
   const [restoreMode, setRestoreMode] = useState<BackupRestoreMode>('merge');
@@ -182,6 +185,17 @@ export const TopNav: React.FC<TopNavProps> = ({
             </button>
 
             <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => setIsManualOpen(true)}
+                title="Manual do Usuário & Guia de Referência Vivo"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-2 text-xs font-medium rounded-lg border bg-white/80 text-[#475569] border-[#CBD5E1] hover:text-[#0F172A] hover:border-[#B45309] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
+                <span className="sm:hidden">Manual</span>
+                <span className="hidden sm:inline">Manual &amp; Guia</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -380,6 +394,8 @@ export const TopNav: React.FC<TopNavProps> = ({
           setFocusApiKeyOnOpen(false);
         }}
       />
+
+      {isManualOpen && <ManualModal onClose={() => setIsManualOpen(false)} />}
     </>
   );
 };

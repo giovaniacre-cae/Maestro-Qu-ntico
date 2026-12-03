@@ -1720,6 +1720,46 @@ export default function App() {
           <SintoniaSensitiva
             anamnesis={draftAnamnesis}
             sensitivity={draftSensitivity}
+            currentSessionId={draftSessionId}
+            sessions={sessions}
+            onSelectSession={(id) => {
+              const found = sessions.find((s) => s.id === id);
+              if (found) loadSessionIntoDraft(found);
+            }}
+            onReevaluate={() => {
+              const baseRec = sessions.find((s) => s.id === draftSessionId) || {
+                id: draftSessionId,
+                patientId: draftAnamnesis.id,
+                sessionType: draftSessionType,
+                therapeuticFocus: draftAnamnesis.therapeuticFocus,
+                emotionalHistory: draftAnamnesis.emotionalHistory,
+                physicalSymptoms: draftAnamnesis.physicalSymptoms,
+                medicalTreatments: draftAnamnesis.medicalTreatments,
+                clinicalNotes: draftAnamnesis.clinicalNotes,
+                ansaeRhen: draftAnsaeSheet,
+                protocol: draftProtocol,
+                aiResult: draftAiResult,
+                phase: 'stage1',
+                isAnchored: draftIsAnchored,
+                activatedAt: new Date().toISOString(),
+                selectedSolfeggioHz: draftSelectedHz,
+                updatedAt: new Date().toISOString(),
+              };
+              const pat: MasterPatient = {
+                id: draftAnamnesis.id,
+                interagentType: draftAnamnesis.interagentType || 'humano',
+                fullName: draftAnamnesis.fullName || 'Paciente',
+                birthDate: draftAnamnesis.birthDate || '',
+                phone: draftAnamnesis.phone || '',
+                petSpecies: draftAnamnesis.petSpecies,
+                petBreed: draftAnamnesis.petBreed,
+                petAge: draftAnamnesis.petAge,
+                petEnvironment: draftAnamnesis.petEnvironment,
+                tutorName: draftAnamnesis.tutorName,
+                createdAt: new Date().toISOString(),
+              };
+              handleReevaluateSession(pat, baseRec as any);
+            }}
             onChange={(updated) => {
               const latestSheet = getAnsaeDraftForSession({
                 id: draftSessionId,

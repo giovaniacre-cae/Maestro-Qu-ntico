@@ -245,7 +245,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   const [biometerOverrides, setBiometerOverrides] = useState<Record<string, { items?: string[] }>>(() =>
     loadBiometerOverrides()
   );
-  const [isDockPinned, setIsDockPinned] = useState<boolean>(false);
+  const [isDockMinimized, setIsDockMinimized] = useState<boolean>(false);
   const [activeDockContext, setActiveDockContext] = useState<SintoniaContextKey>('causes_triage');
   const [selectedDockBiometerId, setSelectedDockBiometerId] = useState<string>('bio-06');
   const [isDockSectorsDrawerOpen, setIsDockSectorsDrawerOpen] = useState<boolean>(false);
@@ -1029,7 +1029,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   };
 
   return (
-    <div className="space-y-8">
+    <div className={`space-y-8 ${isDockMinimized ? 'pb-28' : 'pb-80'}`}>
       {/* Header */}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>
@@ -1079,10 +1079,10 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         </div>
       </section>
 
-      {/* Barra Retrátil & Fixável de Biômetros no Topo da Mesa Radiônica */}
-      <section className="bg-white border-2 border-[#D97706]/40 rounded-xl shadow-md overflow-hidden transition-all">
-        {!isDockPinned ? (
-          <div className="px-4 py-3 bg-[#0F172A] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Dock Fixo no Rodapé da Mesa Radiônica (fixed bottom-0) */}
+      <section className={`fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[#D97706] shadow-[0_-12px_36px_rgba(15,23,42,0.3)] transition-all duration-300 ${!isDockMinimized ? 'max-h-[72vh] overflow-y-auto bg-white text-[#0F172A]' : 'bg-[#0F172A] text-white'}`}>
+        {isDockMinimized ? (
+          <div className="px-4 py-2.5 max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <Compass className="w-5 h-5 text-[#F59E0B] shrink-0 animate-pulse" />
               <div>
@@ -1097,7 +1097,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => setIsDockPinned(true)}
+                onClick={() => setIsDockMinimized(false)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow"
               >
                 <Compass className="w-4 h-4 text-white" />
@@ -1106,7 +1106,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             </div>
           </div>
         ) : (
-          <div className="flex flex-col bg-white">
+          <div className="flex flex-col bg-white max-w-7xl mx-auto">
             {/* Top Bar: Context Selector, Shortcuts, Selectors & Pin/Collapse Button */}
             <div className="px-3 sm:px-5 py-2 bg-[#0F172A] text-white flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1218,7 +1218,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setIsDockPinned(false)}
+                  onClick={() => setIsDockMinimized(true)}
                   title="Recolher dock de biômetros"
                   className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-[#CBD5E1] hover:text-white rounded border border-white/15 cursor-pointer whitespace-nowrap"
                 >
