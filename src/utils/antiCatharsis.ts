@@ -860,7 +860,8 @@ function isVitalItemName(name: string): boolean {
 export function evaluateAntiCatharsis(
   anamnesis: PatientAnamnesis,
   sensitivity: SensitivityReading,
-  ansaeSheet?: ClinicalAnsaeRhenSheet
+  ansaeSheet?: ClinicalAnsaeRhenSheet,
+  currentProtocol?: AntiCatharsisProtocol | null
 ): AntiCatharsisProtocol {
   const alertSystems = sensitivity.organicSystems.filter((s) => s.status === 'Em Alerta');
   const alertSystemsCount = alertSystems.length;
@@ -890,6 +891,38 @@ export function evaluateAntiCatharsis(
   if (alertSystemsCount >= 3) {
     riskReasons.push(
       `${alertSystemsCount} sistemas orgânicos em estado de alerta simultâneo (≥ 3 exige estabilização prévia)`
+    );
+  }
+
+  // Inspect Mesa / Chart counts and aggressive accelerator combinations
+  const allChartsOnTable: string[] = [];
+  if (currentProtocol) {
+    if (currentProtocol.stage1) {
+      currentProtocol.stage1.geometries.forEach((g) => allChartsOnTable.push(g.name));
+    }
+    if (currentProtocol.stage2) {
+      currentProtocol.stage2.geometries.forEach((g) => allChartsOnTable.push(g.name));
+    }
+    if (currentProtocol.singleStage) {
+      currentProtocol.singleStage.geometries.forEach((g) => allChartsOnTable.push(g.name));
+    }
+  }
+
+  if (allChartsOnTable.length > 5) {
+    riskReasons.push(
+      `Carga elevada na Mesa Radiônica com ${allChartsOnTable.length} gráficos ativos simultaneamente (> 5 gráficos exige Modo Escalonado)`
+    );
+  }
+
+  const aggressiveKeywords = ['turbilhão', 'turbilhao', 'anti-magia', 'antimagia', 'triturador', 'iavé', 'iave'];
+  const aggressiveCount = allChartsOnTable.filter((name) => {
+    const lower = name.toLowerCase();
+    return aggressiveKeywords.some((kw) => lower.includes(kw));
+  }).length;
+
+  if (aggressiveCount >= 2 || (aggressiveCount >= 1 && sensitivity.bovis < 7500)) {
+    riskReasons.push(
+      `Combinação de aceleradores ou gráficos de corte agressivos (${aggressiveCount} detectado(s)) requer contenção e assepsia prévia`
     );
   }
 

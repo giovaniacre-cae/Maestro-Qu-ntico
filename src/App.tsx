@@ -241,25 +241,26 @@ export default function App() {
         medicalTreatments: baseRecord.medicalTreatments,
         clinicalNotes: baseRecord.clinicalNotes,
       };
-      const clonedHawkinsHz = baseRecord.ansaeRhen.spiritualPsycho.hawkinsAgathaHz;
+      const safeSheet = normalizeAnsaeSheet(baseRecord?.ansaeRhen);
+      const clonedHawkinsHz = safeSheet.spiritualPsycho.hawkinsAgathaHz;
       const clonedSensitivity: SensitivityReading = {
-        bovis: baseRecord.ansaeRhen.spiritualPsycho.bovis,
+        bovis: safeSheet.spiritualPsycho.bovis,
         hawkins: clonedHawkinsHz,
         hawkinsLevel: getHawkinsLabelByHz(clonedHawkinsHz),
-        auricProtection: baseRecord.ansaeRhen.auricField.protectionPercent,
-        stressLevel: baseRecord.ansaeRhen.spiritualPsycho.stressLevel,
-        subtleInterferences: baseRecord.ansaeRhen.spiritualPsycho.spiritualDisturbances.length,
-        interferenceTypes: [...baseRecord.ansaeRhen.spiritualPsycho.spiritualDisturbances],
+        auricProtection: safeSheet.auricField.protectionPercent,
+        stressLevel: safeSheet.spiritualPsycho.stressLevel,
+        subtleInterferences: safeSheet.spiritualPsycho.spiritualDisturbances.length,
+        interferenceTypes: [...safeSheet.spiritualPsycho.spiritualDisturbances],
         chakras: DEFAULT_CHAKRAS.map((c) => ({ ...c })),
         organicSystems: DEFAULT_ORGANIC_SYSTEMS.map((s) => ({ ...s })),
         clientPerceptionScore:
-          baseRecord.clientPerceptionScore ??
-          baseRecord.ansaeRhen.spiritualPsycho.clientPerceptionScore,
+          baseRecord?.clientPerceptionScore ??
+          safeSheet.spiritualPsycho.clientPerceptionScore,
         clientPerceptionMoment: 'pos',
         clientPerceptionNote: '',
       };
       const clonedSheet: ClinicalAnsaeRhenSheet = normalizeAnsaeSheet(
-        JSON.parse(JSON.stringify(baseRecord.ansaeRhen)) as ClinicalAnsaeRhenSheet
+        JSON.parse(JSON.stringify(safeSheet)) as ClinicalAnsaeRhenSheet
       );
       clonedSheet.spiritualPsycho.clientPerceptionScore =
         clonedSensitivity.clientPerceptionScore;
@@ -311,6 +312,7 @@ export default function App() {
       const db = loadClinicalDatabase();
       const patient = db.patients.find((p) => p.id === record.patientId);
       const nowIso = new Date().toISOString();
+      const safeRestoredSheet = normalizeAnsaeSheet(record?.ansaeRhen);
       const restoredRoom: QuantumRoomSession = {
         id: record.id,
         sessionType: record.sessionType,
@@ -332,24 +334,24 @@ export default function App() {
           clinicalNotes: record.clinicalNotes,
         },
         sensitivity: {
-          bovis: record.ansaeRhen.spiritualPsycho.bovis,
-          hawkins: record.ansaeRhen.spiritualPsycho.hawkinsAgathaHz,
-          hawkinsLevel: getHawkinsLabelByHz(record.ansaeRhen.spiritualPsycho.hawkinsAgathaHz),
-          auricProtection: record.ansaeRhen.auricField.protectionPercent,
-          stressLevel: record.ansaeRhen.spiritualPsycho.stressLevel,
-          subtleInterferences: record.ansaeRhen.spiritualPsycho.spiritualDisturbances.length,
-          interferenceTypes: record.ansaeRhen.spiritualPsycho.spiritualDisturbances,
+          bovis: safeRestoredSheet.spiritualPsycho.bovis,
+          hawkins: safeRestoredSheet.spiritualPsycho.hawkinsAgathaHz,
+          hawkinsLevel: getHawkinsLabelByHz(safeRestoredSheet.spiritualPsycho.hawkinsAgathaHz),
+          auricProtection: safeRestoredSheet.auricField.protectionPercent,
+          stressLevel: safeRestoredSheet.spiritualPsycho.stressLevel,
+          subtleInterferences: safeRestoredSheet.spiritualPsycho.spiritualDisturbances.length,
+          interferenceTypes: safeRestoredSheet.spiritualPsycho.spiritualDisturbances,
           chakras: DEFAULT_CHAKRAS.map((c) => ({ ...c })),
           organicSystems: DEFAULT_ORGANIC_SYSTEMS.map((s) => ({ ...s })),
           clientPerceptionScore:
             record.clientPerceptionScore ??
-            record.ansaeRhen.spiritualPsycho.clientPerceptionScore,
+            safeRestoredSheet.spiritualPsycho.clientPerceptionScore,
           clientPerceptionMoment:
             record.clientPerceptionMoment ??
-            record.ansaeRhen.spiritualPsycho.clientPerceptionMoment,
+            safeRestoredSheet.spiritualPsycho.clientPerceptionMoment,
           clientPerceptionNote:
             record.clientPerceptionNote ??
-            record.ansaeRhen.spiritualPsycho.clientPerceptionNote,
+            safeRestoredSheet.spiritualPsycho.clientPerceptionNote,
         },
         protocol: record.protocol,
         aiResult: record.aiResult,
@@ -361,16 +363,16 @@ export default function App() {
         energeticRemedies: record.energeticRemedies || [],
         clientPerceptionScore:
           record.clientPerceptionScore ??
-          record.ansaeRhen.spiritualPsycho.clientPerceptionScore,
+          safeRestoredSheet.spiritualPsycho.clientPerceptionScore,
         clientPerceptionMoment:
           record.clientPerceptionMoment ??
-          record.ansaeRhen.spiritualPsycho.clientPerceptionMoment,
+          safeRestoredSheet.spiritualPsycho.clientPerceptionMoment,
         clientPerceptionNote:
           record.clientPerceptionNote ??
-          record.ansaeRhen.spiritualPsycho.clientPerceptionNote,
+          safeRestoredSheet.spiritualPsycho.clientPerceptionNote,
         updatedAt: nowIso,
       };
-      saveAnsaeDraftForSession(record.patientId, normalizeAnsaeSheet(record.ansaeRhen));
+      saveAnsaeDraftForSession(record.patientId, safeRestoredSheet);
       setSessions((prev) => [restoredRoom, ...prev]);
       loadSessionIntoDraft(restoredRoom);
       setActiveScreen('quantum-table');
@@ -1849,6 +1851,7 @@ export default function App() {
                 draftEnergeticRemedies
               )
             }
+            onProcessProtocol={handleProcessProtocol}
             onSelectHz={(hz) => {
               setDraftSelectedHz(hz);
               setSessions((prev) =>

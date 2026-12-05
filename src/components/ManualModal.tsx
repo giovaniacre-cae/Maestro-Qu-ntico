@@ -214,13 +214,23 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
                     Mesa Radiônica &amp; Dock Interativo com Varredura por Metades
                   </h4>
                   <p className="text-xs text-[#45464D] leading-relaxed">
-                    Na Mesa Radiônica, o Dock de Biômetros no rodapé permite pendular pranchas circulares e densas usando o modo de ampliação por Metades (1/2 e 2/2 com controle de orientação Esquerda/Direita ou Superior/Inferior). Você pode selecionar setores em lote e enviá-los diretamente como gráficos pendulados na prancha.
+                    A Mesa Radiônica segue a sequência clínica de montagem: Posição 1 com o painel <strong>+ Incluir Gráfico Pendulado pelo Terapeuta</strong> (campos numerados 1. Gráfico Radiônico, 2. Cristal Potencializador, 3. Etapa de Ativação e 4. Foco Específico); Posição 2 com a <strong>Arquitetura de Geometrias Sagradas</strong> e Kits Terapêuticos Prontos; e Posição 3 com o <strong>Diagnóstico &amp; Protocolo Anti-Catarse</strong> (botão Processar Protocolo Anti-Catarse e Modo Escalonado em 2 Etapas). No rodapé, o Dock de Biômetros integrado oferece varredura por Metades e botões de Minimizar/Maximizar.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-2">
                   <h4 className="font-serif text-sm font-bold text-[#0F172A] flex items-center gap-2">
                     <span className="w-6 h-6 rounded-md bg-[#D97706] text-white text-xs font-bold flex items-center justify-center">5</span>
+                    Central de Emissões Simultâneas Multi-Paciente &amp; Ressonador Digital
+                  </h4>
+                  <p className="text-xs text-[#45464D] leading-relaxed">
+                    A pílula no topo do cabeçalho exibe <code>🟢 [N] Emissões Ativas</code> e alerta <code>🔔 Transição Pendente</code> quando um ciclo de 48h-72h for concluído. Ao clicar na pílula, abre-se a Central Multi-Paciente com filtros rápidos, busca por nome e cartões individuais com botões para Abrir Câmara, Avançar Etapa e Encerrar Ciclo.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-2">
+                  <h4 className="font-serif text-sm font-bold text-[#0F172A] flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-md bg-[#D97706] text-white text-xs font-bold flex items-center justify-center">6</span>
                     Geração de Documentos Profissionais (Padrão Maestro)
                   </h4>
                   <p className="text-xs text-[#45464D] leading-relaxed">
@@ -380,9 +390,10 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
                     <span className="text-[10px] font-mono px-2 py-0.5 bg-[#D97706]/20 text-[#B45309] font-bold rounded">Recente</span>
                   </div>
                   <ul className="text-xs text-[#45464D] space-y-1 list-disc list-inside">
+                    <li>Implementação do Emissor Quântico Ativo (Ressonador Digital &amp; Ondulatória das Formas) com Duplo Decágono SVG rotativo, índice radiônico hash e sintetizador WebAudio API.</li>
                     <li>Implementação do Manual do Usuário Vivo, Interativo e Auto-Atualizável (`ManualModal.tsx`).</li>
                     <li>Sistema completo de Acompanhamento Longitudinal, Pós-Tratamento e Análise Comparativa (Antes × Depois) com IA.</li>
-                    <li>Dock de Biômetros Interativo unificado com Varredura Ampliada por Metades (1/2 e 2/2) na Sintonia e na Mesa Radiônica.</li>
+                    <li>Reogarnização do Protocolo Anti-Catarse: remoção do card e botão da aba Sintonia e exclusividade na aba Mesa Radiônica, com avaliação combinada da sensibilidade do consulente e carga de gráficos ativos na mesa (incluindo detecção de aceleradores agressivos como Turbilhão, Anti-Magia, Triturador e Iavé).</li>
                     <li>Gavetas Retráteis (8 blocos) na Ficha ANSAE &amp; RHEN para evitar rolagem excessiva.</li>
                     <li>Emissão robusta de relatórios em Word (.docx) e PDF com suporte a logotipo personalizado.</li>
                   </ul>

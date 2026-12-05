@@ -446,8 +446,42 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
           )}
         </div>
 
-        {/* Campo 4 — Foco Específico (Opcional) */}
+        {/* Campo 3 — Etapa de Ativação */}
         <div className="lg:col-span-3 space-y-1.5">
+          <label className="block text-[11px] font-semibold text-[#0F172A]">
+            3. Etapa de Ativação
+          </label>
+          <div className="flex flex-wrap gap-1">
+            {(
+              [
+                { id: 'stage1', label: 'Etapa 1' },
+                { id: 'stage2', label: 'Etapa 2' },
+                { id: 'single', label: 'Etapa Única' },
+              ] as const
+            ).map((opt) => {
+              const active = stageTag === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setStageTag(opt.id)}
+                  className={`px-2 py-1.5 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-white text-[#45464D] border-[#CBD5E1] hover:border-[#B45309]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+        {/* Campo 4 — Foco Específico (Opcional) */}
+        <div className="w-full space-y-1.5">
           <label
             htmlFor="pendulated-custom-focus"
             className="block text-[11px] font-semibold text-[#0F172A]"
@@ -462,40 +496,6 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
             placeholder="Ex.: Regeneração renal, Corte de implantes..."
             className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#B45309]"
           />
-        </div>
-      </div>
-
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-        {/* Campo 3 — Etapa de Ativação */}
-        <div className="space-y-1">
-          <span className="block text-[11px] font-semibold text-[#0F172A]">
-            3. Etapa de Ativação
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {(
-              [
-                { id: 'stage1', label: 'Etapa 1 — Limpeza/Proteção' },
-                { id: 'stage2', label: 'Etapa 2 — Regeneração/Vitalidade' },
-                { id: 'single', label: 'Etapa Única' },
-              ] as const
-            ).map((opt) => {
-              const active = stageTag === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setStageTag(opt.id)}
-                  className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-md border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                      : 'bg-white text-[#45464D] border-[#CBD5E1] hover:border-[#B45309]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         <button

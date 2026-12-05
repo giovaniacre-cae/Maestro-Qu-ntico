@@ -93,6 +93,7 @@ import {
   SintoniaContextKey,
   findBiometerInCatalog,
 } from './SintoniaSensitiva';
+import { EmissorQuanticoModal } from './EmissorQuanticoModal';
 
 export interface SelectedTherapeutics {
   florals: string[];
@@ -151,6 +152,7 @@ interface MesaQuanticaProps {
   onUpdateEnergeticRemedy?: (id: string, patch: Partial<EnergeticRemedyEmission>) => void;
   onRemoveEnergeticRemedy?: (id: string) => void;
   onRegenerateAI: () => void;
+  onProcessProtocol: () => void;
   onSelectHz: (hz: number) => void;
   onAnchorAndCollapse: () => void;
   onGoToDocuments: () => void;
@@ -198,6 +200,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   onUpdateEnergeticRemedy,
   onRemoveEnergeticRemedy,
   onRegenerateAI,
+  onProcessProtocol,
   onSelectHz,
   onAnchorAndCollapse,
   onGoToDocuments,
@@ -264,6 +267,18 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
     width: 800,
     height: 800,
   });
+
+  const [isEmissorModalOpen, setIsEmissorModalOpen] = useState<boolean>(false);
+
+  const allActiveGeometries = useMemo(() => {
+    if (protocol.mode === 'escalonado') {
+      return [
+        ...(protocol.stage1?.geometries || []),
+        ...(protocol.stage2?.geometries || []),
+      ];
+    }
+    return protocol.singleStage?.geometries || [];
+  }, [protocol]);
 
   const dockStageRef = useRef<HTMLDivElement | null>(null);
 
@@ -1029,7 +1044,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   };
 
   return (
-    <div className={`space-y-8 ${isDockMinimized ? 'pb-28' : 'pb-80'}`}>
+    <div className={`space-y-8 ${isDockMinimized ? 'pb-24' : 'pb-96'}`}>
       {/* Header */}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>
@@ -1100,15 +1115,15 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                 onClick={() => setIsDockMinimized(false)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow"
               >
-                <Compass className="w-4 h-4 text-white" />
-                Abrir / Fixar Dock de Biômetros
+                <ChevronUp className="w-4 h-4 text-white" />
+                Maximizar Biômetro
               </button>
             </div>
           </div>
         ) : (
           <div className="flex flex-col bg-white max-w-7xl mx-auto">
             {/* Top Bar: Context Selector, Shortcuts, Selectors & Pin/Collapse Button */}
-            <div className="px-3 sm:px-5 py-2 bg-[#0F172A] text-white flex flex-wrap items-center justify-between gap-2">
+            <div className="px-3 sm:px-5 py-2 bg-[#0F172A] text-white flex items-center justify-between gap-2 flex-nowrap overflow-x-auto">
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <Compass className="w-4 h-4 text-[#F59E0B] shrink-0" />
                 <select
@@ -1219,11 +1234,11 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsDockMinimized(true)}
-                  title="Recolher dock de biômetros"
+                  title="Minimizar dock de biômetros"
                   className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-[#CBD5E1] hover:text-white rounded border border-white/15 cursor-pointer whitespace-nowrap"
                 >
-                  <ChevronUp className="w-3.5 h-3.5" />
-                  <span>Recolher</span>
+                  <ChevronDown className="w-3.5 h-3.5" />
+                  <span>Minimizar</span>
                 </button>
               </div>
             </div>
@@ -1638,50 +1653,18 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         </section>
       )}
 
-      {/* Banner de Alerta Anti-Catarse */}
-      {protocol.riskTriggered ? (
-        <section
-          role="alert"
-          className="bg-white border border-[#D97706]/50 rounded-xl p-6 shadow-[0_0_24px_0_rgba(217,119,6,0.08)] space-y-3"
-        >
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
-            <div className="space-y-2">
-              <h2 className="font-serif text-lg font-bold text-[#0F172A]">
-                Protocolo Anti-Catarse Ativado — Modo Escalonado Obrigatório em 2 Etapas
-              </h2>
-              <p className="text-sm text-[#45464D] leading-relaxed">
-                Para proteger o paciente contra crises de eliminação (catarse fisiológica/emocional),
-                gráficos de aceleração intensa foram bloqueados na Etapa 1. A irradiação inicia
-                exclusivamente com assepsia e blindagem por 48h a 72h, seguida de pausa obrigatória de
-                12 horas antes da regeneração.
-              </p>
-              <div className="pt-1 flex flex-col gap-1 text-xs text-[#663500]">
-                {protocol.riskReasons.map((reason) => (
-                  <p key={reason} className="font-medium">
-                    • {reason}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <section className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex items-start gap-3 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)]">
-          <ShieldCheck className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
-          <div>
-            <h2 className="font-serif text-base font-bold text-[#0F172A]">
-              Campo Bioenergético Estável — Protocolo Direto em Etapa Única Liberado
-            </h2>
-            <p className="mt-1 text-xs text-[#45464D]">
-              Biômetro de Bovis ≥ 6.500 Å, proteção áurica satisfatória e ausência de interferências
-              densas. A mesa pode irradiar vitalização e harmonização imediatamente.
-            </p>
-          </div>
-        </section>
-      )}
+      {/* 1. Primeiro bloco no topo: Incluir Gráfico Pendulado pelo Terapeuta */}
+      <AddPendulatedChartPanel
+        protocolMode={protocol.mode}
+        onAddChart={(payload) => {
+          const target = onAddPendulatedChart?.(payload);
+          if (target === 'stage1' || target === 'stage2') {
+            setActiveStageTab(target);
+          }
+        }}
+      />
 
-      {/* Abas de Etapas e Arquétipos Radiestésicos */}
+      {/* 2. Segundo bloco: Arquitetura de Geometrias Sagradas (com Kits e Abas de Etapas) */}
       <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <h2 className="font-serif text-xl font-bold text-[#0F172A]">
@@ -1907,16 +1890,6 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           )}
         </div>
 
-        <AddPendulatedChartPanel
-          protocolMode={protocol.mode}
-          onAddChart={(payload) => {
-            const target = onAddPendulatedChart?.(payload);
-            if (target === 'stage1' || target === 'stage2') {
-              setActiveStageTab(target);
-            }
-          }}
-        />
-
         {/* Conteúdo da Aba Selecionada */}
         {protocol.mode === 'escalonado' && activeStageTab === 'stage1' && protocol.stage1 && (
           <div className="space-y-5">
@@ -2005,6 +1978,83 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           </div>
         )}
       </section>
+
+      {/* 3. Terceiro bloco: Diagnóstico & Protocolo Anti-Catarse */}
+      {protocol.riskTriggered ? (
+        <section
+          role="alert"
+          className="bg-white border border-[#D97706]/50 rounded-xl p-6 shadow-[0_0_24px_0_rgba(217,119,6,0.08)] space-y-3"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
+            <div className="space-y-2">
+              <h2 className="font-serif text-lg font-bold text-[#0F172A]">
+                Protocolo Anti-Catarse Ativado — Modo Escalonado Obrigatório em 2 Etapas
+              </h2>
+              <p className="text-sm text-[#45464D] leading-relaxed">
+                Para proteger o paciente contra crises de eliminação (catarse fisiológica/emocional),
+                gráficos de aceleração intensa foram bloqueados na Etapa 1. A irradiação inicia
+                exclusivamente com assepsia e blindagem por 48h a 72h, seguida de pausa obrigatória de
+                12 horas antes da regeneração.
+              </p>
+              <div className="pt-1 flex flex-col gap-1 text-xs text-[#663500]">
+                {protocol.riskReasons.map((reason) => (
+                  <p key={reason} className="font-medium">
+                    • {reason}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={onProcessProtocol}
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_20px_rgba(217,119,6,0.3)] transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+              ✨ Processar Protocolo Anti-Catarse
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex items-start gap-3 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)]">
+          <ShieldCheck className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
+          <div>
+            <h2 className="font-serif text-base font-bold text-[#0F172A]">
+              Campo Bioenergético Estável — Protocolo Direto em Etapa Única Liberado
+            </h2>
+            <p className="mt-1 text-xs text-[#45464D]">
+              Biômetro de Bovis ≥ 6.500 Å, proteção áurica satisfatória e ausência de interferências
+              densas. A mesa pode irradiar vitalização e harmonização imediatamente.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* Botão Principal de Destaque: Ativar Emissão Quântica & Ressonador Digital */}
+      <div className="p-6 rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] border-2 border-[#D97706] shadow-[0_8px_30px_rgba(217,119,6,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-[#F59E0B] text-xs font-bold uppercase tracking-wider">
+            <Radio className="w-4 h-4 animate-pulse" />
+            <span>Ressonador Digital & Ondulatória das Formas</span>
+          </div>
+          <h3 className="font-serif text-lg font-bold text-white">
+            Câmara de Emissão Quântica Ativa (Tela Cheia / Lâmina de Dinamização)
+          </h3>
+          <p className="text-xs text-slate-300">
+            Abra a câmara interativa com duplo decágono SVG, índice radiônico, comandos quânticos e gerador de frequências Solfeggio em tempo real.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsEmissorModalOpen(true)}
+          className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs font-bold text-white bg-[#D97706] hover:bg-[#B45309] rounded-xl shadow-[0_0_24px_rgba(217,119,6,0.5)] transition-all cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <Sparkles className="w-4 h-4 text-white" />
+          ⚡ Ativar Emissão Quântica & Ressonador Digital
+        </button>
+      </div>
 
       {/* Emissor de Medicamentos Energéticos & Remédios Sutis (Radionics) */}
       {onAddEnergeticRemedy && onUpdateEnergeticRemedy && onRemoveEnergeticRemedy && (
@@ -2513,6 +2563,16 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           initialCategoryFilter={biometersInitialCategory as any}
         />
       )}
+
+      <EmissorQuanticoModal
+        isOpen={isEmissorModalOpen}
+        onClose={() => setIsEmissorModalOpen(false)}
+        anamnesis={anamnesis}
+        activeGeometries={allActiveGeometries}
+        aiResult={aiResult}
+        stageTag={protocol.mode === 'escalonado' ? (activeStageTab === 'stage2' ? 'stage2' : 'stage1') : 'single'}
+        initialFrequency={selectedHz}
+      />
     </div>
   );
 };

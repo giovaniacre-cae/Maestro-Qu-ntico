@@ -197,7 +197,10 @@ export function createDefaultAnsaeSystems(): AnsaeSystemReading[] {
   }));
 }
 
-export function normalizeAnsaeSheet(sheet: ClinicalAnsaeRhenSheet): ClinicalAnsaeRhenSheet {
+export function normalizeAnsaeSheet(sheet?: Partial<ClinicalAnsaeRhenSheet> | null): ClinicalAnsaeRhenSheet {
+  if (!sheet) {
+    return createDefaultAnsaeRhenSheet();
+  }
   const existingSystems = Array.isArray(sheet.systems) ? sheet.systems : [];
   const systemCodes = Object.keys(ANSAE_SYSTEMS_META) as AnsaeSystemCode[];
   const normalizedSystems: AnsaeSystemReading[] = systemCodes.map((code) => {
@@ -223,6 +226,7 @@ export function normalizeAnsaeSheet(sheet: ClinicalAnsaeRhenSheet): ClinicalAnsa
     sheet.spiritualPsycho?.hawkinsHz ??
     200;
 
+  const resolvedProtectionPercent = sheet.auricField?.protectionPercent ?? 55;
   const rawSizePercent = sheet.auricField?.sizePercent ?? 50;
   const clampedSizePercent = Math.max(0, Math.min(100, rawSizePercent));
   const normalizeColorList = (list?: string[]) =>
@@ -236,8 +240,21 @@ export function normalizeAnsaeSheet(sheet: ClinicalAnsaeRhenSheet): ClinicalAnsa
 
   return {
     ...sheet,
+    rootProblems: Array.isArray(sheet.rootProblems) ? sheet.rootProblems : [],
+    electromagneticFields: Array.isArray(sheet.electromagneticFields) ? sheet.electromagneticFields : DEFAULT_ELECTROMAGNETIC_FIELDS.map((f) => ({ ...f })),
+    chakras: Array.isArray(sheet.chakras) ? sheet.chakras : [],
+    biometerReadings: Array.isArray(sheet.biometerReadings) ? sheet.biometerReadings : [],
+    lifeAreas: sheet.lifeAreas || {
+      familiar: 'Bom',
+      relacionamentoAfetivo: 'Bom',
+      profissional: 'Bom',
+      financeiro: 'Bom',
+      missaoDeVida: 'Bom',
+    },
     auricField: {
       ...sheet.auricField,
+      protectionLabel: sheet.auricField?.protectionLabel || (resolvedProtectionPercent >= 70 ? 'Fechada 100%' : resolvedProtectionPercent >= 40 ? 'Média 50%' : 'Aberta 0%'),
+      protectionPercent: resolvedProtectionPercent,
       sizePercent: clampedSizePercent,
       sizeLabel: getAuraSizeLabelFromPercent(clampedSizePercent),
       missingColors: normalizeColorList(sheet.auricField?.missingColors),
@@ -245,13 +262,25 @@ export function normalizeAnsaeSheet(sheet: ClinicalAnsaeRhenSheet): ClinicalAnsa
     },
     spiritualPsycho: {
       ...sheet.spiritualPsycho,
+      bovis: sheet.spiritualPsycho?.bovis ?? 6200,
       hawkinsAgathaHz: resolvedHawkinsHz,
       hawkinsHz: resolvedHawkinsHz,
       hawkinsLevel: getHawkinsLabelByHz(resolvedHawkinsHz),
+      stressLevel: sheet.spiritualPsycho?.stressLevel ?? 3,
+      yinPercent: sheet.spiritualPsycho?.yinPercent ?? 50,
+      yangPercent: sheet.spiritualPsycho?.yangPercent ?? 50,
+      spiritualDisturbances: Array.isArray(sheet.spiritualPsycho?.spiritualDisturbances) ? sheet.spiritualPsycho.spiritualDisturbances : [],
+      implantsDetected: Array.isArray(sheet.spiritualPsycho?.implantsDetected) ? sheet.spiritualPsycho.implantsDetected : [],
+      karmicCommitments: Array.isArray(sheet.spiritualPsycho?.karmicCommitments) ? sheet.spiritualPsycho.karmicCommitments : [],
+      activeVirtues: Array.isArray(sheet.spiritualPsycho?.activeVirtues) ? sheet.spiritualPsycho.activeVirtues : ['Coragem', 'Discernimento'],
+      virtuesToAnchor: Array.isArray(sheet.spiritualPsycho?.virtuesToAnchor) ? sheet.spiritualPsycho.virtuesToAnchor : ['Serenidade'],
+      recommendedRadionicBoard: sheet.spiritualPsycho?.recommendedRadionicBoard || 'Mesa Radiônica Universal',
       clientPerceptionScore:
         typeof sheet.spiritualPsycho?.clientPerceptionScore === 'number'
           ? Math.max(0, Math.min(10, Math.round(sheet.spiritualPsycho.clientPerceptionScore)))
           : undefined,
+      clientPerceptionMoment: sheet.spiritualPsycho?.clientPerceptionMoment,
+      clientPerceptionNote: sheet.spiritualPsycho?.clientPerceptionNote,
     },
     systems: normalizedSystems,
     organs: Array.isArray(sheet.organs) ? sheet.organs : [],

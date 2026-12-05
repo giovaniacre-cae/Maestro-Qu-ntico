@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
   BookOpen,
   Building2,
@@ -23,6 +23,7 @@ import {
 import { OPEN_PROFILE_MODAL_EVENT } from '../utils/geminiAudio';
 import { ProfessionalProfileModal } from './ProfessionalProfileModal';
 import { ManualModal } from './ManualModal';
+import { loadActiveEmissions, ActiveEmissionRecord, EmissorQuanticoModal } from './EmissorQuanticoModal';
 
 interface TopNavProps {
   activeScreen: ScreenId;
@@ -47,8 +48,19 @@ export const TopNav: React.FC<TopNavProps> = ({
   onBackupRestored,
 }) => {
   const [profile, setProfile] = useState<ProfessionalProfile>(() => getProfessionalProfile());
-  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [activeEmissions, setActiveEmissions] = useState<ActiveEmissionRecord[]>(() => loadActiveEmissions());
+  const [isMultiEmissionOpen, setIsMultiEmissionOpen] = useState(false);
+
+  const hasPendingTransition = useMemo(() => {
+    return activeEmissions.some((rec) => {
+      if (rec.stageTag !== 'stage1') return false;
+      const startedMs = new Date(rec.startedAt).getTime();
+      const hoursElapsed = (Date.now() - startedMs) / 3600000;
+      return hoursElapsed >= rec.durationHours;
+    });
+  }, [activeEmissions]);
   const [isManualOpen, setIsManualOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [focusApiKeyOnOpen, setFocusApiKeyOnOpen] = useState(false);
   const [isBackupMenuOpen, setIsBackupMenuOpen] = useState(false);
   const [restoreMode, setRestoreMode] = useState<BackupRestoreMode>('merge');
@@ -74,10 +86,15 @@ export const TopNav: React.FC<TopNavProps> = ({
     window.addEventListener(PROFESSIONAL_PROFILE_UPDATED_EVENT, syncProfile);
     window.addEventListener(BACKUP_RESTORED_EVENT, syncProfile);
     window.addEventListener(OPEN_PROFILE_MODAL_EVENT, handleOpenProfile);
+    const syncEmissions = () => setActiveEmissions(loadActiveEmissions());
+    window.addEventListener('MAESTRO_EMISSIONS_UPDATED', syncEmissions);
+    window.addEventListener('storage', syncEmissions);
     return () => {
       window.removeEventListener(PROFESSIONAL_PROFILE_UPDATED_EVENT, syncProfile);
       window.removeEventListener(BACKUP_RESTORED_EVENT, syncProfile);
       window.removeEventListener(OPEN_PROFILE_MODAL_EVENT, handleOpenProfile);
+      window.removeEventListener('MAESTRO_EMISSIONS_UPDATED', syncEmissions);
+      window.removeEventListener('storage', syncEmissions);
     };
   }, []);
 
@@ -185,6 +202,25 @@ export const TopNav: React.FC<TopNavProps> = ({
             </button>
 
             <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
+              {activeEmissions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsMultiEmissionOpen(true)}
+                  title={`Central de Emissões Simultâneas (${activeEmissions.length} ativas). Clique para gerenciar.`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold animate-pulse cursor-pointer shrink-0 border ${
+                    hasPendingTransition
+                      ? 'bg-[#FEF3C7] border-[#D97706] text-[#92400E]'
+                      : 'bg-[#DCFCE7] border-[#16A34A]/40 text-[#166534]'
+                  }`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${hasPendingTransition ? 'bg-[#D97706]' : 'bg-[#16A34A]'}`} />
+                  <span className="truncate max-w-[140px] sm:max-w-[200px]">
+                    🟢 {activeEmissions.length} {activeEmissions.length === 1 ? 'Emissão Ativa' : 'Emissões Ativas'}
+                    {hasPendingTransition ? ' 🔔 Transição' : ''}
+                  </span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setIsManualOpen(true)}
@@ -396,6 +432,12 @@ export const TopNav: React.FC<TopNavProps> = ({
       />
 
       {isManualOpen && <ManualModal onClose={() => setIsManualOpen(false)} />}
+
+      <EmissorQuanticoModal
+        isOpen={isMultiEmissionOpen}
+        onClose={() => setIsMultiEmissionOpen(false)}
+        mode="central"
+      />
     </>
   );
 };

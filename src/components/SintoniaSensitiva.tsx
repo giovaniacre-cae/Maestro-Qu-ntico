@@ -1742,8 +1742,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         isExpanded
           ? ''
           : isDockMinimized
-          ? 'pb-20'
-          : 'pb-[46dvh] sm:pb-[44dvh] lg:pb-[360px]'
+          ? 'pb-24'
+          : 'pb-96'
       }`}
     >
       {/* Linha do Tempo de Ciclos & Botão Novo Pós-Tratamento */}
@@ -4114,52 +4114,6 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         </div>
       </section>
 
-      {/* Live Anti-Catharsis Preview & Processing Action */}
-      <section
-        onClick={() => activateDockContext('therapeutics')}
-        onFocusCapture={() => activateDockContext('therapeutics')}
-        className={`bg-white border rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-6 transition-colors ${
-          activeDockContext === 'therapeutics' ? 'border-[#D97706]/60' : 'border-[#E2E8F0]'
-        }`}
-      >
-        <div className="space-y-2 max-w-3xl">
-          <div className="flex items-center gap-2">
-            {previewProtocol.riskTriggered ? (
-              <ShieldAlert className="w-5 h-5 text-[#B45309] shrink-0" />
-            ) : (
-              <Compass className="w-5 h-5 text-[#B45309] shrink-0" />
-            )}
-            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
-              {previewProtocol.riskTriggered
-                ? 'Pré-diagnóstico: Risco de Catarse Detectado → Modo Escalonado em 2 Etapas'
-                : 'Pré-diagnóstico: Campo Estável → Protocolo Direto em Etapa Única'}
-            </h3>
-          </div>
-
-          {previewProtocol.riskTriggered ? (
-            <ul className="text-xs text-[#45464D] space-y-1 list-disc list-inside">
-              {previewProtocol.riskReasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-xs text-[#45464D]">
-              Bovis ≥ 6.500 Å, proteção áurica ≥ 50% e ausência de interferências densas permitem
-              harmonização e vitalização direta.
-            </p>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={onProcessProtocol}
-          className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_20px_rgba(217,119,6,0.3)] transition-all cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <Sparkles className="w-4 h-4 text-[#F59E0B]" />
-          Processar Protocolo Anti-Catarse
-        </button>
-      </section>
-
       {/* Dock Contextual Fixo de Biômetro Integrado */}
       {!isBiometersOpen && activeDockBiometer && (
         isExpanded ? (
@@ -4392,10 +4346,10 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDockMinimized(false)}
-                className="inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-md cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-md cursor-pointer whitespace-nowrap"
               >
                 <ChevronUp className="w-3.5 h-3.5" />
-                Mostrar Dock
+                Maximizar Biômetro
               </button>
             </div>
           </div>
