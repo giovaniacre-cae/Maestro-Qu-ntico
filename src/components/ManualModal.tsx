@@ -1,8 +1,8 @@
 /**
  * MANUAL DO USUÁRIO VIVO, INTERATIVO E AUTO-ATUALIZÁVEL (MAESTRO QUÂNTICO)
- * REGRA PERMANENTE DE PROJETO: Sempre que qualquer novo recurso, biômetro,
+ * REGRA PERMANENTE DE PROJETO: Sempre que qualquer novo recurso, sigla, biômetro,
  * gráfico, protocolo ou ajuste de interface for adicionado ao aplicativo,
- * atualize automaticamente o capítulo correspondente e o Changelog deste arquivo.
+ * atualize automaticamente o capítulo correspondente, o Glossário A–Z e o Changelog deste arquivo.
  */
 
 import React, { useState, useMemo } from 'react';
@@ -32,11 +32,106 @@ interface ManualModalProps {
   onClose: () => void;
 }
 
-type ManualTab = 'fluxo' | 'biometros' | 'graficos' | 'praticas' | 'changelog';
+type ManualTab = 'fluxo' | 'biometros' | 'graficos' | 'praticas' | 'changelog' | 'glossario';
+
+interface GlossaryTerm {
+  term: string;
+  category: 'Siglas & Protocolos Maestro' | 'Escalas & Métricas' | 'Radiestesia & Radiônica' | 'Física Quântica Aplicada';
+  definition: string;
+  details: string;
+}
+
+const GLOSSARY_TERMS: GlossaryTerm[] = [
+  {
+    term: 'RHEN (Relatório de Harmonização Energética)',
+    category: 'Siglas & Protocolos Maestro',
+    definition: 'Relatório clínico completo de varredura bioenergética e vibracional.',
+    details: 'Abrange a varredura detalhada dos corpos sutis, chakras, campo áurico, vitalidade em Bovis, nível de consciência (Hawkins), interferências sutis e áreas da vida do interagente.'
+  },
+  {
+    term: 'ANSAE / ANMSAU (Anamnese de Saúde Energética)',
+    category: 'Siglas & Protocolos Maestro',
+    definition: 'Mapeamento sistêmico e orgânico do consulente ou pet.',
+    details: 'Avalia 15 sistemas e 38 órgãos/glândulas em Angstroms (Å) e percentual de desequilíbrio, localizando a raiz do sofrimento psicossomático e integrando significados emocionais.'
+  },
+  {
+    term: 'Padrão Maestro Vibracional',
+    category: 'Siglas & Protocolos Maestro',
+    definition: 'Arquitetura editorial e clínica de excelência terapêutica.',
+    details: 'Produz dois entregáveis complementares: o Relatório Técnico detalhado para o terapeuta e o Guia de Orientação humanizado para o consulente ou tutor.'
+  },
+  {
+    term: 'Motor Anti-Catarse (Escalonamento em 2 Etapas)',
+    category: 'Siglas & Protocolos Maestro',
+    definition: 'Mecanismo inteligente de proteção contra crises de eliminação.',
+    details: 'Detecta riscos clínicos (Bovis < 6.500 Å, estresse elevado ou gráficos densos) e impõe automaticamente a Etapa 1 (48h–72h de assepsia/blindagem) → Intervalo de Repouso de 12 horas → Etapa 2 (7–10 dias de regeneração).'
+  },
+  {
+    term: 'Tempo Pendulado Soberano',
+    category: 'Radiestesia & Radiônica',
+    definition: 'Prerrogativa do tempo individual aferido no pêndulo pelo terapeuta.',
+    details: 'Permite definir um tempo personalizado (em horas ou dias) para cada gráfico na Mesa Radiônica, que prevalece de forma soberana sobre os prazos padrão do protocolo.'
+  },
+  {
+    term: 'Emissor Quântico Ativo & Índice Radiônico (Hash)',
+    category: 'Física Quântica Aplicada',
+    definition: 'Câmara digital vetorial para irradiação contínua a distância.',
+    details: 'Utiliza Duplo Decágono SVG rotativo, cálculo de índice radiônico numérico único (hash gerado a partir do nome, nascimento e foco) e gerador de frequências WebAudio API (Solfeggio e Schumann).'
+  },
+  {
+    term: 'Ciclos Evolutivos (PT1, PT2, PTn)',
+    category: 'Siglas & Protocolos Maestro',
+    definition: 'Acompanhamento longitudinal estruturado em etapas de pós-tratamento.',
+    details: 'Permite comparar ciclos passados com análises automáticas (Antes × Depois) em deltas de Bovis, Hawkins e proteção áurica até a alta radiestésica.'
+  },
+  {
+    term: 'Biômetro de Bovis (Å)',
+    category: 'Escalas & Métricas',
+    definition: 'Escala radiestésica em Angstroms para aferição da vitalidade vital.',
+    details: 'Mede a energia de saúde e vitalidade do consulente (valores abaixo de 6.500 Å indicam depleção e ativam o Protocolo Anti-Catarse).'
+  },
+  {
+    term: 'Escala de Hawkins (Hz)',
+    category: 'Escalas & Métricas',
+    definition: 'Tabela de níveis de consciência calibrados em Hertz.',
+    details: 'Varia de 20 Hz (vergonha/contração) até 1.000 Hz (consciência crística/expansão), classificando o estado emocional e vibracional predominante.'
+  },
+  {
+    term: 'Testemunho & Comando Cinético',
+    category: 'Radiestesia & Radiônica',
+    definition: 'Sintonia informacional e frase de ativação verbal da mesa.',
+    details: 'Une os dados do interagente (nome, nascimento, foco) e cristais ancorados a um comando de ativação em ressonância harmônica que colapsa a intenção terapêutica.'
+  },
+  {
+    term: 'Decágono Duplo',
+    category: 'Radiestesia & Radiônica',
+    definition: 'Gráfico radiônico consagrado para fabricação e dinamização de remédios.',
+    details: 'Utilizado para potencializar florais, fitoterápicos e testemunhos informacionais sem interferência ou alteração da frequência original.'
+  },
+  {
+    term: 'Catarse Terapêutica',
+    category: 'Radiestesia & Radiônica',
+    definition: 'Reação de eliminação física ou emocional intensa.',
+    details: 'Ocorre quando o campo bioenergético é estimulado além de sua capacidade de suporte imediato, sendo prevenida pelo Motor Anti-Catarse.'
+  },
+  {
+    term: 'Emaranhamento Quântico',
+    category: 'Física Quântica Aplicada',
+    definition: 'Princípio da não-localidade da física moderna.',
+    details: 'Fundamenta o atendimento à distância: sistemas conectados por testemunho compartilham estados vibracionais instantaneamente, independentemente da distância física.'
+  },
+  {
+    term: 'Colapso da Função de Onda',
+    category: 'Física Quântica Aplicada',
+    definition: 'Materialização da intenção vibracional no ponto zero.',
+    details: 'Momento em que o foco consciente do operador, a geometria sagrada e o testemunho colapsam as probabilidades energéticas em realidade bioenergética mensurável.'
+  }
+];
 
 export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
   const [activeTab, setActiveTab] = useState<ManualTab>('fluxo');
   const [searchQuery, setSearchQuery] = useState('');
+  const [glossaryCategory, setGlossaryCategory] = useState<string>('Todos');
 
   const customBiometers = useMemo(() => loadCustomBiometers(), []);
   const allBiometers = useMemo(
@@ -58,6 +153,19 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
     if (!query) return true;
     return text.toLowerCase().includes(query);
   };
+
+  const filteredGlossary = useMemo(() => {
+    return GLOSSARY_TERMS.filter((item) => {
+      const matchCat = glossaryCategory === 'Todos' || item.category === glossaryCategory;
+      const matchQuery =
+        !query ||
+        item.term.toLowerCase().includes(query) ||
+        item.definition.toLowerCase().includes(query) ||
+        item.details.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query);
+      return matchCat && matchQuery;
+    });
+  }, [glossaryCategory, query]);
 
   return (
     <div
@@ -160,6 +268,17 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
               }`}
             >
               5. Novidades &amp; Changelog
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('glossario')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+                activeTab === 'glossario'
+                  ? 'bg-[#0F172A] text-white shadow-sm'
+                  : 'bg-white text-[#45464D] border border-[#CBD5E1] hover:bg-[#F1F5F9]'
+              }`}
+            >
+              6. Glossário Maestro (A–Z)
             </button>
           </div>
         </div>
@@ -390,14 +509,77 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
                     <span className="text-[10px] font-mono px-2 py-0.5 bg-[#D97706]/20 text-[#B45309] font-bold rounded">Recente</span>
                   </div>
                   <ul className="text-xs text-[#45464D] space-y-1 list-disc list-inside">
+                    <li>Adição do <strong>Glossário Oficial do Maestro Quântico (A–Z)</strong> com verbetes técnicos, siglas, métricas e fundamentos quânticos interligados ao sistema de busca e filtros por categoria.</li>
+                    <li>Implementação do Tempo Pendulado Individual (Horas / Dias) por gráfico na aba Mesa Radiônica, conciliando a radiestesia clássica com o Protocolo Anti-Catarse.</li>
                     <li>Implementação do Emissor Quântico Ativo (Ressonador Digital &amp; Ondulatória das Formas) com Duplo Decágono SVG rotativo, índice radiônico hash e sintetizador WebAudio API.</li>
                     <li>Implementação do Manual do Usuário Vivo, Interativo e Auto-Atualizável (`ManualModal.tsx`).</li>
                     <li>Sistema completo de Acompanhamento Longitudinal, Pós-Tratamento e Análise Comparativa (Antes × Depois) com IA.</li>
-                    <li>Reogarnização do Protocolo Anti-Catarse: remoção do card e botão da aba Sintonia e exclusividade na aba Mesa Radiônica, com avaliação combinada da sensibilidade do consulente e carga de gráficos ativos na mesa (incluindo detecção de aceleradores agressivos como Turbilhão, Anti-Magia, Triturador e Iavé).</li>
-                    <li>Gavetas Retráteis (8 blocos) na Ficha ANSAE &amp; RHEN para evitar rolagem excessiva.</li>
-                    <li>Emissão robusta de relatórios em Word (.docx) e PDF com suporte a logotipo personalizado.</li>
                   </ul>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'glossario' && (
+            <div className="space-y-6">
+              <div className="border-b border-[#E2E8F0] pb-3 space-y-3">
+                <div>
+                  <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                    Capítulo 6: Glossário Oficial do Maestro Quântico (A–Z)
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-1">
+                    Dicionário conceitual, termos técnicos, métricas, siglas proprietárias e fundamentos de física quântica aplicada.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                  {[
+                    'Todos',
+                    'Siglas & Protocolos Maestro',
+                    'Escalas & Métricas',
+                    'Radiestesia & Radiônica',
+                    'Física Quântica Aplicada',
+                  ].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setGlossaryCategory(cat)}
+                      className={`px-3 py-1 text-xs font-semibold rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
+                        glossaryCategory === cat
+                          ? 'bg-[#B45309] text-white border-[#B45309]'
+                          : 'bg-white text-[#45464D] border border-[#CBD5E1] hover:border-[#B45309]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredGlossary.length > 0 ? (
+                  filteredGlossary.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-2.5 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04)]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-serif text-sm font-bold text-[#0F172A]">
+                          {item.term}
+                        </h4>
+                        <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-[#FEF3C7] text-[#92400E] border border-[#D97706]/30">
+                          {item.category}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-[#B45309]">{item.definition}</p>
+                      <p className="text-xs text-[#45464D] leading-relaxed">{item.details}</p>
+                    </div>
+                  ))
+                ) : (
+                  <div className="col-span-full py-12 text-center text-xs text-[#64748B]">
+                    Nenhum verbete encontrado para a busca ou categoria selecionada.
+                  </div>
+                )}
               </div>
             </div>
           )}
