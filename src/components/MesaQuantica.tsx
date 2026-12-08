@@ -802,7 +802,9 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-[11px] font-mono text-[#B45309]">{geo.durationHint}</span>
+            <span className="text-[11px] font-mono text-[#B45309] font-semibold bg-[#FEF3C7] px-2 py-0.5 rounded border border-[#D97706]/30">
+              ⏱️ {geo.durationValue ? `${geo.durationValue} ${geo.durationUnit || 'horas'}` : (geo.durationHint || 'Padrão')}
+            </span>
             {isTherapist && onRemovePendulatedChart && (
               <button
                 type="button"

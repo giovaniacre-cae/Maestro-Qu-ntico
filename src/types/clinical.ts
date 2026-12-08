@@ -758,6 +758,11 @@ export interface MasterPatient {
   petAge?: string;
   petEnvironment?: string;
   tutorName?: string;
+  hasLegalGuardian?: boolean;
+  guardianName?: string;
+  guardianRelationship?: string;
+  guardianPhone?: string;
+  guardianAuthorized?: boolean;
   createdAt: string;
   notes?: string;
 }

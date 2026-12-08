@@ -6,7 +6,7 @@ import {
   RadionicGraphicEntry,
   findRadionicGraphic,
 } from '../data/graphicsCatalog';
-import { QuantumGeometry } from '../types/quantum';
+import { ChartDurationUnit, QuantumGeometry } from '../types/quantum';
 
 export interface AddPendulatedChartPayload {
   geometry: QuantumGeometry;
@@ -56,6 +56,8 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
     protocolMode === 'escalonado' ? 'stage1' : 'single'
   );
   const [customFocus, setCustomFocus] = useState<string>('');
+  const [durationVal, setDurationVal] = useState<string>('');
+  const [durationUnit, setDurationUnit] = useState<ChartDurationUnit>('horas');
   const [addedFeedback, setAddedFeedback] = useState<string | null>(null);
 
   const graphicRef = useRef<HTMLDivElement | null>(null);
@@ -165,6 +167,7 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
     const trimmedFocus = customFocus.trim();
     const cleanCrystal =
       selectedCrystalName && selectedCrystalName !== 'Nenhum' ? selectedCrystalName : '';
+    const numDuration = durationVal ? parseInt(durationVal, 10) : undefined;
 
     const geometry: QuantumGeometry = {
       id: `therapist-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -179,7 +182,9 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
         : `Gráfico radiônico pendulado diretamente pelo terapeuta${
             trimmedFocus ? ` com direcionamento para ${trimmedFocus}` : ''
           }.`,
-      durationHint: matched
+      durationHint: numDuration
+        ? `${numDuration} ${durationUnit}`
+        : matched
         ? matched.defaultDuration
         : stageTag === 'stage1'
         ? '48h a 72h'
@@ -187,6 +192,7 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
       source: 'therapist',
       ...(trimmedFocus ? { customFocus: trimmedFocus } : {}),
       ...(cleanCrystal ? { anchoredCrystal: cleanCrystal } : {}),
+      ...(numDuration ? { durationValue: numDuration, durationUnit } : {}),
     };
 
     onAddChart({
@@ -476,6 +482,59 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
               );
             })}
           </div>
+        </div>
+      </div>
+
+      {/* Tempo Pendulado Individual (Horas / Dias) */}
+      <div className="p-3 rounded-lg bg-white border border-[#E2E8F0] space-y-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label className="block text-[11px] font-semibold text-[#0F172A]">
+            ⏱️ Tempo Pendulado Individual (Opcional)
+          </label>
+          <div className="flex flex-wrap items-center gap-1">
+            {[
+              { label: 'Padrão', val: '', unit: 'horas' },
+              { label: '48h', val: '48', unit: 'horas' },
+              { label: '72h', val: '72', unit: 'horas' },
+              { label: '5 dias', val: '5', unit: 'dias' },
+              { label: '7 dias', val: '7', unit: 'dias' },
+              { label: '10 dias', val: '10', unit: 'dias' },
+            ].map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => {
+                  setDurationVal(p.val);
+                  setDurationUnit(p.unit as ChartDurationUnit);
+                }}
+                className={`px-2 py-0.5 text-[10px] font-semibold rounded border transition-colors cursor-pointer ${
+                  durationVal === p.val
+                    ? 'bg-[#B45309] text-white border-[#B45309]'
+                    : 'bg-[#FAF8F5] text-[#45464D] border-[#CBD5E1] hover:border-[#B45309]'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            min="1"
+            value={durationVal}
+            onChange={(e) => setDurationVal(e.target.value)}
+            placeholder="Padrão do Protocolo (ex.: 48, 72, 10)..."
+            className="w-full px-3 py-1.5 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-md text-[#0F172A] focus:outline-none focus:border-[#B45309]"
+          />
+          <select
+            value={durationUnit}
+            onChange={(e) => setDurationUnit(e.target.value as ChartDurationUnit)}
+            className="px-3 py-1.5 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-md text-[#0F172A] focus:outline-none focus:border-[#B45309] shrink-0"
+          >
+            <option value="horas">Horas</option>
+            <option value="dias">Dias</option>
+          </select>
         </div>
       </div>
 

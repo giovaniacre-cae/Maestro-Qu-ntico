@@ -181,10 +181,10 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
                 <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-2">
                   <h4 className="font-serif text-sm font-bold text-[#0F172A] flex items-center gap-2">
                     <span className="w-6 h-6 rounded-md bg-[#D97706] text-white text-xs font-bold flex items-center justify-center">1</span>
-                    Cadastro &amp; Acompanhamento Longitudinal Multi-Ciclo
+                    Cadastro &amp; Acompanhamento Longitudinal Multi-Ciclo (com Suporte a Responsável Legal / Tutor)
                   </h4>
                   <p className="text-xs text-[#45464D] leading-relaxed">
-                    Cadastre o consulente (humano ou pet) na tela inicial. O sistema agora mantém um histórico ordenado de ciclos (Avaliação Inicial, Pós-Tratamento 1, Reavaliações). Na aba de Sintonia, a barra superior de Linha do Tempo permite navegar instantaneamente entre os ciclos passados e criar novos pós-tratamentos com comparações automáticas (deltas em Bovis, Hawkins e estresse).
+                    Cadastre o consulente (humano ou pet) na tela inicial. O sistema calcula automaticamente a idade a partir da data de nascimento e exibe de forma condicional a seção de Responsável Legal / Tutor para menores de 18 anos e Pets (além de ativação manual para curatela), incorporando os dados de vínculo, telefone e autorização nos relatórios técnicos e guias documentais. O sistema também mantém um histórico ordenado de ciclos (Avaliação Inicial, Pós-Tratamento 1, Reavaliações).
                   </p>
                 </div>
 
@@ -214,7 +214,7 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
                     Mesa Radiônica &amp; Dock Interativo com Varredura por Metades
                   </h4>
                   <p className="text-xs text-[#45464D] leading-relaxed">
-                    A Mesa Radiônica segue a sequência clínica de montagem: Posição 1 com o painel <strong>+ Incluir Gráfico Pendulado pelo Terapeuta</strong> (campos numerados 1. Gráfico Radiônico, 2. Cristal Potencializador, 3. Etapa de Ativação e 4. Foco Específico); Posição 2 com a <strong>Arquitetura de Geometrias Sagradas</strong> e Kits Terapêuticos Prontos; e Posição 3 com o <strong>Diagnóstico &amp; Protocolo Anti-Catarse</strong> (botão Processar Protocolo Anti-Catarse e Modo Escalonado em 2 Etapas). No rodapé, o Dock de Biômetros integrado oferece varredura por Metades e botões de Minimizar/Maximizar.
+                    A Mesa Radiônica segue a sequência clínica de montagem: Posição 1 com o painel <strong>+ Incluir Gráfico Pendulado pelo Terapeuta</strong> (campos numerados 1. Gráfico Radiônico, 2. Cristal Potencializador, 3. Etapa de Ativação, 4. Foco Específico e o novo campo de <strong>Tempo Pendulado Individual (Horas / Dias)</strong> com atalhos em pílula <code>48h</code>, <code>72h</code>, <code>5d</code>, <code>7d</code>, <code>10d</code>); Posição 2 com a <strong>Arquitetura de Geometrias Sagradas</strong> e Kits Terapêuticos Prontos (com edição rápida de permanência por placa); e Posição 3 com o <strong>Diagnóstico &amp; Protocolo Anti-Catarse</strong>.
                   </p>
                 </div>
 

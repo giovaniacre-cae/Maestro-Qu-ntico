@@ -31,6 +31,11 @@ export interface PatientAnamnesis {
   petAge?: string;
   petEnvironment?: string;
   tutorName?: string;
+  hasLegalGuardian?: boolean;
+  guardianName?: string;
+  guardianRelationship?: string;
+  guardianPhone?: string;
+  guardianAuthorized?: boolean;
   therapeuticFocus: string; // Foco Específico
   emotionalHistory: string;
   physicalSymptoms: string;
