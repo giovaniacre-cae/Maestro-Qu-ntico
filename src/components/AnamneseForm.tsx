@@ -35,6 +35,7 @@ import {
   isMissingGeminiApiKeyError,
   openProfileModalForApiKey,
 } from '../utils/geminiAudio';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface AnamneseFormProps {
   anamnesis: PatientAnamnesis;
@@ -112,6 +113,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
   onResetForm,
   onProceedToSensitivity,
 }) => {
+  const { language, t } = useLanguage();
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [durationSeconds, setDurationSeconds] = useState<number>(0);
@@ -825,7 +827,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
     if (!iso) return '';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleString('pt-BR', {
+    const loc = language === 'en' ? 'en-US' : language === 'es' ? 'es-ES' : 'pt-BR';
+    return d.toLocaleString(loc, {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -859,14 +862,13 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>
           <p className="text-xs font-semibold tracking-wider uppercase text-[#B45309]">
-            Etapa Clínica 01 · Anamnese, Escuta Ativa & Copiloto IA
+            {t.anamnese.etapa01}
           </p>
           <h1 className="mt-1.5 font-serif text-3xl font-light text-[#0F172A]">
-            Anamnese e Intenção Central
+            {t.anamnese.sectionTitle}
           </h1>
           <p className="mt-2 text-sm text-[#45464D] max-w-2xl">
-            Ative a escuta ativa por voz em tempo real ou preencha manualmente o testemunho
-            informacional para calibrar a leitura radiestésica.
+            {t.anamnese.sectionSubtitle}
           </p>
         </div>
 
@@ -882,7 +884,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 }}
                 className="px-3 py-2 text-xs font-medium bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
               >
-                <option value="">Carregar paciente salvo...</option>
+                <option value="">{t.anamnese.loadSavedPatient}</option>
                 {existingSessions.map((s) => (
                   <option key={s.id} value={s.id}>
                     {formatInteragentDisplayLabel(s.anamnesis)}
@@ -898,7 +900,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#64748B] bg-white border border-[#E2E8F0] rounded-lg hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
           >
             <UserPlus className="w-3.5 h-3.5" />
-            Limpar Ficha
+            {t.anamnese.clearForm}
           </button>
         </div>
       </section>
@@ -914,8 +916,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 </span>
                 <h2 className="font-serif text-lg font-bold text-[#0F172A]">
                   {isPet
-                    ? 'Identificação, Dados do Pet/Tutor e Foco do Atendimento'
-                    : 'Identificação e Foco do Atendimento'}
+                    ? t.anamnese.block1TitlePet
+                    : t.anamnese.block1Title}
                 </h2>
                 {isPet && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded bg-[#FEF3C7] text-[#92400E] border border-[#D97706]/40">
@@ -926,8 +928,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
               </div>
               <p className="text-xs text-[#64748B]">
                 {isPet
-                  ? 'Modo Veterinário Integrativo ativo: preencha os dados do animal, tutor e foco para contextualizar a escuta e a Sintonia.'
-                  : 'Preencha primeiro a identificação e a queixa principal — o Copiloto IA usará esses dados como contexto da consulta.'}
+                  ? t.anamnese.block1SubtitlePet
+                  : t.anamnese.block1Subtitle}
               </p>
             </div>
 
@@ -948,7 +950,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 }`}
               >
                 <User className={`w-3.5 h-3.5 ${!isPet ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
-                Pessoa (Humano)
+                {t.anamnese.humanButton}
               </button>
               <button
                 type="button"
@@ -962,7 +964,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 }`}
               >
                 <PawPrint className={`w-3.5 h-3.5 ${isPet ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
-                Animal (PET)
+                {t.anamnese.petButton}
               </button>
             </div>
           </div>
@@ -972,12 +974,12 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
               {/* Dados do Pet */}
               <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-4">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
-                  Dados do Pet
+                  {t.anamnese.petDataTitle}
                 </p>
 
                 <div>
                   <label htmlFor="fullName" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                    Nome do Animal *
+                    {t.anamnese.petNameLabel}
                   </label>
                   <input
                     id="fullName"
@@ -993,7 +995,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label htmlFor="petSpecies" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      Espécie *
+                      {t.anamnese.speciesLabel}
                     </label>
                     <select
                       id="petSpecies"
@@ -1011,7 +1013,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
                   <div>
                     <label htmlFor="petBreed" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      Raça
+                      {t.anamnese.breedLabel}
                     </label>
                     <input
                       id="petBreed"
@@ -1027,7 +1029,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label htmlFor="birthDate" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      Data de Nascimento
+                      {t.anamnese.birthDate}
                     </label>
                     <input
                       id="birthDate"
@@ -1039,7 +1041,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   </div>
                   <div>
                     <label htmlFor="petAge" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      Idade {!anamnesis.birthDate ? '*' : '(opcional)'}
+                      {t.anamnese.petAgeLabel} {!anamnesis.birthDate ? '*' : t.anamnese.petAgeOptional}
                     </label>
                     <input
                       id="petAge"
@@ -1054,7 +1056,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
                 <div>
                   <label htmlFor="petEnvironment" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                    Ambiente Doméstico
+                    {t.anamnese.environmentLabel}
                   </label>
                   <input
                     id="petEnvironment"
@@ -1070,12 +1072,12 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
               {/* Dados do Tutor Responsável */}
               <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-4">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
-                  Dados do Tutor Responsável
+                  {t.anamnese.tutorDataTitle}
                 </p>
 
                 <div>
                   <label htmlFor="tutorName" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                    Nome Completo do Tutor *
+                    {t.anamnese.tutorNameLabel}
                   </label>
                   <input
                     id="tutorName"
@@ -1090,7 +1092,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
                 <div>
                   <label htmlFor="phone" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                    WhatsApp / Contato do Tutor
+                    {t.anamnese.tutorPhoneLabel}
                   </label>
                   <input
                     id="phone"
@@ -1107,7 +1109,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-6">
                 <label htmlFor="fullName" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                  Nome Completo do Paciente *
+                  {t.anamnese.fullName} *
                 </label>
                 <input
                   id="fullName"
@@ -1122,7 +1124,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
               <div className="md:col-span-3">
                 <label htmlFor="birthDate" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                  Data de Nascimento *
+                  {t.anamnese.birthDate} *
                 </label>
                 <input
                   id="birthDate"
@@ -1136,7 +1138,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
               <div className="md:col-span-3">
                 <label htmlFor="phone" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                  Telefone / WhatsApp
+                  {t.anamnese.phone}
                 </label>
                 <input
                   id="phone"
@@ -1155,7 +1157,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
               htmlFor="therapeuticFocus"
               className="block text-xs font-semibold text-[#0F172A] mb-1.5"
             >
-              Queixa / Foco Principal do Atendimento (Intenção Central) *
+              {t.anamnese.therapeuticFocus} *
             </label>
             <input
               id="therapeuticFocus"
@@ -1165,15 +1167,14 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
               onChange={(e) => handleField('therapeuticFocus', e.target.value)}
               placeholder={
                 isPet
-                  ? 'Ex.: Ansiedade de separação, alergia de pele e vitalidade articular'
-                  : 'Ex.: Equilíbrio Neuroemocional, Vitalidade e Prosperidade Profissional'
+                  ? t.anamnese.therapeuticFocusPlaceholderPet
+                  : t.anamnese.therapeuticFocusPlaceholder
               }
               className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/15"
             />
             {!isPet && (
               <p className="mt-1.5 text-xs text-[#64748B]">
-                Se o foco incluir prosperidade, finanças ou carreira, o algoritmo habilita o arquétipo
-                Turbilhão com Prosperador na Etapa 2.
+                {t.anamnese.prosperityNote}
               </p>
             )}
           </div>
@@ -1192,7 +1193,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   }}
                   className="h-4 w-4 rounded border-[#CBD5E1] text-[#0F172A] accent-[#0F172A] focus:ring-[#D97706] cursor-pointer"
                 />
-                Possui Responsável Legal / Curador (Idosos ou Pacientes Tutelados)
+                {t.anamnese.hasGuardianCheckbox}
               </label>
             )}
 
@@ -1201,14 +1202,14 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
                     {isPet
-                      ? 'Dados do Tutor / Responsável'
+                      ? t.anamnese.guardianTitlePet
                       : isMinor
-                      ? 'Responsável Legal (Menor de 18 Anos)'
-                      : 'Responsável Legal / Curador'}
+                      ? t.anamnese.guardianTitleMinor
+                      : t.anamnese.guardianTitle}
                   </p>
                   {isMinor && (
                     <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-[#FEF3C7] text-[#92400E] border border-[#D97706]/30">
-                      Menor de Idade ({patientAge} anos)
+                      {t.anamnese.minorBadge} ({patientAge} anos)
                     </span>
                   )}
                 </div>
@@ -1216,7 +1217,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                   <div className="md:col-span-2">
                     <label htmlFor="guardianName" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      Nome Completo do Responsável / Tutor *
+                      {t.anamnese.guardianName} *
                     </label>
                     <input
                       id="guardianName"
@@ -1238,20 +1239,20 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
                   <div>
                     <label htmlFor="guardianRelationship" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      Vínculo / Parentesco *
+                      {t.anamnese.guardianRelationship} *
                     </label>
                     <select
                       id="guardianRelationship"
-                      value={anamnesis.guardianRelationship || (isPet ? 'Tutor do Pet' : 'Mãe')}
+                      value={anamnesis.guardianRelationship || (isPet ? t.anamnese.relationships.tutor : t.anamnese.relationships.mae)}
                       onChange={(e) => handleField('guardianRelationship', e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
                     >
-                      <option value="Mãe">Mãe</option>
-                      <option value="Pai">Pai</option>
-                      <option value="Avó/Avô">Avó / Avô</option>
-                      <option value="Responsável Legal">Responsável Legal</option>
-                      <option value="Tutor do Pet">Tutor do Pet</option>
-                      <option value="Outro">Outro</option>
+                      <option value="Mãe">{t.anamnese.relationships.mae}</option>
+                      <option value="Pai">{t.anamnese.relationships.pai}</option>
+                      <option value="Avó/Avô">{t.anamnese.relationships.avó}</option>
+                      <option value="Responsável Legal">{t.anamnese.relationships.legal}</option>
+                      <option value="Tutor do Pet">{t.anamnese.relationships.tutor}</option>
+                      <option value="Outro">{language === 'en' ? 'Other' : language === 'es' ? 'Otro' : 'Outro'}</option>
                     </select>
                   </div>
                 </div>
@@ -1259,7 +1260,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-center">
                   <div>
                     <label htmlFor="guardianPhone" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      Telefone / WhatsApp do Responsável
+                      {t.anamnese.guardianPhone}
                     </label>
                     <input
                       id="guardianPhone"
@@ -1271,16 +1272,16 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                     />
                   </div>
 
-                  <div className="pt-4">
-                    <label className="flex items-start gap-2 cursor-pointer select-none">
+                  <div className="pt-5">
+                    <label className="flex items-center gap-2 cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={Boolean(anamnesis.guardianAuthorized)}
                         onChange={(e) => onChange({ ...anamnesis, guardianAuthorized: e.target.checked })}
-                        className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#0F172A] accent-[#0F172A] focus:ring-[#D97706] cursor-pointer shrink-0"
+                        className="h-4 w-4 rounded border-[#CBD5E1] text-[#0F172A] accent-[#0F172A] focus:ring-[#D97706] cursor-pointer shrink-0"
                       />
                       <span className="text-xs font-semibold text-[#0F172A]">
-                        Atendimento solicitado e autorizado pelo responsável legal/tutor
+                        {t.anamnese.guardianAuthorizedText}
                       </span>
                     </label>
                   </div>
@@ -1303,11 +1304,11 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                     2
                   </span>
                   <h2 className="font-serif text-lg font-bold text-[#0F172A]">
-                    Escuta Ativa & Copiloto IA (Atendimento Presencial)
+                    {t.anamnese.block2Title}
                   </h2>
                 </div>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  Transcreva a conversa da consulta usando o nome e foco acima como contexto para preencher os campos detalhados abaixo.
+                  {t.anamnese.block2Subtitle}
                 </p>
               </div>
             </div>
@@ -1321,7 +1322,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] disabled:opacity-50 shadow-sm cursor-pointer whitespace-nowrap"
                 >
                   <Mic className="w-3.5 h-3.5" />
-                  Iniciar Escuta Ativa
+                  {t.anamnese.startListening}
                 </button>
               ) : isPaused ? (
                 <button
@@ -1330,7 +1331,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#FEF3C7] border border-[#D97706]/50 rounded-lg hover:bg-[#FDE68A] cursor-pointer whitespace-nowrap"
                 >
                   <Play className="w-3.5 h-3.5 text-[#B45309]" />
-                  Retomar Gravação
+                  {t.anamnese.resumeRecording}
                 </button>
               ) : (
                 <button
@@ -1339,7 +1340,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0F172A] bg-[#FEF3C7] border border-[#D97706]/50 rounded-lg hover:bg-[#FDE68A] cursor-pointer whitespace-nowrap"
                 >
                   <Pause className="w-3.5 h-3.5 text-[#B45309]" />
-                  Pausar Gravação
+                  {t.anamnese.pauseRecording}
                 </button>
               )}
 
@@ -1352,7 +1353,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 {isAnalyzing ? (
                   <>
                     <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Transcrevendo e Analisando (IA)...
+                    {t.anamnese.transcribingAnalyzing}
                   </>
                 ) : (
                   <>
@@ -1361,7 +1362,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                     ) : (
                       <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
                     )}
-                    Finalizar &amp; Extrair Dados para Anamnese
+                    {t.anamnese.stopAndExtract}
                   </>
                 )}
               </button>
@@ -1376,25 +1377,25 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   {isRecording && !isPaused ? (
                     <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#DC2626] text-white text-[11px] font-bold tracking-wider uppercase">
                       <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                      ● GRAVANDO ÁUDIO
+                      {t.anamnese.recordingActiveBadge}
                     </span>
                   ) : isPaused ? (
                     <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#FEF3C7] border border-[#D97706]/50 text-[#92400E] text-[11px] font-bold tracking-wider uppercase">
                       <span className="w-2 h-2 rounded-full bg-[#D97706]" />
-                      GRAVAÇÃO PAUSADA
+                      {t.anamnese.recordingPausedBadge}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white border border-[#CBD5E1] text-[#475569] text-[11px] font-semibold uppercase tracking-wider">
-                      ÁUDIO CAPTURADO PARA CONFERÊNCIA
+                      {t.anamnese.audioCapturedBadge}
                     </span>
                   )}
 
                   <span className="text-xs text-[#45464D]">
                     {isRecording && !isPaused
-                      ? 'Microfone ativo · captando voz em tempo real'
+                      ? t.anamnese.recordingHintActive
                       : isPaused
-                      ? 'Clique em "Retomar Gravação" para continuar'
-                      : 'Reproduza abaixo para conferir ou clique em reprocessar'}
+                      ? t.anamnese.recordingHintPaused
+                      : t.anamnese.recordingHintReview}
                   </span>
                 </div>
 
@@ -1409,7 +1410,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
                       <Volume2 className="w-3.5 h-3.5 text-[#B45309]" />
-                      Nível de Captação do Microfone (VU Meter)
+                      {t.anamnese.vuMeterLabel}
                     </span>
                     <span className="font-mono tabular-nums font-semibold text-[#B45309]">
                       {isPaused ? '0%' : `${audioLevel}%`}
@@ -1437,7 +1438,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   </div>
                   {interimTranscript && (
                     <p className="text-[11px] italic text-[#64748B] truncate pt-1 border-t border-[#E2E8F0]">
-                      Ouvindo: &ldquo;{interimTranscript}&rdquo;
+                      {t.anamnese.hearingRealtime}&ldquo;{interimTranscript}&rdquo;
                     </p>
                   )}
                 </div>
@@ -1448,7 +1449,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <div className="p-3 rounded-lg bg-white border border-[#D97706]/35 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#0F172A]">
-                      Player de Conferência da Consulta Gravada
+                      {t.anamnese.conferencePlayerTitle}
                     </span>
                     {recordedAudioBlob && (
                       <button
@@ -1460,7 +1461,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-[#0F172A] bg-[#FAF8F5] border border-[#CBD5E1] rounded-md hover:border-[#D97706] disabled:opacity-50 cursor-pointer whitespace-nowrap"
                       >
                         <RefreshCw className="w-3 h-3 text-[#B45309]" />
-                        Reprocessar Áudio com IA
+                        {t.anamnese.reprocessAudio}
                       </button>
                     )}
                   </div>
@@ -1508,11 +1509,11 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="sessionTranscript" className="block text-xs font-semibold text-[#0F172A]">
-                Transcrição ao Vivo da Sessão (Editável ou Colada Manualmente)
+                {t.anamnese.transcriptLabel}
               </label>
               {isRecording && !isPaused && (
                 <span className="text-[11px] font-medium text-[#B45309]">
-                  Reconhecimento contínuo pt-BR ativo
+                  {t.anamnese.listeningRealtime}
                 </span>
               )}
             </div>
@@ -1525,12 +1526,12 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 transcriptRef.current = e.target.value;
                 onChange({ ...anamnesis, sessionTranscript: e.target.value });
               }}
-              placeholder="A transcrição da fala aparecerá aqui automaticamente conforme o paciente relata seus sintomas e emoções, ou você pode colar/editar o texto diretamente..."
+              placeholder={t.anamnese.transcriptPlaceholder}
               className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] font-sans focus:outline-none focus:border-[#D97706]"
             />
             {interimTranscript && (
               <p className="text-xs italic text-[#B45309] bg-[#FFFBEB] border border-[#D97706]/30 rounded-md px-3 py-1.5">
-                Captando fala em tempo real: &ldquo;{interimTranscript}&rdquo;
+                {t.anamnese.transcriptActiveNote}&ldquo;{interimTranscript}&rdquo;
               </p>
             )}
           </div>
@@ -1542,7 +1543,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <div className="flex items-center gap-2">
                   <Bot className="w-5 h-5 text-[#B45309]" />
                   <h3 className="font-serif text-base font-bold text-[#0F172A]">
-                    Insights Clínicos da Copiloto IA
+                    {t.anamnese.aiInsightsTitle}
                   </h3>
                 </div>
                 <button
@@ -1551,35 +1552,35 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                   className="w-full sm:w-auto max-w-full whitespace-normal text-center leading-snug px-3 py-2.5 flex items-center justify-center gap-2 text-xs font-semibold text-white bg-[#16A34A] rounded-lg hover:bg-[#15803D] transition-colors cursor-pointer shadow-sm"
                 >
                   <Check className="w-3.5 h-3.5 shrink-0" />
-                  <span>Aplicar Sugestões nos Campos da Anamnese</span>
+                  <span>{t.anamnese.applySuggestions}</span>
                 </button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div className="p-3.5 rounded-lg bg-white border border-[#E2E8F0] space-y-1">
-                  <span className="font-bold text-[#B45309]">Foco Sugerido:</span>
+                  <span className="font-bold text-[#B45309]">{t.anamnese.suggestedFocus}</span>
                   <p className="font-serif font-bold text-[#0F172A] text-sm">
                     {copilotAnalysis.suggestedFocus}
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-white border border-[#E2E8F0] space-y-1">
-                  <span className="font-bold text-[#B45309]">Intenção Central Sugerida:</span>
+                  <span className="font-bold text-[#B45309]">{t.anamnese.suggestedCentralIntention}</span>
                   <p className="font-medium text-[#0F172A]">{copilotAnalysis.centralIntention}</p>
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-white border border-[#E2E8F0] space-y-1 md:col-span-2">
-                  <span className="font-bold text-[#B45309]">Resumo das Queixas Clínicas Físicas:</span>
+                  <span className="font-bold text-[#B45309]">{t.anamnese.clinicalComplaintsSummary}</span>
                   <p className="text-[#334155] leading-relaxed">{copilotAnalysis.clinicalComplaints}</p>
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-white border border-[#E2E8F0] space-y-1 md:col-span-2">
-                  <span className="font-bold text-[#B45309]">Mapeamento Psicossomático:</span>
+                  <span className="font-bold text-[#B45309]">{t.anamnese.psychosomaticMapping}</span>
                   <p className="text-[#334155] leading-relaxed">{copilotAnalysis.psychosomaticMapping}</p>
                 </div>
 
                 <div className="p-3.5 rounded-lg bg-white border border-[#E2E8F0] space-y-1.5 md:col-span-2">
-                  <span className="font-bold text-[#B45309]">Órgãos ANSAE & Chakras Destaque:</span>
+                  <span className="font-bold text-[#B45309]">{t.anamnese.highlightedOrgansAndChakras}</span>
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {(copilotAnalysis.highlightedOrgansAndChakras || []).map((item, idx) => (
                       <span
@@ -1604,8 +1605,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
             </span>
             <h2 className="font-serif text-lg font-bold text-[#0F172A]">
               {isPet
-                ? 'Histórico Clínico do Pet, Medicações, Observações & Consentimento'
-                : 'Histórico Clínico Detalhado, Medicações, Observações & Consentimento LGPD'}
+                ? t.anamnese.block3TitlePet
+                : t.anamnese.block3Title}
             </h2>
           </div>
 
@@ -1616,8 +1617,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 className="block text-xs font-semibold text-[#0F172A] mb-1.5"
               >
                 {isPet
-                  ? 'Comportamento, Rotina Emocional e Mudanças no Ambiente'
-                  : 'Histórico Emocional, Mental e Gatilhos Recentes'}
+                  ? t.anamnese.emotionalHistoryLabelPet
+                  : t.anamnese.emotionalHistoryLabel}
               </label>
               <textarea
                 id="emotionalHistory"
@@ -1626,8 +1627,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 onChange={(e) => handleField('emotionalHistory', e.target.value)}
                 placeholder={
                   isPet
-                    ? 'Medo de fogos/trovões, agitação, tristeza, mudança de residência, chegada de outro animal ou bebê, apego ao tutor...'
-                    : 'Ansiedade, luto, sobrecarga familiar/profissional, padrões de pensamento recorrentes, qualidade do sono...'
+                    ? t.anamnese.emotionalHistoryPlaceholderPet
+                    : t.anamnese.emotionalHistoryPlaceholder
                 }
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/15"
               />
@@ -1639,8 +1640,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 className="block text-xs font-semibold text-[#0F172A] mb-1.5"
               >
                 {isPet
-                  ? 'Queixas Físicas, Pele/Pelo e Sinais Observados'
-                  : 'Queixas Clínicas Físicas e Sinais Corporais'}
+                  ? t.anamnese.physicalSymptomsLabelPet
+                  : t.anamnese.physicalSymptomsLabel}
               </label>
               <textarea
                 id="physicalSymptoms"
@@ -1649,8 +1650,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 onChange={(e) => handleField('physicalSymptoms', e.target.value)}
                 placeholder={
                   isPet
-                    ? 'Coceira, dermatite, queda de pelo, sensibilidade digestiva/renal, dor articular, falta de apetite ou prostração...'
-                    : 'Fadiga, dores musculares/cervicais, alterações digestivas, baixa imunidade, enxaqueca...'
+                    ? t.anamnese.physicalSymptomsPlaceholderPet
+                    : t.anamnese.physicalSymptomsPlaceholder
                 }
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/15"
               />
@@ -1662,8 +1663,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 className="block text-xs font-semibold text-[#0F172A] mb-1.5"
               >
                 {isPet
-                  ? 'Acompanhamento Veterinário / Medicações em Uso'
-                  : 'Acompanhamento Médico / Medicações em Uso'}
+                  ? t.anamnese.medicalTreatmentsLabelPet
+                  : t.anamnese.medicalTreatmentsLabel}
               </label>
               <textarea
                 id="medicalTreatments"
@@ -1672,8 +1673,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 onChange={(e) => handleField('medicalTreatments', e.target.value)}
                 placeholder={
                   isPet
-                    ? 'Descreva diagnósticos veterinários, vermífugos, ração terapêutica ou medicações atuais do animal...'
-                    : 'Descreva diagnósticos clínicos, acompanhamentos médicos ou medicações atuais...'
+                    ? t.anamnese.medicalTreatmentsPlaceholderPet
+                    : t.anamnese.medicalTreatmentsPlaceholder
                 }
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/15"
               />
@@ -1684,7 +1685,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 htmlFor="clinicalNotes"
                 className="block text-xs font-semibold text-[#0F172A] mb-1.5"
               >
-                Observações do Terapeuta & Estilo de Vida
+                {t.anamnese.clinicalNotesLabel}
               </label>
               <textarea
                 id="clinicalNotes"
@@ -1693,8 +1694,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 onChange={(e) => handleField('clinicalNotes', e.target.value)}
                 placeholder={
                   isPet
-                    ? 'Percepções sobre a sintonia do pet com o tutor e ambiente da casa...'
-                    : 'Percepções iniciais durante a entrevista clínica, sono, rotina e hábitos...'
+                    ? t.anamnese.clinicalNotesPlaceholderPet
+                    : t.anamnese.clinicalNotesPlaceholder
                 }
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/15"
               />
@@ -1718,13 +1719,13 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 />
                 <span className="text-xs font-bold text-[#0F172A]">
                   {isPet
-                    ? 'Consentimento Ético Veterinário e LGPD do Tutor *'
-                    : 'Ciência e Consentimento (LGPD) *'}
+                    ? t.anamnese.lgpdTitlePet
+                    : t.anamnese.lgpdTitle}
                 </span>
               </div>
               {anamnesis.lgpdConsent && anamnesis.lgpdConsentDate && (
                 <span className="text-[11px] font-mono tabular-nums text-[#166534]">
-                  Registrado em {formatConsentTimestamp(anamnesis.lgpdConsentDate)}
+                  {t.anamnese.registeredAt} {formatConsentTimestamp(anamnesis.lgpdConsentDate)}
                 </span>
               )}
             </div>
@@ -1742,8 +1743,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
               />
               <span className="text-xs leading-relaxed text-[#334155]">
                 {isPet
-                  ? 'Tutor responsável ciente de que a Radiestesia Terapêutica Veterinária atua estritamente como suporte vibracional integrativo complementar, não substituindo consulta, diagnóstico, exames ou tratamento do médico-veterinário, e autoriza o registro confidencial dos dados.'
-                  : 'Consulente ciente de que a Radiestesia Terapêutica atua como suporte vibracional integrativo complementar, não substituindo diagnóstico ou tratamento médico/psicológico, e autoriza o registro confidencial dos seus dados.'}
+                  ? t.anamnese.lgpdTextPet
+                  : t.anamnese.lgpdText}
               </span>
             </label>
           </div>
@@ -1752,16 +1753,16 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
             <p className="text-xs text-[#64748B]">
               {!anamnesis.lgpdConsent
                 ? isPet
-                  ? 'Preencha os campos com * (Pet, Tutor, Foco) e confirme o consentimento ético veterinário para avançar.'
-                  : 'Campos com * e confirmação de ciência LGPD são obrigatórios para avançar.'
-                : 'Campos com * são obrigatórios para formatar o Testemunho Informacional.'}
+                  ? t.anamnese.requiredFooterNotePet
+                  : t.anamnese.requiredFooterNote
+                : t.anamnese.requiredFooterNote}
             </p>
             <button
               type="submit"
               disabled={!canProceed}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_16px_rgba(217,119,6,0.25)] disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
             >
-              Salvar Anamnese &amp; Avançar para Sintonia
+              {t.anamnese.saveAndProceed}
               <ArrowRight className="w-4 h-4 text-[#F59E0B]" />
             </button>
           </div>

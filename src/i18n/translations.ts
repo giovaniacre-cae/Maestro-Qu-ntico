@@ -187,6 +187,89 @@ export interface Translations {
     clinicalNotes: string;
     aiCopilot: string;
     saveAnamnesis: string;
+    etapa01: string;
+    sectionTitle: string;
+    sectionSubtitle: string;
+    loadSavedPatient: string;
+    clearForm: string;
+    block1Title: string;
+    block1TitlePet: string;
+    block1Subtitle: string;
+    block1SubtitlePet: string;
+    humanButton: string;
+    petButton: string;
+    petDataTitle: string;
+    petNameLabel: string;
+    speciesLabel: string;
+    breedLabel: string;
+    petAgeLabel: string;
+    petAgeOptional: string;
+    environmentLabel: string;
+    tutorDataTitle: string;
+    tutorNameLabel: string;
+    tutorPhoneLabel: string;
+    therapeuticFocusPlaceholder: string;
+    therapeuticFocusPlaceholderPet: string;
+    prosperityNote: string;
+    hasGuardianCheckbox: string;
+    guardianTitle: string;
+    guardianTitlePet: string;
+    guardianTitleMinor: string;
+    minorBadge: string;
+    guardianAuthorizedText: string;
+    block2Title: string;
+    block2Subtitle: string;
+    startListening: string;
+    pauseRecording: string;
+    resumeRecording: string;
+    stopAndExtract: string;
+    transcribingAnalyzing: string;
+    recordingActiveBadge: string;
+    recordingPausedBadge: string;
+    audioCapturedBadge: string;
+    recordingHintActive: string;
+    recordingHintPaused: string;
+    recordingHintReview: string;
+    vuMeterLabel: string;
+    listeningRealtime: string;
+    conferencePlayerTitle: string;
+    reprocessAudio: string;
+    transcriptLabel: string;
+    transcriptActiveNote: string;
+    transcriptPlaceholder: string;
+    hearingRealtime: string;
+    aiInsightsTitle: string;
+    applySuggestions: string;
+    suggestedFocus: string;
+    suggestedCentralIntention: string;
+    clinicalComplaintsSummary: string;
+    psychosomaticMapping: string;
+    highlightedOrgansAndChakras: string;
+    block3Title: string;
+    block3TitlePet: string;
+    emotionalHistoryLabel: string;
+    emotionalHistoryLabelPet: string;
+    emotionalHistoryPlaceholder: string;
+    emotionalHistoryPlaceholderPet: string;
+    physicalSymptomsLabel: string;
+    physicalSymptomsLabelPet: string;
+    physicalSymptomsPlaceholder: string;
+    physicalSymptomsPlaceholderPet: string;
+    medicalTreatmentsLabel: string;
+    medicalTreatmentsLabelPet: string;
+    medicalTreatmentsPlaceholder: string;
+    medicalTreatmentsPlaceholderPet: string;
+    clinicalNotesLabel: string;
+    clinicalNotesPlaceholder: string;
+    clinicalNotesPlaceholderPet: string;
+    lgpdTitle: string;
+    lgpdTitlePet: string;
+    registeredAt: string;
+    lgpdText: string;
+    lgpdTextPet: string;
+    requiredFooterNote: string;
+    requiredFooterNotePet: string;
+    saveAndProceed: string;
   };
   sintonia: {
     title: string;
@@ -432,6 +515,89 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       clinicalNotes: 'Notas Clínicas Adicionais',
       aiCopilot: 'Copilot IA: Sintetizar a partir da Escuta Ativa',
       saveAnamnesis: 'Salvar Cadastro & Iniciar Sintonia',
+      etapa01: 'Etapa Clínica 01 · Anamnese, Escuta Ativa & Copiloto IA',
+      sectionTitle: 'Anamnese e Intenção Central',
+      sectionSubtitle: 'Ative a escuta ativa por voz em tempo real ou preencha manualmente o testemunho informacional para calibrar a leitura radiestésica.',
+      loadSavedPatient: 'Carregar paciente salvo...',
+      clearForm: 'Limpar Ficha',
+      block1Title: 'Identificação e Foco do Atendimento',
+      block1TitlePet: 'Identificação, Dados do Pet/Tutor e Foco do Atendimento',
+      block1Subtitle: 'Preencha primeiro a identificação e a queixa principal — o Copiloto IA usará esses dados como contexto da consulta.',
+      block1SubtitlePet: 'Modo Veterinário Integrativo ativo: preencha os dados do animal, tutor e foco para contextualizar a escuta e a Sintonia.',
+      humanButton: 'Pessoa (Humano)',
+      petButton: 'Animal (PET)',
+      petDataTitle: 'Dados do Pet',
+      petNameLabel: 'Nome do Animal *',
+      speciesLabel: 'Espécie *',
+      breedLabel: 'Raça',
+      petAgeLabel: 'Idade',
+      petAgeOptional: 'Idade (opcional)',
+      environmentLabel: 'Ambiente Doméstico',
+      tutorDataTitle: 'Dados do Tutor Responsável',
+      tutorNameLabel: 'Nome Completo do Tutor *',
+      tutorPhoneLabel: 'WhatsApp / Contato do Tutor',
+      therapeuticFocusPlaceholder: 'Ex.: Equilíbrio Neuroemocional, Vitalidade e Prosperidade Profissional',
+      therapeuticFocusPlaceholderPet: 'Ex.: Ansiedade de separação, alergia de pele e vitalidade articular',
+      prosperityNote: 'Se o foco incluir prosperidade, finanças ou carreira, o algoritmo habilita o arquétipo Turbilhão com Prosperador na Etapa 2.',
+      hasGuardianCheckbox: 'Possui Responsável Legal / Curador (Idosos ou Pacientes Tutelados)',
+      guardianTitle: 'Responsável Legal / Curador',
+      guardianTitlePet: 'Dados do Tutor / Responsável',
+      guardianTitleMinor: 'Responsável Legal (Menor de 18 Anos)',
+      minorBadge: 'Menor de Idade',
+      guardianAuthorizedText: 'Atendimento solicitado e autorizado pelo responsável legal/tutor',
+      block2Title: 'Escuta Ativa & Copiloto IA (Atendimento Presencial)',
+      block2Subtitle: 'Transcreva a conversa da consulta usando o nome e foco acima como contexto para preencher os campos detalhados abaixo.',
+      startListening: 'Iniciar Escuta Ativa',
+      pauseRecording: 'Pausar Gravação',
+      resumeRecording: 'Retomar Gravação',
+      stopAndExtract: 'Finalizar & Extrair Dados para Anamnese',
+      transcribingAnalyzing: 'Transcrevendo e Analisando (IA)...',
+      recordingActiveBadge: '● GRAVANDO ÁUDIO',
+      recordingPausedBadge: 'GRAVAÇÃO PAUSADA',
+      audioCapturedBadge: 'ÁUDIO CAPTURADO PARA CONFERÊNCIA',
+      recordingHintActive: 'Microfone ativo · captando voz em tempo real',
+      recordingHintPaused: 'Clique em "Retomar Gravação" para continuar',
+      recordingHintReview: 'Reproduza abaixo para conferir ou clique em reprocessar',
+      vuMeterLabel: 'Nível de Captação do Microfone (VU Meter)',
+      listeningRealtime: 'Reconhecimento contínuo pt-BR ativo',
+      conferencePlayerTitle: 'Player de Conferência da Consulta Gravada',
+      reprocessAudio: 'Reprocessar Áudio com IA',
+      transcriptLabel: 'Transcrição ao Vivo da Sessão (Editável ou Colada Manualmente)',
+      transcriptActiveNote: 'Captando fala em tempo real: ',
+      transcriptPlaceholder: 'A transcrição da fala aparecerá aqui automaticamente conforme o paciente relata seus sintomas e emoções, ou você pode colar/editar o texto diretamente...',
+      hearingRealtime: 'Ouvindo: ',
+      aiInsightsTitle: 'Insights Clínicos da Copiloto IA',
+      applySuggestions: 'Aplicar Sugestões nos Campos da Anamnese',
+      suggestedFocus: 'Foco Sugerido:',
+      suggestedCentralIntention: 'Intenção Central Sugerida:',
+      clinicalComplaintsSummary: 'Resumo das Queixas Clínicas Físicas:',
+      psychosomaticMapping: 'Mapeamento Psicossomático:',
+      highlightedOrgansAndChakras: 'Órgãos ANSAE & Chakras Destaque:',
+      block3Title: 'Histórico Clínico Detalhado, Medicações, Observações & Consentimento LGPD',
+      block3TitlePet: 'Histórico Clínico do Pet, Medicações, Observações & Consentimento',
+      emotionalHistoryLabel: 'Histórico Emocional, Mental e Gatilhos Recentes',
+      emotionalHistoryLabelPet: 'Comportamento, Rotina Emocional e Mudanças no Ambiente',
+      emotionalHistoryPlaceholder: 'Ansiedade, luto, sobrecarga familiar/profissional, padrões de pensamento recorrentes, qualidade do sono...',
+      emotionalHistoryPlaceholderPet: 'Medo de fogos/trovões, agitação, tristeza, mudança de residência, chegada de outro animal ou bebê, apego ao tutor...',
+      physicalSymptomsLabel: 'Queixas Clínicas Físicas e Sinais Corporais',
+      physicalSymptomsLabelPet: 'Queixas Físicas, Pele/Pelo e Sinais Observados',
+      physicalSymptomsPlaceholder: 'Fadiga, dores musculares/cervicais, alterações digestivas, baixa imunidade, enxaqueca...',
+      physicalSymptomsPlaceholderPet: 'Coceira, dermatite, queda de pelo, sensibilidade digestiva/renal, dor articular, falta de apetite ou prostração...',
+      medicalTreatmentsLabel: 'Acompanhamento Médico / Medicações em Uso',
+      medicalTreatmentsLabelPet: 'Acompanhamento Veterinário / Medicações em Uso',
+      medicalTreatmentsPlaceholder: 'Descreva diagnósticos clínicos, acompanhamentos médicos ou medicações atuais...',
+      medicalTreatmentsPlaceholderPet: 'Descreva diagnósticos veterinários, vermífugos, ração terapêutica ou medicações atuais do animal...',
+      clinicalNotesLabel: 'Observações do Terapeuta & Estilo de Vida',
+      clinicalNotesPlaceholder: 'Percepções iniciais durante a entrevista clínica, sono, rotina e hábitos...',
+      clinicalNotesPlaceholderPet: 'Percepções sobre a sintonia do pet com o tutor e ambiente da casa...',
+      lgpdTitle: 'Ciência e Consentimento (LGPD) *',
+      lgpdTitlePet: 'Consentimento Ético Veterinário e LGPD do Tutor *',
+      registeredAt: 'Registrado em ',
+      lgpdText: 'Consulente ciente de que a Radiestesia Terapêutica atua como suporte vibracional integrativo complementar, não substituindo diagnóstico ou tratamento médico/psicológico, e autoriza o registro confidencial dos seus dados.',
+      lgpdTextPet: 'Tutor responsável ciente de que a Radiestesia Terapêutica Veterinária atua estritamente como suporte vibracional integrativo complementar, não substituindo consulta, diagnóstico, exames ou tratamento do médico-veterinário, e autoriza o registro confidencial dos dados.',
+      requiredFooterNote: 'Campos com * são obrigatórios para formatar o Testemunho Informacional.',
+      requiredFooterNotePet: 'Preencha os campos com * (Pet, Tutor, Foco) e confirme o consentimento ético veterinário para avançar.',
+      saveAndProceed: 'Salvar Anamnese & Avançar para Sintonia',
     },
     sintonia: {
       title: 'Sintonia Sensitiva & Ficha ANSAE/RHEN',
@@ -696,6 +862,89 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       clinicalNotes: 'Additional Clinical Notes',
       aiCopilot: 'AI Copilot: Synthesize from Active Listening',
       saveAnamnesis: 'Save Registry & Start Tuning',
+      etapa01: 'Clinical Stage 01 · Anamnesis, Active Listening & AI Copilot',
+      sectionTitle: 'Anamnesis and Central Intention',
+      sectionSubtitle: 'Activate real-time voice active listening or manually fill in the informational testimony to calibrate radionic reading.',
+      loadSavedPatient: 'Load saved patient...',
+      clearForm: 'Clear Form',
+      block1Title: 'Identification and Consultation Focus',
+      block1TitlePet: 'Identification, Pet/Tutor Data and Consultation Focus',
+      block1Subtitle: 'Fill in the identification and main complaint first — the AI Copilot will use this data as consultation context.',
+      block1SubtitlePet: 'Active Integrative Veterinary mode: fill in animal, tutor and focus data to contextualize listening and Tuning.',
+      humanButton: 'Person (Human)',
+      petButton: 'Animal (PET)',
+      petDataTitle: 'Pet Data',
+      petNameLabel: 'Pet Name *',
+      speciesLabel: 'Species *',
+      breedLabel: 'Breed',
+      petAgeLabel: 'Age',
+      petAgeOptional: 'Age (optional)',
+      environmentLabel: 'Home Environment',
+      tutorDataTitle: 'Responsible Tutor Data',
+      tutorNameLabel: 'Full Name of Tutor *',
+      tutorPhoneLabel: 'WhatsApp / Tutor Contact',
+      therapeuticFocusPlaceholder: 'Ex.: Neuroemotional Balance, Vitality and Professional Prosperity',
+      therapeuticFocusPlaceholderPet: 'Ex.: Separation anxiety, skin allergy and joint vitality',
+      prosperityNote: 'If focus includes prosperity, finances or career, the algorithm enables the Whirlwind with Prosperator archetype in Stage 2.',
+      hasGuardianCheckbox: 'Has Legal Guardian / Curator (Elderly or Tutored Patients)',
+      guardianTitle: 'Legal Guardian / Curator',
+      guardianTitlePet: 'Tutor / Responsible Data',
+      guardianTitleMinor: 'Legal Guardian (Under 18 Years Old)',
+      minorBadge: 'Minor',
+      guardianAuthorizedText: 'Consultation requested and authorized by legal guardian / tutor',
+      block2Title: 'Active Listening & AI Copilot (In-Person Consultation)',
+      block2Subtitle: 'Transcribe the consultation conversation using the name and focus above as context to fill in the detailed fields below.',
+      startListening: 'Start Active Listening',
+      pauseRecording: 'Pause Recording',
+      resumeRecording: 'Resume Recording',
+      stopAndExtract: 'Finalize & Extract Data for Anamnesis',
+      transcribingAnalyzing: 'Transcribing and Analyzing (AI)...',
+      recordingActiveBadge: '● RECORDING AUDIO',
+      recordingPausedBadge: 'RECORDING PAUSED',
+      audioCapturedBadge: 'AUDIO CAPTURED FOR REVIEW',
+      recordingHintActive: 'Microphone active · capturing voice in real time',
+      recordingHintPaused: 'Click "Resume Recording" to continue',
+      recordingHintReview: 'Playback below to review or click reprocess',
+      vuMeterLabel: 'Microphone Capture Level (VU Meter)',
+      listeningRealtime: 'Continuous pt-BR recognition active',
+      conferencePlayerTitle: 'Recorded Consultation Conference Player',
+      reprocessAudio: 'Reprocess Audio with AI',
+      transcriptLabel: 'Live Session Transcription (Editable or Manually Pasted)',
+      transcriptActiveNote: 'Capturing speech in real time: ',
+      transcriptPlaceholder: 'Speech transcription will appear here automatically as the patient reports symptoms and emotions, or you can paste/edit text directly...',
+      hearingRealtime: 'Listening: ',
+      aiInsightsTitle: 'AI Copilot Clinical Insights',
+      applySuggestions: 'Apply Suggestions to Anamnesis Fields',
+      suggestedFocus: 'Suggested Focus:',
+      suggestedCentralIntention: 'Suggested Central Intention:',
+      clinicalComplaintsSummary: 'Physical Clinical Complaints Summary:',
+      psychosomaticMapping: 'Psychosomatic Mapping:',
+      highlightedOrgansAndChakras: 'ANSAE Organs & Highlighted Chakras:',
+      block3Title: 'Detailed Clinical History, Medications, Observations & LGPD Consent',
+      block3TitlePet: 'Pet Clinical History, Medications, Observations & Consent',
+      emotionalHistoryLabel: 'Emotional, Mental History and Recent Triggers',
+      emotionalHistoryLabelPet: 'Behavior, Emotional Routine and Environment Changes',
+      emotionalHistoryPlaceholder: 'Anxiety, grief, family/professional overload, recurring thought patterns, sleep quality...',
+      emotionalHistoryPlaceholderPet: 'Fear of fireworks/thunder, restlessness, sadness, moving home, arrival of another animal or baby, attachment to tutor...',
+      physicalSymptomsLabel: 'Physical Clinical Complaints and Body Signs',
+      physicalSymptomsLabelPet: 'Physical Complaints, Skin/Coat and Observed Signs',
+      physicalSymptomsPlaceholder: 'Fatigue, muscle/neck pain, digestive changes, low immunity, migraine...',
+      physicalSymptomsPlaceholderPet: 'Itching, dermatitis, hair loss, digestive/renal sensitivity, joint pain, lack of appetite or prostration...',
+      medicalTreatmentsLabel: 'Medical Follow-up / Medications in Use',
+      medicalTreatmentsLabelPet: 'Veterinary Follow-up / Medications in Use',
+      medicalTreatmentsPlaceholder: 'Describe clinical diagnoses, medical follow-ups or current medications...',
+      medicalTreatmentsPlaceholderPet: 'Describe veterinary diagnoses, dewormers, therapeutic diet or current animal medications...',
+      clinicalNotesLabel: 'Therapist Observations & Lifestyle',
+      clinicalNotesPlaceholder: 'Initial perceptions during clinical interview, sleep, routine and habits...',
+      clinicalNotesPlaceholderPet: 'Perceptions about the pet’s tuning with the tutor and house environment...',
+      lgpdTitle: 'Science and Consent (LGPD) *',
+      lgpdTitlePet: 'Veterinary Ethical Consent and Tutor LGPD *',
+      registeredAt: 'Registered at ',
+      lgpdText: 'Client aware that Therapeutic Radiesthesia acts as a complementary integrative vibrational support, not replacing medical/psychological diagnosis or treatment, and authorizes the confidential recording of their data.',
+      lgpdTextPet: 'Responsible tutor aware that Veterinary Therapeutic Radiesthesia acts strictly as a complementary integrative vibrational support, not replacing veterinary consultation, diagnosis, exams or treatment, and authorizes the confidential data recording.',
+      requiredFooterNote: 'Fields marked with * are required to format the Informational Testimony.',
+      requiredFooterNotePet: 'Fill in the fields with * (Pet, Tutor, Focus) and confirm veterinary ethical consent to proceed.',
+      saveAndProceed: 'Save Anamnesis & Proceed to Tuning',
     },
     sintonia: {
       title: 'Sensitive Tuning & ANSAE/RHEN Sheet',
@@ -960,6 +1209,89 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       clinicalNotes: 'Notas Clínicas Adicionales',
       aiCopilot: 'Copilot IA: Sintetizar desde la Escucha Activa',
       saveAnamnesis: 'Guardar Registro e Iniciar Sintonía',
+      etapa01: 'Etapa Clínica 01 · Anamnesis, Escucha Activa y Copiloto IA',
+      sectionTitle: 'Anamnesis e Intención Central',
+      sectionSubtitle: 'Active la escucha activa por voz en tiempo real o complete manualmente el testimonio informacional para calibrar la lectura radiónica.',
+      loadSavedPatient: 'Cargar paciente guardado...',
+      clearForm: 'Limpiar Ficha',
+      block1Title: 'Identificación y Enfoque de la Consulta',
+      block1TitlePet: 'Identificación, Datos de la Mascota/Tutor y Enfoque de la Consulta',
+      block1Subtitle: 'Complete primero la identificación y la queja principal — el Copiloto IA usará estos datos como contexto de la consulta.',
+      block1SubtitlePet: 'Modo Veterinario Integrativo activo: complete los datos del animal, tutor y enfoque para contextualizar la escucha y la Sintonía.',
+      humanButton: 'Persona (Humano)',
+      petButton: 'Animal (Mascota)',
+      petDataTitle: 'Datos de la Mascota',
+      petNameLabel: 'Nombre de la Mascota *',
+      speciesLabel: 'Especie *',
+      breedLabel: 'Raza',
+      petAgeLabel: 'Edad',
+      petAgeOptional: 'Edad (opcional)',
+      environmentLabel: 'Entorno Doméstico',
+      tutorDataTitle: 'Datos del Tutor Responsable',
+      tutorNameLabel: 'Nombre Completo del Tutor *',
+      tutorPhoneLabel: 'WhatsApp / Contacto del Tutor',
+      therapeuticFocusPlaceholder: 'Ej.: Equilibrio Neuroemocional, Vitalidad y Prosperidad Profesional',
+      therapeuticFocusPlaceholderPet: 'Ej.: Ansiedad por separación, alergia en la piel y vitalidad articular',
+      prosperityNote: 'Si el enfoque incluye prosperidad, finanzas o carrera, el algoritmo habilita el arquetipo Torbellino con Prosperador en la Etapa 2.',
+      hasGuardianCheckbox: 'Posee Representante Legal / Curador (Anteriores o Pacientes Tutelados)',
+      guardianTitle: 'Representante Legal / Curador',
+      guardianTitlePet: 'Datos del Tutor / Responsable',
+      guardianTitleMinor: 'Representante Legal (Menor de 18 Años)',
+      minorBadge: 'Menor de Edad',
+      guardianAuthorizedText: 'Consulta solicitada y autorizada por el representante legal / tutor',
+      block2Title: 'Escucha Activa y Copiloto IA (Consulta Presencial)',
+      block2Subtitle: 'Transcriba la conversación de la consulta usando el nombre y enfoque anteriores como contexto para completar los campos detallados a continuación.',
+      startListening: 'Iniciar Escucha Activa',
+      pauseRecording: 'Pausar Grabación',
+      resumeRecording: 'Reanudar Grabación',
+      stopAndExtract: 'Finalizar y Extraer Datos para Anamnesis',
+      transcribingAnalyzing: 'Transcribiendo y Analizando (IA)...',
+      recordingActiveBadge: '● GRABANDO AUDIO',
+      recordingPausedBadge: 'GRABACIÓN PAUSADA',
+      audioCapturedBadge: 'AUDIO CAPTURED FOR REVIEW',
+      recordingHintActive: 'Micrófono activo · captando voz en tiempo real',
+      recordingHintPaused: 'Haga clic en "Reanudar Grabación" para continuar',
+      recordingHintReview: 'Reproduzca abajo para revisar o haga clic en reprocesar',
+      vuMeterLabel: 'Nivel de Captación del Micrófono (VU Meter)',
+      listeningRealtime: 'Reconocimiento continuo pt-BR activo',
+      conferencePlayerTitle: 'Reproductor de Conferencia de Consulta Grabada',
+      reprocessAudio: 'Reprocesar Audio con IA',
+      transcriptLabel: 'Transcripción en Vivo de la Sesión (Editable o Pegada Manualmente)',
+      transcriptActiveNote: 'Capturando voz en tiempo real: ',
+      transcriptPlaceholder: 'La transcripción de voz aparecerá aquí automáticamente a medida que el paciente relata sus síntomas y emociones, o puede pegar/editar el texto directamente...',
+      hearingRealtime: 'Escuchando: ',
+      aiInsightsTitle: 'Perspectivas Clínicas del Copiloto IA',
+      applySuggestions: 'Aplicar Sugerencias a los Campos de Anamnesis',
+      suggestedFocus: 'Enfoque Sugerido:',
+      suggestedCentralIntention: 'Intención Central Sugerida:',
+      clinicalComplaintsSummary: 'Resumen de Quejas Clínicas Físicas:',
+      psychosomaticMapping: 'Mapeo Psicosomático:',
+      highlightedOrgansAndChakras: 'Órganos ANSAE y Chakras Destacados:',
+      block3Title: 'Historial Clínico Detalhado, Medicamentos, Observaciones y Consentimiento LGPD',
+      block3TitlePet: 'Historial Clínico de la Mascota, Medicamentos, Observaciones y Consentimiento',
+      emotionalHistoryLabel: 'Historial Emocional, Mental y Desencadenantes Recientes',
+      emotionalHistoryLabelPet: 'Comportamiento, Rutina Emocional y Cambios en el Entorno',
+      emotionalHistoryPlaceholder: 'Ansiedad, duelo, sobrecarga familiar/profesional, patrones de pensamiento recurrentes, calidad del sueño...',
+      emotionalHistoryPlaceholderPet: 'Miedo a fuegos/truenos, agitación, tristeza, mudanza, llegada de otro animal o bebé, apego al tutor...',
+      physicalSymptomsLabel: 'Quejas Clínicas Físicas y Signos Corporales',
+      physicalSymptomsLabelPet: 'Quejas Físicas, Piel/Pelo y Signos Observados',
+      physicalSymptomsPlaceholder: 'Fatiga, dolores musculares/cervicales, alteraciones digestivas, baja inmunidad, migraña...',
+      physicalSymptomsPlaceholderPet: 'Picazón, dermatitis, caída de pelo, sensibilidad digestiva/renal, dolor articular, falta de apetito o postración...',
+      medicalTreatmentsLabel: 'Seguimiento Médico / Medicamentos en Uso',
+      medicalTreatmentsLabelPet: 'Seguimiento Veterinario / Medicamentos en Uso',
+      medicalTreatmentsPlaceholder: 'Describa diagnósticos clínicos, seguimientos médicos o medicamentos actuales...',
+      medicalTreatmentsPlaceholderPet: 'Describa diagnósticos veterinarios, antiparasitarios, dieta terapéutica o medicamentos actuales del animal...',
+      clinicalNotesLabel: 'Observaciones del Terapeuta y Estilo de Vida',
+      clinicalNotesPlaceholder: 'Percepciones iniciales durante la entrevista clínica, sueño, rutina y hábitos...',
+      clinicalNotesPlaceholderPet: 'Percepciones sobre la sintonía de la mascota con el tutor y entorno de la casa...',
+      lgpdTitle: 'Ciencia y Consentimiento (LGPD) *',
+      lgpdTitlePet: 'Consentimiento Ético Veterinario y LGPD del Tutor *',
+      registeredAt: 'Registrado el ',
+      lgpdText: 'Consultante consciente de que la Radiestesia Terapêutica actúa como soporte vibracional integrativo complementario, sin sustituir diagnóstico o tratamiento médico/psicológico, y autoriza el registro confidencial de sus datos.',
+      lgpdTextPet: 'Tutor responsable consciente de que la Radiestesia Terapêutica Veterinaria actúa estrictamente como soporte vibracional integrativo complementario, sin sustituir consulta, diagnóstico, exámenes o tratamiento del médico veterinario, y autoriza el registro confidencial de los datos.',
+      requiredFooterNote: 'Los campos con * son obligatorios para formatear el Testimonio Informacional.',
+      requiredFooterNotePet: 'Complete los campos con * (Mascota, Tutor, Enfoque) y confirme el consentimiento ético veterinario para avanzar.',
+      saveAndProceed: 'Guardar Anamnesis y Avanzar a Sintonía',
     },
     sintonia: {
       title: 'Sintonía Sensitiva y Ficha ANSAE/RHEN',
