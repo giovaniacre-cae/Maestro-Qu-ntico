@@ -60,6 +60,100 @@ import {
   FollowUpClinicalContext,
 } from './AcompanhamentoModal';
 import { useLanguage } from '../i18n/LanguageContext';
+import { LanguageCode, translateTherapeuticFocus } from '../i18n/translations';
+
+function translateChartName(name: string, language: LanguageCode): string {
+  const map: Record<string, Record<LanguageCode, string>> = {
+    'Alta Vitalidade': { pt: 'Alta Vitalidade', en: 'High Vitality', es: 'Alta Vitalidad' },
+    'Programador Físico': { pt: 'Programador Físico', en: 'Physical Programmer', es: 'Programador Físico' },
+    'Anti-Dor': { pt: 'Anti-Dor', en: 'Anti-Pain', es: 'Anti-Dolor' },
+    'Irradiador Energético': { pt: 'Irradiador Energético', en: 'Energetic Radiator', es: 'Irradiador Energético' },
+    'Cruz de São Mauro': { pt: 'Cruz de São Mauro', en: 'Cross of Saint Maurus', es: 'Cruz de San Mauro' },
+    'Placa Rad': { pt: 'Placa Rad', en: 'Rad Plate', es: 'Placa Rad' },
+    'Pirâmide Plana': { pt: 'Pirâmide Plana', en: 'Flat Pyramid', es: 'Pirámide Plana' },
+    'Diafragma 1': { pt: 'Diafragma 1', en: 'Diaphragm 1', es: 'Diafragma 1' },
+    'Diafragma 2': { pt: 'Diafragma 2', en: 'Diaphragm 2', es: 'Diafragma 2' },
+    'Cruz Ansata (Ankh)': { pt: 'Cruz Ansata (Ankh)', en: 'Ankh Cross', es: 'Cruz Ansata (Ankh)' },
+    'Acti Force': { pt: 'Acti Force', en: 'Acti Force', es: 'Acti Force' },
+    'Desimpregnador': { pt: 'Desimpregnador', en: 'Desimpregnator', es: 'Desimpregnador' },
+    'Triturador': { pt: 'Triturador', en: 'Crusher', es: 'Triturador' },
+    'Triturador II': { pt: 'Triturador II', en: 'Crusher II', es: 'Triturador II' },
+    'SCAP': { pt: 'SCAP', en: 'SCAP', es: 'SCAP' },
+    'SCAP Cabalístico': { pt: 'SCAP Cabalístico', en: 'Cabalistic SCAP', es: 'SCAP Cabalístico' },
+    'Iavé (Ioshua / Yoshua)': { pt: 'Iavé (Ioshua / Yoshua)', en: 'Yahweh (Yoshua)', es: 'Yavé (Yoshua)' },
+    'Yoshua': { pt: 'Yoshua', en: 'Yoshua', es: 'Yoshua' },
+    'Antahkarana': { pt: 'Antahkarana', en: 'Antahkarana', es: 'Antahkarana' },
+    'Pirâmide de Tao': { pt: 'Pirâmide de Tao', en: 'Pyramid of Tao', es: 'Pirámide de Tao' },
+    'Transmutador Saint Germain': { pt: 'Transmutador Saint Germain', en: 'Saint Germain Transmuter', es: 'Transmutador Saint Germain' },
+    'Anti-Magia (Selo de Salomão)': { pt: 'Anti-Magia (Selo de Salomão)', en: "Anti-Magic (Solomon's Seal)", es: "Anti-Magia (Sello de Salomón)" },
+    'Escudo Protetor': { pt: 'Escudo Protetor', en: 'Protective Shield', es: 'Escudo Protector' },
+    'Escudo Mágico': { pt: 'Escudo Mágico', en: 'Magic Shield', es: 'Escudo Mágico' },
+    'Hexágono': { pt: 'Hexágono', en: 'Hexagon', es: 'Hexágono' },
+    'Nove Círculos': { pt: 'Nove Círculos', en: 'Nine Circles', es: 'Nueve Círculos' },
+    'Onze Círculos': { pt: 'Onze Círculos', en: 'Eleven Circles', es: 'Once Círculos' },
+    'Pentagrama Tetragrammaton': { pt: 'Pentagrama Tetragrammaton', en: 'Tetragrammaton Pentagram', es: 'Pentagrama Tetragrammatón' },
+    'Cruz Cósmica': { pt: 'Cruz Cósmica', en: 'Cosmic Cross', es: 'Cruz Cósmica' },
+    'Justiça Divina': { pt: 'Justiça Divina', en: 'Divine Justice', es: 'Justicia Divina' },
+    'Keiti': { pt: 'Keiti', en: 'Keiti', es: 'Keiti' },
+    "Mesa D'Amiens (Labirinto de Amiens)": { pt: "Mesa D'Amiens (Labirinto de Amiens)", en: "Amiens Table (Labyrinth)", es: "Mesa de Amiens (Laberinto)" },
+    'Quadrado Mágico': { pt: 'Quadrado Mágico', en: 'Magic Square', es: 'Cuadrado Mágico' },
+    'Desembaraçador Material': { pt: 'Desembaraçador Material', en: 'Material Disentangler', es: 'Desembarazador Material' },
+    'Turbilhão com Prosperador': { pt: 'Turbilhão com Prosperador', en: 'Whirlwind with Prosperator', es: 'Torbellino con Prosperador' },
+    'Prosperador': { pt: 'Prosperador', en: 'Prosperator', es: 'Prosperador' },
+    'Quadrata': { pt: 'Quadrata', en: 'Quadrata', es: 'Quadrata' },
+    'Shrim': { pt: 'Shrim', en: 'Shrim', es: 'Shrim' },
+    'Turbilhão com Júpiter': { pt: 'Turbilhão com Júpiter', en: 'Whirlwind with Jupiter', es: 'Torbellino con Júpiter' },
+    'Turbilhão com Vênus': { pt: 'Turbilhão com Vênus', en: 'Whirlwind with Venus', es: 'Torbellino con Venus' },
+    'Turbilhão com Sol': { pt: 'Turbilhão com Sol', en: 'Whirlwind with Sun', es: 'Torbellino con Sol' },
+    'Cruz Atlante': { pt: 'Cruz Atlante', en: 'Atlantean Cross', es: 'Cruz Atlante' },
+    'Desembaraçador de Relacionamentos': { pt: 'Desembaraçador de Relacionamentos', en: 'Relationship Disentangler', es: 'Desembarazador de Relacionamientos' },
+    'Harmonia': { pt: 'Harmonia', en: 'Harmony', es: 'Armonía' },
+    'HRIM': { pt: 'HRIM', en: 'HRIM', es: 'HRIM' },
+    'Klim': { pt: 'Klim', en: 'Klim', es: 'Klim' },
+    'Decágono': { pt: 'Decágono', en: 'Decagon', es: 'Decágono' },
+    'Decágono Duplo': { pt: 'Decágono Duplo', en: 'Double Decagon', es: 'Decágono Doble' },
+    'Trícono': { pt: 'Trícono', en: 'Tricon', es: 'Trícono' },
+    'Gerador de Energia': { pt: 'Gerador de Energia', en: 'Energy Generator', es: 'Generador de Energía' },
+    'Flor da Vida': { pt: 'Flor da Vida', en: 'Flower of Life', es: 'Flor de la Vida' },
+    'Vesica Piscis': { pt: 'Vesica Piscis', en: 'Vesica Piscis', es: 'Vesica Piscis' },
+    'Espiral Cósmica': { pt: 'Espiral Cósmica', en: 'Cosmic Spiral', es: 'Espiral Cósmica' },
+    'Losango Solar': { pt: 'Losango Solar', en: 'Solar Lozenge', es: 'Losange Solar' },
+    'Equilíbrio dos Chakras': { pt: 'Equilíbrio dos Chakras', en: 'Chakras Balance', es: 'Equilibrio de Chakras' },
+    'OM': { pt: 'OM', en: 'OM', es: 'OM' },
+    'Shin': { pt: 'Shin', en: 'Shin', es: 'Shin' },
+    'Choku Rei': { pt: 'Choku Rei', en: 'Choku Rei', es: 'Choku Rei' },
+  };
+  return map[name]?.[language] || name;
+}
+
+function translateHawkinsLabel(fullLabel: string, language: LanguageCode): string {
+  if (language === 'pt') return fullLabel;
+  const emotionMap: Record<string, Record<LanguageCode, string>> = {
+    'Vergonha': { pt: 'Vergonha', en: 'Shame', es: 'Vergüenza' },
+    'Culpa': { pt: 'Culpa', en: 'Guilt', es: 'Culpa' },
+    'Apatia': { pt: 'Apatia', en: 'Apathy', es: 'Apatía' },
+    'Pesar': { pt: 'Pesar', en: 'Grief', es: 'Pesar' },
+    'Medo': { pt: 'Medo', en: 'Fear', es: 'Miedo' },
+    'Desejo': { pt: 'Desejo', en: 'Desire', es: 'Deseo' },
+    'Raiva': { pt: 'Raiva', en: 'Anger', es: 'Ira' },
+    'Orgulho': { pt: 'Orgulho', en: 'Pride', es: 'Orgullo' },
+    'Coragem': { pt: 'Coragem', en: 'Courage', es: 'Coraje' },
+    'Neutralidade': { pt: 'Neutralidade', en: 'Neutrality', es: 'Neutralidad' },
+    'Disposição': { pt: 'Disposição', en: 'Willingness', es: 'Disposición' },
+    'Aceitação': { pt: 'Aceitação', en: 'Acceptance', es: 'Aceptación' },
+    'Razão': { pt: 'Razão', en: 'Reason', es: 'Razón' },
+    'Amor': { pt: 'Amor', en: 'Love', es: 'Amor' },
+    'Alegria': { pt: 'Alegria', en: 'Joy', es: 'Alegría' },
+    'Paz': { pt: 'Paz', en: 'Peace', es: 'Paz' },
+    'Iluminação': { pt: 'Iluminação', en: 'Enlightenment', es: 'Iluminación' },
+  };
+  for (const [ptKey, translations] of Object.entries(emotionMap)) {
+    if (fullLabel.includes(ptKey)) {
+      return fullLabel.replace(ptKey, translations[language]);
+    }
+  }
+  return fullLabel;
+}
 
 interface DashboardProps {
   sessions: QuantumRoomSession[];
@@ -143,7 +237,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onExtendChartEmission,
   onRestoreBackup,
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [activeTab, setActiveTab] = useState<'rooms' | 'history'>('rooms');
   const [filterMode, setFilterMode] = useState<'all' | 'transition' | 'stage2'>('all');
@@ -332,52 +426,62 @@ export const Dashboard: React.FC<DashboardProps> = ({
     if (session.phase === 'stage1') {
       const targetMaxHours = session.protocol.stage1?.maxHours || 72;
       const targetMinHours = session.protocol.stage1?.minHours || 48;
-      stageLabel = 'Etapa 1: Desobstrução & Blindagem';
+      stageLabel = t.dashboard.stage1Title;
       progressPercent = Math.min(100, Math.round((elapsedHours / targetMaxHours) * 100));
       progressText = `${Math.min(targetMaxHours, Math.floor(elapsedHours))}h / ${targetMaxHours}h`;
       if (elapsedHours >= targetMinHours) {
         transitionAlert =
           elapsedHours >= targetMaxHours
-            ? 'Ciclo de 72h concluído — Iniciar pausa obrigatória de 12h antes da Etapa 2.'
-            : 'Janela de transição atingida (≥ 48h de assepsia) — Pronto para Intervalo de 12h e Etapa 2.';
+            ? t.dashboard.cycle72hCompleted
+            : t.dashboard.transitionWindowReached;
       }
-      nextActionLabel = 'Iniciar Intervalo 12h';
+      nextActionLabel = t.dashboard.start12hRest;
       nextPhase = 'rest';
     } else if (session.phase === 'rest') {
-      stageLabel = 'Intervalo Fisiológico de Repouso';
+      stageLabel = t.dashboard.restIntervalTitle;
       progressPercent = Math.min(100, Math.round((elapsedHours / 12) * 100));
       progressText = `${Math.min(12, elapsedHours).toFixed(1)}h / 12h`;
       if (elapsedHours >= 12) {
-        transitionAlert = 'Pausa de 12h concluída — Campo apto para ativação da Etapa 2.';
+        transitionAlert = t.dashboard.pause12hCompleted;
       }
-      nextActionLabel = 'Ativar Etapa 2';
+      nextActionLabel = t.dashboard.activateStage2;
       nextPhase = 'stage2';
     } else if (session.phase === 'stage2') {
       const totalDays = session.protocol.stage2?.totalDays || 10;
       const currentDay = Math.min(totalDays, clock.days);
-      stageLabel = 'Etapa 2: Regeneração Celular & Alta Vitalidade';
+      stageLabel = t.dashboard.stage2Title;
       progressPercent = Math.min(100, Math.round((elapsedHours / (totalDays * 24)) * 100));
-      progressText = `Dia ${currentDay} de ${totalDays}`;
+      progressText =
+        language === 'en'
+          ? `Day ${currentDay} of ${totalDays}`
+          : language === 'es'
+          ? `Día ${currentDay} de ${totalDays}`
+          : `Dia ${currentDay} de ${totalDays}`;
       if (elapsedHours >= totalDays * 24) {
-        transitionAlert = `Ciclo de ${totalDays} dias concluído — Realizar nova aferição de Bovis.`;
+        transitionAlert = t.dashboard.cycle10DaysCompleted;
       }
-      nextActionLabel = 'Concluir Ciclo';
+      nextActionLabel = t.dashboard.completeCycle;
       nextPhase = 'completed';
     } else if (session.phase === 'single') {
       const totalDays = session.protocol.singleStage?.totalDays || 10;
       const currentDay = Math.min(totalDays, clock.days);
-      stageLabel = 'Etapa Única: Harmonização Direta & Vitalidade';
+      stageLabel = t.dashboard.singleStageTitle;
       progressPercent = Math.min(100, Math.round((elapsedHours / (totalDays * 24)) * 100));
-      progressText = `Dia ${currentDay} de ${totalDays}`;
+      progressText =
+        language === 'en'
+          ? `Day ${currentDay} of ${totalDays}`
+          : language === 'es'
+          ? `Día ${currentDay} de ${totalDays}`
+          : `Dia ${currentDay} de ${totalDays}`;
       if (elapsedHours >= totalDays * 24) {
-        transitionAlert = `Ciclo direto de ${totalDays} dias concluído.`;
+        transitionAlert = t.dashboard.directCycle10DaysCompleted;
       }
-      nextActionLabel = 'Concluir Ciclo';
+      nextActionLabel = t.dashboard.completeCycle;
       nextPhase = 'completed';
     } else {
-      stageLabel = 'Ciclo Terapêutico Concluído';
+      stageLabel = t.dashboard.completedTitle;
       progressPercent = 100;
-      progressText = 'Finalizado';
+      progressText = t.dashboard.completed;
     }
 
     return {
@@ -856,32 +960,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {/* 3-Column KPI Strip */}
           <section className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)]">
-              <p className="text-xs font-medium text-[#64748B]">Salas em Emissão Contínua</p>
+              <p className="text-xs font-medium text-[#64748B]">{t.dashboard.continuousEmissionRooms}</p>
               <p className="mt-2 font-mono tabular-nums text-3xl font-semibold text-[#0F172A]">
                 {activeCount}
               </p>
               <p className="mt-1 text-xs text-[#64748B]">
-                Persistência local ativa · Sincronia 24h
+                {t.dashboard.localPersistenceActive}
               </p>
             </div>
 
             <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)]">
-              <p className="text-xs font-medium text-[#64748B]">Em Janela de Transição</p>
+              <p className="text-xs font-medium text-[#64748B]">{t.dashboard.transitionWindow}</p>
               <p className="mt-2 font-mono tabular-nums text-3xl font-semibold text-[#B45309]">
                 {transitionCount}
               </p>
               <p className="mt-1 text-xs text-[#64748B]">
-                Prontos para pausa de 12h ou Etapa 2
+                {t.dashboard.readyForPauseOrStage2}
               </p>
             </div>
 
             <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)]">
-              <p className="text-xs font-medium text-[#64748B]">Em Regeneração & Vitalidade</p>
+              <p className="text-xs font-medium text-[#64748B]">{t.dashboard.regenerationVitality}</p>
               <p className="mt-2 font-mono tabular-nums text-3xl font-semibold text-[#0F172A]">
                 {stage2Count}
               </p>
               <p className="mt-1 text-xs text-[#64748B]">
-                Etapa 2 ou Harmonização Direta
+                {t.dashboard.stage2OrDirectHarmonization}
               </p>
             </div>
           </section>
@@ -893,11 +997,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <Timer className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
                 <div>
                   <h2 className="font-serif text-xl font-bold text-[#0F172A]">
-                    Monitor de Placas & Emissões Ativas
+                    {t.dashboard.plateMonitorTitle}
                   </h2>
                   <p className="text-xs text-[#64748B] mt-0.5">
-                    Controle em tempo real dos prazos de exposição sobre os gráficos radiônicos,
-                    com semáforo de saturação e registro de retirada no prontuário.
+                    {t.dashboard.plateMonitorDesc}
                   </p>
                 </div>
               </div>
@@ -905,14 +1008,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums shrink-0">
                 <span className="inline-flex items-center gap-1.5 text-[#166534] font-semibold">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
-                  {healthyPlatesCount} Em emissão
+                  {healthyPlatesCount} {t.dashboard.emitting}
                 </span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">
                   ·
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[#92400E] font-semibold">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" />
-                  {warningPlatesCount} Aviso prévio
+                  {warningPlatesCount} {t.dashboard.warningNotice}
                 </span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">
                   ·
@@ -923,7 +1026,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       expiredPlatesCount > 0 ? 'animate-pulse' : ''
                     }`}
                   />
-                  {expiredPlatesCount} Vencida{expiredPlatesCount === 1 ? '' : 's'}
+                  {expiredPlatesCount} {t.dashboard.expired}
                 </span>
               </div>
             </div>
@@ -931,12 +1034,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {activePlateEmissions.length === 0 ? (
               <div className="p-5 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0] text-center space-y-1">
                 <p className="text-sm font-medium text-[#0F172A]">
-                  Nenhuma placa radiônica com cronômetro ativo no momento.
+                  {t.dashboard.noActivePlates}
                 </p>
                 <p className="text-xs text-[#64748B]">
-                  Abra a Mesa Quântica de qualquer consulente e clique em{' '}
-                  <strong>&ldquo;Ativar Cronômetro na Mesa&rdquo;</strong> no gráfico desejado para
-                  monitorar a contagem regressiva e alertas de retirada aqui.
+                  {t.dashboard.openQuantumTableInstruction}
                 </p>
               </div>
             ) : (
@@ -1167,7 +1268,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
-                Todas ({sessions.length})
+                {t.dashboard.allFilter} ({sessions.length})
               </button>
               <button
                 type="button"
@@ -1178,7 +1279,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
-                Alerta de Transição ({transitionCount})
+                {t.dashboard.transitionAlertFilter} ({transitionCount})
               </button>
               <button
                 type="button"
@@ -1189,7 +1290,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
-                Regeneração ({stage2Count})
+                {t.dashboard.regenerationFilter} ({stage2Count})
               </button>
             </div>
           </div>
@@ -1198,10 +1299,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {filteredRooms.length === 0 ? (
             <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 text-center">
               <p className="font-serif text-lg text-[#0F172A]">
-                Nenhuma Sala Quântica encontrada neste filtro.
+                {t.dashboard.noRoomsFound}
               </p>
               <p className="mt-1 text-sm text-[#64748B]">
-                Inicie um novo atendimento ou altere o filtro para visualizar todas as salas.
+                {t.dashboard.startNewOrChangeFilter}
               </p>
             </div>
           ) : (
@@ -1235,7 +1336,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
                             <span className="font-semibold text-[#B45309]">{metrics.stageLabel}</span>
                             <span aria-hidden="true">·</span>
-                            <span>Nasc. {formatBirthDateBR(session.anamnesis.birthDate)}</span>
+                            <span>{t.dashboard.dob} {formatBirthDateBR(session.anamnesis.birthDate)}</span>
                             <span aria-hidden="true">·</span>
                             <span className="font-mono tabular-nums">{session.selectedSolfeggioHz} Hz</span>
                           </div>
@@ -1243,7 +1344,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             {session.anamnesis.fullName}
                           </h2>
                           <p className="mt-1 text-sm text-[#45464D]">
-                            {session.anamnesis.therapeuticFocus}
+                            {translateTherapeuticFocus(session.anamnesis.therapeuticFocus, language)}
                           </p>
                         </div>
 
@@ -1262,7 +1363,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <div className="flex items-start gap-3 p-3.5 rounded-lg bg-[#D97706]/8 border border-[#D97706]/30 text-xs text-[#663500]">
                           <AlertTriangle className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
                           <div className="leading-relaxed">
-                            <span className="font-semibold text-[#0F172A]">Alerta de Janela Clínica: </span>
+                            <span className="font-semibold text-[#0F172A]">{t.dashboard.clinicalWindowAlertPrefix}</span>
                             {metrics.transitionAlert}
                           </div>
                         </div>
@@ -1273,7 +1374,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-2 text-xs font-medium text-[#45464D]">
                             <Clock className="w-4 h-4 text-[#B45309]" />
-                            <span>Tempo em Ressonância</span>
+                            <span>{t.dashboard.resonanceTime}</span>
                           </div>
                           <span className="font-mono tabular-nums text-base font-semibold text-[#0F172A]">
                             {metrics.clock.formattedClock}
@@ -1282,7 +1383,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#64748B]">Progresso da Etapa</span>
+                            <span className="text-[#64748B]">{t.dashboard.stageProgress}</span>
                             <span className="font-mono tabular-nums font-semibold text-[#B45309]">
                               {metrics.progressText} ({metrics.progressPercent}%)
                             </span>
@@ -1299,19 +1400,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       {/* Telemetry Grid */}
                       <div className="grid grid-cols-3 gap-4 pt-1 border-t border-[#E2E8F0]/70">
                         <div>
-                          <p className="text-[11px] text-[#64748B]">Biômetro Bovis</p>
+                          <p className="text-[11px] text-[#64748B]">{t.dashboard.bovisBiometer}</p>
                           <p className="mt-0.5 font-mono tabular-nums text-sm font-semibold text-[#0F172A]">
                             {session.sensitivity.bovis.toLocaleString('pt-BR')} Å
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] text-[#64748B]">Hawkins</p>
+                          <p className="text-[11px] text-[#64748B]">{t.dashboard.hawkinsAgatha}</p>
                           <p className="mt-0.5 font-mono tabular-nums text-xs sm:text-sm font-semibold text-[#0F172A]">
-                            {hawkinsInfo.fullLabel}
+                            {translateHawkinsLabel(hawkinsInfo.fullLabel, language)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] text-[#64748B]">Proteção Áurica</p>
+                          <p className="text-[11px] text-[#64748B]">{t.dashboard.auricProtection}</p>
                           <p className="mt-0.5 font-mono tabular-nums text-sm font-semibold text-[#0F172A]">
                             {session.sensitivity.auricProtection}%
                           </p>
@@ -1319,10 +1420,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
 
                       <div className="text-xs text-[#45464D]">
-                        <span className="font-semibold text-[#0F172A]">Geometrias ativas: </span>
+                        <span className="font-semibold text-[#0F172A]">{t.dashboard.activeGeometries}: </span>
                         {activeGeometries.length > 0
-                          ? activeGeometries.map((g) => g.name).join(' · ')
-                          : 'Repouso fisiológico (sem emissão ativa)'}
+                          ? activeGeometries.map((g) => translateChartName(g.name, language)).join(' · ')
+                          : t.dashboard.physiologicalRest}
                       </div>
 
                       {activeRemedies.length > 0 && (
@@ -1330,8 +1431,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           <FlaskConical className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
                           <div className="min-w-0">
                             <p className="font-semibold text-[#0F172A] tabular-nums">
-                              {activeRemedies.length} Medicamento{activeRemedies.length === 1 ? '' : 's'}{' '}
-                              Energético{activeRemedies.length === 1 ? '' : 's'} em transmissão paralela
+                              {activeRemedies.length} {t.dashboard.medicinesInParallel}
                             </p>
                             <p className="text-[11px] text-[#64748B] truncate">
                               {activeRemedies
@@ -1352,7 +1452,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] hover:text-[#B45309] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Radio className="w-3.5 h-3.5" />
-                          Abrir Mesa
+                          {t.dashboard.openBoardBtn}
                         </button>
                         <button
                           type="button"
@@ -1360,7 +1460,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] hover:text-[#B45309] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <FileText className="w-3.5 h-3.5" />
-                          Documentos
+                          {t.dashboard.documentsBtn}
                         </button>
                         <button
                           type="button"
@@ -1369,7 +1469,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#D97706]/50 rounded-lg hover:bg-[#D97706]/10 hover:border-[#D97706] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <BookOpen className="w-3.5 h-3.5 text-[#B45309]" />
-                          Diário &amp; Sonhos (IA)
+                          {t.dashboard.diaryAndDreamsBtn}
                           <span className="font-mono tabular-nums text-[11px] text-[#B45309]">
                             ({countLogsForPatient(
                               session.anamnesis.id || `patient-${session.id}`,
@@ -1407,7 +1507,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 type="text"
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
-                placeholder="Buscar paciente por nome ou telefone..."
+                placeholder={t.dashboard.searchPatientPlaceholder}
                 className="w-full pl-10 pr-3.5 py-2 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
               />
             </div>
@@ -1419,7 +1519,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5 text-[#B45309]" />
-                Exportar Backup (.json)
+                {t.dashboard.exportBackupJson}
               </button>
 
               <input
@@ -1436,7 +1536,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] cursor-pointer whitespace-nowrap"
               >
                 <Upload className="w-3.5 h-3.5 text-[#F59E0B]" />
-                Importar Backup (.json)
+                {t.dashboard.importBackupJson}
               </button>
             </div>
           </div>
@@ -1445,7 +1545,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {patientsWithHistory.length === 0 ? (
             <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 text-center">
               <p className="font-serif text-lg text-[#0F172A]">
-                Nenhum prontuário encontrado para esta busca.
+                {t.dashboard.noRecordsFound}
               </p>
             </div>
           ) : (
@@ -1492,14 +1592,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <div className="p-6 border-b border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       <div>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                          <span className="font-semibold text-[#B45309]">Prontuário Mestre</span>
+                          <span className="font-semibold text-[#B45309]">{t.dashboard.masterRecord}</span>
                           <span aria-hidden="true">·</span>
-                          <span>Nasc. {formatBirthDateBR(patient.birthDate)}</span>
+                          <span>{t.dashboard.dob} {formatBirthDateBR(patient.birthDate)}</span>
                           <span aria-hidden="true">·</span>
-                          <span>{patient.phone || 'Sem telefone'}</span>
+                          <span>{patient.phone || t.dashboard.noPhone}</span>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono font-semibold text-[#0F172A]">
-                            {pSessions.length} sessão(ões)
+                            {pSessions.length} {t.dashboard.sessionsCountLabel}
                           </span>
                         </div>
                         <h2 className="mt-1.5 font-serif text-2xl font-bold text-[#0F172A]">
@@ -1528,7 +1628,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] bg-[#FAF8F5] border border-[#D97706]/50 rounded-lg hover:bg-[#D97706]/10 cursor-pointer whitespace-nowrap"
                           >
                             <RefreshCw className="w-3.5 h-3.5 text-[#B45309]" />
-                            Reavaliar (Pós-Tratamento)
+                            {t.dashboard.reevaluatePost}
                           </button>
                         )}
                         <button
@@ -1537,7 +1637,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] cursor-pointer whitespace-nowrap"
                         >
                           <PlusCircle className="w-3.5 h-3.5 text-[#F59E0B]" />
-                          Iniciar Novo Atendimento
+                          {t.dashboard.startNewConsultation}
                         </button>
                       </div>
                     </div>

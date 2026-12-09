@@ -103,14 +103,19 @@ interface EmissorQuanticoModalProps {
   aiResult?: QuantumGenerationResult | null;
   stageTag?: 'stage1' | 'rest' | 'stage2' | 'single';
   initialFrequency?: number;
+  selectedFrequencies?: number[];
+  selectedGrabovoiCodes?: string[];
 }
 
 const FREQUENCY_PRESETS = [
   { hz: 7.83, label: '7.83 Hz', name: 'Ressonância Schumann', desc: 'Aterramento, coerência e homeostase terrestre' },
   { hz: 396, label: '396 Hz', name: 'Solfeggio · Assepsia & Medos', desc: 'Liberação de bloqueios, culpa e desimpregnação sutil' },
+  { hz: 432, label: '432 Hz', name: 'Solfeggio · Aterramento & Coerência', desc: 'Relaxamento profundo, meditação e sono reparador' },
   { hz: 528, label: '528 Hz', name: 'Solfeggio · Regeneração & DNA', desc: 'Reparação celular, vitalidade e milagres vibracionais' },
+  { hz: 639, label: '639 Hz', name: 'Solfeggio · Amor & Relacionamentos', desc: 'Harmonia e amor incondicional' },
   { hz: 741, label: '741 Hz', name: 'Solfeggio · Transmutação & Limpeza', desc: 'Eliminação de toxinas sutis e interferências eletromagnéticas' },
   { hz: 852, label: '852 Hz', name: 'Solfeggio · Intuição & Alinhamento', desc: 'Despertar espiritual e conexão com a Ordem Superior' },
+  { hz: 963, label: '963 Hz', name: 'Solfeggio · Conexão com a Fonte', desc: 'Ativação da glândula pineal e conexão superior' },
 ];
 
 export const EmissorQuanticoModal: React.FC<EmissorQuanticoModalProps> = ({
@@ -122,6 +127,8 @@ export const EmissorQuanticoModal: React.FC<EmissorQuanticoModalProps> = ({
   aiResult = null,
   stageTag = 'stage1',
   initialFrequency = 528,
+  selectedFrequencies = [],
+  selectedGrabovoiCodes = [],
 }) => {
   const [viewMode, setViewMode] = useState<'central' | 'chamber'>(mode);
   const [activeEmissions, setActiveEmissions] = useState<ActiveEmissionRecord[]>(() => loadActiveEmissions());
@@ -552,6 +559,32 @@ export const EmissorQuanticoModal: React.FC<EmissorQuanticoModalProps> = ({
                   </p>
                 </div>
               </div>
+
+              {/* Holographic Frequencies & Grabovoi projection */}
+              {(selectedFrequencies.length > 0 || selectedGrabovoiCodes.length > 0) && (
+                <div className="w-full max-w-xl mx-auto my-3 p-3 bg-[#0F172A]/90 border border-[#D97706]/50 rounded-xl flex flex-col gap-2 text-left shadow-lg">
+                  {selectedFrequencies.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="text-[#F59E0B] font-semibold font-mono">Hz Ativos:</span>
+                      {selectedFrequencies.map((hz) => (
+                        <span key={hz} className="px-2 py-0.5 rounded bg-[#D97706]/25 text-[#F59E0B] font-mono font-bold border border-[#D97706]/50">
+                          {hz} Hz
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {selectedGrabovoiCodes.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="text-[#F59E0B] font-semibold font-mono">Grabovoi:</span>
+                      {selectedGrabovoiCodes.map((code) => (
+                        <span key={code} className="px-2 py-0.5 rounded bg-white/10 text-white font-mono font-bold border border-white/20">
+                          {code}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 mt-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#DCFCE7] border border-[#16A34A]/50 text-[#166534]">

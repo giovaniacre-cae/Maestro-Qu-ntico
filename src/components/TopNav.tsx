@@ -180,30 +180,30 @@ export const TopNav: React.FC<TopNavProps> = ({
       <header className="sticky top-0 z-30 w-full bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E2E8F0] print:hidden">
         <div className="w-full max-w-screen-2xl mx-auto px-3 sm:px-6">
           {/* Linha Superior: Identidade (esquerda) + Ações Rápidas (direita) */}
-          <div className="flex items-center justify-between gap-2 sm:gap-4 py-2.5 min-w-0">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 py-2.5 min-w-0">
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
               title={`${profile.clinicName} · ${profile.therapistName}`}
-              className="flex items-center gap-2 sm:gap-2.5 text-left min-w-0 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] rounded cursor-pointer"
+              className="flex items-center gap-2.5 text-left min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] rounded cursor-pointer"
             >
               <img
                 src={activeLogoSrc}
                 alt={`Logo ${profile.clinicName}`}
                 referrerPolicy="no-referrer"
-                className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+                className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 rounded-lg bg-white p-0.5 border border-slate-200 shadow-xs"
               />
-              <span className="flex flex-col leading-tight min-w-0 flex-1">
-                <span className="font-serif text-sm sm:text-base font-bold tracking-tight text-[#0F172A] truncate sm:max-w-[260px]">
+              <span className="flex flex-col leading-tight min-w-0">
+                <span className="font-serif text-sm sm:text-base font-bold tracking-tight text-[#0F172A] break-words">
                   {profile.clinicName}
                 </span>
-                <span className="text-[11px] font-medium text-[#64748B] truncate sm:max-w-[260px]">
-                  {profile.therapistName}
+                <span className="text-xs font-medium text-[#64748B] break-words">
+                  {profile.therapistName} {profile.credentials ? `· ${profile.credentials}` : ''}
                 </span>
               </span>
             </button>
 
-            <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none shrink-0 flex-nowrap lg:flex-wrap">
               {activeEmissions.length > 0 && (
                 <button
                   type="button"

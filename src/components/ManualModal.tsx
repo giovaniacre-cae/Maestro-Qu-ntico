@@ -127,6 +127,18 @@ const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'Física Quântica Aplicada',
     definition: 'Materialização da intenção vibracional no ponto zero.',
     details: 'Momento em que o foco consciente do operador, a geometria sagrada e o testemunho colapsam as probabilidades energéticas em realidade bioenergética mensurável.'
+  },
+  {
+    term: 'Ressonadores Frequenciais (Hz) & Cromoterapia',
+    category: 'Radiestesia & Radiônica',
+    definition: 'Frequências Solfeggio, harmônicos e cores associadas a chakras para suporte terapêutico.',
+    details: 'Utilizadas em ressonância na mesa e no sintetizador WebAudio para sintonizar o campo eletromagnético do interagente em faixas de coerência e regeneração.'
+  },
+  {
+    term: 'Sequências Numéricas de Grabovoi',
+    category: 'Física Quântica Aplicada',
+    definition: 'Códigos numéricos de Grigori Grabovoi para harmonização e regeneração celular.',
+    details: 'Sequências vibracionais codificadas que atuam no campo informativo para restaurar a norma criativa e a saúde perfeita.'
   }
 ];
 

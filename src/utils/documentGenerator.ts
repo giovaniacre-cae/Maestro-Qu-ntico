@@ -1331,6 +1331,22 @@ export async function downloadTherapistDocx(
         'Frequências Solfeggio de Apoio: '
       )
     );
+    if (session.selectedFrequencies && session.selectedFrequencies.length > 0) {
+      prescricaoParagraphs.push(
+        buildBodyParagraph(
+          session.selectedFrequencies.map((hz) => `${hz} Hz`).join(', '),
+          'Ressonadores Frequenciais Pendulados (Hz): '
+        )
+      );
+    }
+    if (session.selectedGrabovoiCodes && session.selectedGrabovoiCodes.length > 0) {
+      prescricaoParagraphs.push(
+        buildBodyParagraph(
+          session.selectedGrabovoiCodes.join(' • '),
+          'Sequências Numéricas de Grabovoi: '
+        )
+      );
+    }
   }
 
   const comparisonParagraphs: Paragraph[] = [];
@@ -2496,6 +2512,18 @@ export async function downloadTherapistPdf(
         .join(' | '),
       'Frequências Solfeggio: '
     );
+    if (session.selectedFrequencies && session.selectedFrequencies.length > 0) {
+      pdf.addParagraph(
+        session.selectedFrequencies.map((hz) => `${hz} Hz`).join(', '),
+        'Ressonadores Frequenciais Pendulados (Hz): '
+      );
+    }
+    if (session.selectedGrabovoiCodes && session.selectedGrabovoiCodes.length > 0) {
+      pdf.addParagraph(
+        session.selectedGrabovoiCodes.join(' • '),
+        'Sequências Numéricas de Grabovoi: '
+      );
+    }
   }
 
   pdf.addSectionTitle(

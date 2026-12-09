@@ -150,6 +150,12 @@ export default function App() {
   const [draftSelectedHz, setDraftSelectedHz] = useState<number>(
     () => loadSessions()[0]?.selectedSolfeggioHz || 432
   );
+  const [draftFrequencies, setDraftFrequencies] = useState<number[]>(
+    () => loadSessions()[0]?.selectedFrequencies || [432]
+  );
+  const [draftGrabovoiCodes, setDraftGrabovoiCodes] = useState<string[]>(
+    () => loadSessions()[0]?.selectedGrabovoiCodes || []
+  );
 
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
@@ -187,6 +193,8 @@ export default function App() {
     setDraftAiResult(session.aiResult);
     setDraftIsAnchored(session.isAnchored);
     setDraftSelectedHz(session.selectedSolfeggioHz || 432);
+    setDraftFrequencies(session.selectedFrequencies || [432]);
+    setDraftGrabovoiCodes(session.selectedGrabovoiCodes || []);
     setDraftTherapeutics(createEmptyTherapeutics());
     setDraftChartCrystals(session.chartCrystals || {});
     setDraftEnergeticRemedies(session.energeticRemedies || []);
@@ -1863,6 +1871,20 @@ export default function App() {
               );
             }}
             onAnchorAndCollapse={handleAnchorAndCollapse}
+            selectedFrequencies={draftFrequencies}
+            selectedGrabovoiCodes={draftGrabovoiCodes}
+            onUpdateFrequencies={(freqs) => {
+              setDraftFrequencies(freqs);
+              setSessions((prev) =>
+                prev.map((s) => (s.id === draftSessionId ? { ...s, selectedFrequencies: freqs } : s))
+              );
+            }}
+            onUpdateGrabovoiCodes={(codes) => {
+              setDraftGrabovoiCodes(codes);
+              setSessions((prev) =>
+                prev.map((s) => (s.id === draftSessionId ? { ...s, selectedGrabovoiCodes: codes } : s))
+              );
+            }}
             onGoToDocuments={() => setActiveScreen('documents')}
             onBackToSensitivity={() => setActiveScreen('sensitivity')}
           />

@@ -78,6 +78,62 @@ export interface Translations {
     openBoard: string;
     extendPlateExposure: string;
     applyExtension: string;
+    allFilter: string;
+    transitionAlertFilter: string;
+    regenerationFilter: string;
+    noRoomsFound: string;
+    startNewOrChangeFilter: string;
+    resonanceTime: string;
+    stageProgress: string;
+    activeGeometries: string;
+    physiologicalRest: string;
+    medicinesInParallel: string;
+    openBoardBtn: string;
+    documentsBtn: string;
+    diaryAndDreamsBtn: string;
+    searchPatientPlaceholder: string;
+    exportBackupJson: string;
+    importBackupJson: string;
+    noRecordsFound: string;
+    masterRecord: string;
+    noPhone: string;
+    sessionsCountLabel: string;
+    reevaluatePost: string;
+    startNewConsultation: string;
+    comparativeEvolution: string;
+    before: string;
+    after: string;
+    bovisBiometer: string;
+    hawkinsAgatha: string;
+    auricProtection: string;
+    neuralStress: string;
+    clientPerception: string;
+    level: string;
+    points: string;
+    noComparison: string;
+    evolutionaryTimeline: string;
+    completed: string;
+    inProgress: string;
+    report: string;
+    withdrawnPlates: string;
+    withdrawnOn: string;
+    resumeTreatmentBtn: string;
+    openDocumentsBtn: string;
+    dob: string;
+    stage1Title: string;
+    restIntervalTitle: string;
+    stage2Title: string;
+    singleStageTitle: string;
+    completedTitle: string;
+    start12hRest: string;
+    activateStage2: string;
+    completeCycle: string;
+    clinicalWindowAlertPrefix: string;
+    cycle72hCompleted: string;
+    transitionWindowReached: string;
+    pause12hCompleted: string;
+    cycle10DaysCompleted: string;
+    directCycle10DaysCompleted: string;
   };
   topnav: {
     manualAndGuide: string;
@@ -162,6 +218,8 @@ export interface Translations {
     applyKit: string;
     saveKit: string;
     printBench: string;
+    vibrationalResonators: string;
+    grabovoiCodes: string;
   };
   documentos: {
     title: string;
@@ -265,6 +323,62 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       openBoard: 'Abrir Mesa →',
       extendPlateExposure: 'Prorrogar exposição da placa',
       applyExtension: 'Aplicar Prorrogação',
+      allFilter: 'Todas',
+      transitionAlertFilter: 'Alerta de Transição',
+      regenerationFilter: 'Regeneração',
+      noRoomsFound: 'Nenhuma Sala Quântica encontrada neste filtro.',
+      startNewOrChangeFilter: 'Inicie um novo atendimento ou altere o filtro para visualizar todas as salas.',
+      resonanceTime: 'Tempo em Ressonância',
+      stageProgress: 'Progresso da Etapa',
+      activeGeometries: 'Geometrias ativas',
+      physiologicalRest: 'Repouso fisiológico (sem emissão ativa)',
+      medicinesInParallel: 'Medicamento(s) Energético(s) em transmissão paralela',
+      openBoardBtn: 'Abrir Mesa',
+      documentsBtn: 'Documentos',
+      diaryAndDreamsBtn: 'Diário & Sonhos (IA)',
+      searchPatientPlaceholder: 'Buscar paciente por nome ou telefone...',
+      exportBackupJson: 'Exportar Backup (.json)',
+      importBackupJson: 'Importar Backup (.json)',
+      noRecordsFound: 'Nenhum prontuário encontrado para esta busca.',
+      masterRecord: 'Prontuário Mestre',
+      noPhone: 'Sem telefone',
+      sessionsCountLabel: 'sessão(ões)',
+      reevaluatePost: 'Reavaliar (Pós-Tratamento)',
+      startNewConsultation: 'Iniciar Novo Atendimento',
+      comparativeEvolution: 'Comparativo Evolutivo: Antes',
+      before: 'Antes',
+      after: 'Depois',
+      bovisBiometer: 'Biômetro Bovis',
+      hawkinsAgatha: 'Hawkins / Ágatha',
+      auricProtection: 'Proteção Áurica',
+      neuralStress: 'Estresse Neural (0–9)',
+      clientPerception: 'Percepção Consulente',
+      level: 'nível',
+      points: 'pts',
+      noComparison: 'Sem comparativo',
+      evolutionaryTimeline: 'Linha do Tempo de Atendimentos & Ciclos',
+      completed: 'Concluído',
+      inProgress: 'Em andamento',
+      report: 'Relato',
+      withdrawnPlates: 'Placas retiradas / concluídas',
+      withdrawnOn: 'retirada em',
+      resumeTreatmentBtn: 'Retomar Tratamento',
+      openDocumentsBtn: 'Abrir Documentos',
+      stage1Title: 'Etapa 1: Desobstrução & Blindagem',
+      restIntervalTitle: 'Intervalo Fisiológico de Repouso',
+      stage2Title: 'Etapa 2: Regeneração Celular & Alta Vitalidade',
+      singleStageTitle: 'Etapa Única: Harmonização Direta & Vitalidade',
+      completedTitle: 'Ciclo Terapêutico Concluído',
+      start12hRest: 'Iniciar Intervalo 12h',
+      activateStage2: 'Ativar Etapa 2',
+      completeCycle: 'Concluir Ciclo',
+      clinicalWindowAlertPrefix: 'Alerta de Janela Clínica: ',
+      cycle72hCompleted: 'Ciclo de 72h concluído — Iniciar pausa obrigatória de 12h antes da Etapa 2.',
+      transitionWindowReached: 'Janela de transição atingida (≥ 48h de assepsia) — Pronto para Intervalo de 12h e Etapa 2.',
+      pause12hCompleted: 'Pausa de 12h concluída — Campo apto para ativação da Etapa 2.',
+      cycle10DaysCompleted: 'Ciclo de 10 dias concluído — Realizar nova aferição de Bovis.',
+      directCycle10DaysCompleted: 'Ciclo direto de 10 dias concluído.',
+      dob: 'Nasc.',
     },
     topnav: {
       manualAndGuide: 'Manual & Guia',
@@ -349,6 +463,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       applyKit: 'Aplicar Kit na Mesa',
       saveKit: '+ Salvar Protocolo Atual como Kit',
       printBench: '🖨️ Imprimir Testemunhos & Comandos (Mesa Física)',
+      vibrationalResonators: 'Ressonadores Frequenciais (Hz) & Cromoterapia',
+      grabovoiCodes: 'Sequências Numéricas de Grabovoi Penduladas',
     },
     documentos: {
       title: 'Central Documental Padrão Maestro v2.0',
@@ -471,6 +587,62 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       openBoard: 'Open Board →',
       extendPlateExposure: 'Extend plate exposure',
       applyExtension: 'Apply Extension',
+      allFilter: 'All',
+      transitionAlertFilter: 'Transition Alert',
+      regenerationFilter: 'Regeneration',
+      noRoomsFound: 'No Quantum Rooms found under this filter.',
+      startNewOrChangeFilter: 'Start a new consultation or change the filter to view all rooms.',
+      resonanceTime: 'Resonance Time',
+      stageProgress: 'Stage Progress',
+      activeGeometries: 'Active geometries',
+      physiologicalRest: 'Physiological rest (no active emission)',
+      medicinesInParallel: 'Energetic Medicine(s) in parallel transmission',
+      openBoardBtn: 'Open Board',
+      documentsBtn: 'Documents',
+      diaryAndDreamsBtn: 'Diary & Dreams (AI)',
+      searchPatientPlaceholder: 'Search patient by name or phone...',
+      exportBackupJson: 'Export Backup (.json)',
+      importBackupJson: 'Import Backup (.json)',
+      noRecordsFound: 'No records found for this search.',
+      masterRecord: 'Master Record',
+      noPhone: 'No phone',
+      sessionsCountLabel: 'session(s)',
+      reevaluatePost: 'Reevaluate (Post-Treatment)',
+      startNewConsultation: 'Start New Consultation',
+      comparativeEvolution: 'Evolutionary Comparison: Before',
+      before: 'Before',
+      after: 'After',
+      bovisBiometer: 'Bovis Biometer',
+      hawkinsAgatha: 'Hawkins / Agatha',
+      auricProtection: 'Auric Protection',
+      neuralStress: 'Neural Stress (0–9)',
+      clientPerception: 'Client Perception',
+      level: 'level',
+      points: 'pts',
+      noComparison: 'No comparison',
+      evolutionaryTimeline: 'Consultations Timeline & Cycles',
+      completed: 'Completed',
+      inProgress: 'In progress',
+      report: 'Report',
+      withdrawnPlates: 'Withdrawn / completed plates',
+      withdrawnOn: 'withdrawn on',
+      resumeTreatmentBtn: 'Resume Treatment',
+      openDocumentsBtn: 'Open Documents',
+      stage1Title: 'Stage 1: Asepsis & Shielding',
+      restIntervalTitle: 'Physiological Rest Interval',
+      stage2Title: 'Stage 2: Cellular Regeneration & High Vitality',
+      singleStageTitle: 'Single Stage: Direct Harmonization & Vitality',
+      completedTitle: 'Therapeutic Cycle Completed',
+      start12hRest: 'Start 12h Rest',
+      activateStage2: 'Activate Stage 2',
+      completeCycle: 'Complete Cycle',
+      clinicalWindowAlertPrefix: 'Clinical Window Alert: ',
+      cycle72hCompleted: '72h cycle completed — Start mandatory 12h pause before Stage 2.',
+      transitionWindowReached: 'Transition window reached (≥ 48h asepsis) — Ready for 12h Interval and Stage 2.',
+      pause12hCompleted: '12h pause completed — Field fit for Stage 2 activation.',
+      cycle10DaysCompleted: '10-day cycle completed — Perform new Bovis measurement.',
+      directCycle10DaysCompleted: 'Direct 10-day cycle completed.',
+      dob: 'DOB',
     },
     topnav: {
       manualAndGuide: 'Manual & Guide',
@@ -555,6 +727,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       applyKit: 'Apply Kit on Board',
       saveKit: '+ Save Current Protocol as Kit',
       printBench: '🖨️ Print Testimonies & Commands (Physical Board)',
+      vibrationalResonators: 'Vibrational Resonators (Hz) & Chromotherapy',
+      grabovoiCodes: 'Pendulated Grabovoi Number Sequences',
     },
     documentos: {
       title: 'Maestro Document Central v2.0',
@@ -677,6 +851,62 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       openBoard: 'Abrir Mesa →',
       extendPlateExposure: 'Prorrogar exposición de la placa',
       applyExtension: 'Aplicar Prórroga',
+      allFilter: 'Todas',
+      transitionAlertFilter: 'Alerta de Transición',
+      regenerationFilter: 'Regeneración',
+      noRoomsFound: 'Ninguna Sala Cuántica encontrada con este filtro.',
+      startNewOrChangeFilter: 'Inicie una nueva consulta o cambie el filtro para ver todas las salas.',
+      resonanceTime: 'Tiempo en Resonancia',
+      stageProgress: 'Progreso de la Etapa',
+      activeGeometries: 'Geometrías activas',
+      physiologicalRest: 'Reposo fisiológico (sin emisión activa)',
+      medicinesInParallel: 'Medicamento(s) Energético(s) en transmisión paralela',
+      openBoardBtn: 'Abrir Mesa',
+      documentsBtn: 'Documentos',
+      diaryAndDreamsBtn: 'Diario y Sueños (IA)',
+      searchPatientPlaceholder: 'Buscar paciente por nombre o teléfono...',
+      exportBackupJson: 'Exportar Respaldo (.json)',
+      importBackupJson: 'Importar Respaldo (.json)',
+      noRecordsFound: 'Ningún expediente encontrado para esta búsqueda.',
+      masterRecord: 'Expediente Maestro',
+      noPhone: 'Sin teléfono',
+      sessionsCountLabel: 'sesión(es)',
+      reevaluatePost: 'Reevaluar (Post-Tratamiento)',
+      startNewConsultation: 'Iniciar Nueva Consulta',
+      comparativeEvolution: 'Comparativo Evolutivo: Antes',
+      before: 'Antes',
+      after: 'Después',
+      bovisBiometer: 'Biómetro Bovis',
+      hawkinsAgatha: 'Hawkins / Ágatha',
+      auricProtection: 'Protección Áurica',
+      neuralStress: 'Estrés Neural (0–9)',
+      clientPerception: 'Percepción Consulente',
+      level: 'nivel',
+      points: 'pts',
+      noComparison: 'Sin comparativo',
+      evolutionaryTimeline: 'Línea de Tiempo de Consultas y Ciclos',
+      completed: 'Completado',
+      inProgress: 'En curso',
+      report: 'Relato',
+      withdrawnPlates: 'Placas retiradas / concluidas',
+      withdrawnOn: 'retirada en',
+      resumeTreatmentBtn: 'Retomar Tratamiento',
+      openDocumentsBtn: 'Abrir Documentos',
+      stage1Title: 'Etapa 1: Asepsia y Blindaje',
+      restIntervalTitle: 'Intervalo Fisiológico de Reposo',
+      stage2Title: 'Etapa 2: Regeneración Celular y Alta Vitalidad',
+      singleStageTitle: 'Etapa Única: Armonización Directa y Vitalidad',
+      completedTitle: 'Ciclo Terapéutico Completado',
+      start12hRest: 'Iniciar Intervalo 12h',
+      activateStage2: 'Activar Etapa 2',
+      completeCycle: 'Concluir Ciclo',
+      clinicalWindowAlertPrefix: 'Alerta de Ventana Clínica: ',
+      cycle72hCompleted: 'Ciclo de 72h completado — Iniciar pausa obligatoria de 12h antes de la Etapa 2.',
+      transitionWindowReached: 'Ventana de transición alcanzada (≥ 48h de asepsia) — Listo para Intervalo de 12h y Etapa 2.',
+      pause12hCompleted: 'Pausa de 12h completada — Campo apto para activación de la Etapa 2.',
+      cycle10DaysCompleted: 'Ciclo de 10 días completado — Realizar nueva medición de Bovis.',
+      directCycle10DaysCompleted: 'Ciclo directo de 10 días completado.',
+      dob: 'Nac.',
     },
     topnav: {
       manualAndGuide: 'Manual y Guía',
@@ -761,6 +991,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       applyKit: 'Aplicar Kit en Mesa',
       saveKit: '+ Guardar Protocolo Actual como Kit',
       printBench: '🖨️ Imprimir Testimonios y Comandos (Mesa Física)',
+      vibrationalResonators: 'Resonadores Frecuenciales (Hz) y Cromoterapia',
+      grabovoiCodes: 'Secuencias Numéricas de Grabovoi Penduladas',
     },
     documentos: {
       title: 'Central Documental Estándar Maestro v2.0',
@@ -806,3 +1038,21 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
     },
   },
 };
+
+export function translateTherapeuticFocus(focus: string, language: LanguageCode): string {
+  if (!focus) return '';
+  if (language === 'pt') return focus;
+  const map: Record<string, Record<LanguageCode, string>> = {
+    'Tratar com radiestesia a Dermatite.': {
+      pt: 'Tratar com radiestesia a Dermatite.',
+      en: 'Treat Dermatitis with radiesthesia.',
+      es: 'Tratar con radiestesia la Dermatitis.',
+    },
+    'Regeneração Celular, Alta Vitalidade e Expansão de Prosperidade Profissional': {
+      pt: 'Regeneração Celular, Alta Vitalidade e Expansão de Prosperidade Profissional',
+      en: 'Cellular Regeneration, High Vitality and Professional Prosperity Expansion',
+      es: 'Regeneración Celular, Alta Vitalidad y Expansión de Prosperidad Profesional',
+    },
+  };
+  return map[focus.trim()]?.[language] || focus;
+}

@@ -158,6 +158,10 @@ interface MesaQuanticaProps {
   onAnchorAndCollapse: () => void;
   onGoToDocuments: () => void;
   onBackToSensitivity: () => void;
+  selectedFrequencies?: number[];
+  selectedGrabovoiCodes?: string[];
+  onUpdateFrequencies?: (freqs: number[]) => void;
+  onUpdateGrabovoiCodes?: (codes: string[]) => void;
 }
 
 const SOLFEGGIO_OPTIONS = [
@@ -206,6 +210,10 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   onAnchorAndCollapse,
   onGoToDocuments,
   onBackToSensitivity,
+  selectedFrequencies = [],
+  selectedGrabovoiCodes = [],
+  onUpdateFrequencies,
+  onUpdateGrabovoiCodes,
 }) => {
   const [activeStageTab, setActiveStageTab] = useState<'stage1' | 'rest' | 'stage2'>(
     protocol.mode === 'escalonado' ? 'stage1' : 'stage2'
@@ -2017,6 +2025,118 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         )}
       </section>
 
+      {/* Card: Ressonadores Frequenciais (Hz) & Códigos Grabovoi Pendulados */}
+      <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+          <div>
+            <h2 className="font-serif text-xl font-bold text-[#0F172A]">
+              Ressonadores Frequenciais (Hz) &amp; Códigos Grabovoi Pendulados
+            </h2>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Suporte complementar indicado pelo pêndulo para emissão concomitante na mesa e nos documentos do consulente.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Frequências Vibracionais (Solfeggio / Chakras) */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#B45309] flex items-center gap-1.5">
+              <Volume2 className="w-4 h-4" />
+              Frequências Vibracionais (Solfeggio / Chakras / Específicas)
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {[
+                { hz: 396, label: '396 Hz', title: 'Dó · Vermelho · Chakra Raiz', desc: 'Liberação de medo, culpa e novo começo' },
+                { hz: 417, label: '417 Hz', title: 'Ré · Laranja · Chakra Sacral', desc: 'Criatividade, sexualidade e transmutação' },
+                { hz: 432, label: '432 Hz', title: '432 Hz · Aterramento', desc: 'Relaxamento profundo, meditação e sono reparador' },
+                { hz: 528, label: '528 Hz', title: 'Mí · Amarelo · Plexo Solar', desc: 'Restauração celular/DNA e autoestima' },
+                { hz: 639, label: '639 Hz', title: 'Fá · Verde · Chakra Coração', desc: 'Amor incondicional, harmonia e relacionamentos' },
+                { hz: 741, label: '741 Hz', title: 'Sol · Azul · Chakra Laríngeo', desc: 'Expressão autêntica, limpeza e intuição' },
+                { hz: 852, label: '852 Hz', title: 'Lá · Anil · Chakra Frontal', desc: 'Despertar espiritual e ordem cósmica' },
+                { hz: 963, label: '963 Hz', title: 'Si · Violeta / Dourado · Coronário', desc: 'Conexão com a Fonte e glândula pineal' },
+              ].map((item) => {
+                const active = selectedFrequencies.includes(item.hz);
+                return (
+                  <button
+                    key={item.hz}
+                    type="button"
+                    onClick={() => {
+                      const next = active ? selectedFrequencies.filter((h) => h !== item.hz) : [...selectedFrequencies, item.hz];
+                      onUpdateFrequencies?.(next);
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-md'
+                        : 'bg-[#FAF8F5] border-[#CBD5E1] text-[#0F172A] hover:border-[#D97706]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono tabular-nums text-xs font-bold">{item.label}</span>
+                      {active && <Check className="w-3.5 h-3.5 text-[#F59E0B]" />}
+                    </div>
+                    <p className={`text-xs font-serif font-bold mt-1 ${active ? 'text-[#F59E0B]' : 'text-[#0F172A]'}`}>
+                      {item.title}
+                    </p>
+                    <p className={`text-[10px] mt-0.5 line-clamp-2 ${active ? 'text-slate-300' : 'text-[#64748B]'}`}>
+                      {item.desc}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Sequências Numéricas de Grabovoi */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#B45309] flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4" />
+              Sequências Numéricas de Grabovoi (Mapeamento Oficial)
+            </h3>
+            <div className="space-y-2">
+              {[
+                { code: '519 7148', title: 'Saúde Perfeita &amp; Regeneração Celular' },
+                { code: '888 412 1289018', title: 'Harmonização Universal &amp; Paz Profunda' },
+                { code: '741', title: 'Resolução Rápida de Problemas &amp; Limpeza Energética' },
+                { code: '591', title: 'Harmonização Financeira &amp; Fluxo de Abundância' },
+                { code: '91879481', title: 'Proteção Psíquica &amp; Blindagem Áurica Absoluta' },
+                { code: '488 748', title: 'Amor Incondicional &amp; Harmonização de Relacionamentos' },
+                { code: '2125852', title: 'Clareza Mental, Foco &amp; Expansão da Consciência' },
+              ].map((item) => {
+                const active = selectedGrabovoiCodes.includes(item.code);
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => {
+                      const next = active ? selectedGrabovoiCodes.filter((c) => c !== item.code) : [...selectedGrabovoiCodes, item.code];
+                      onUpdateGrabovoiCodes?.(next);
+                    }}
+                    className={`w-full p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      active
+                        ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-md'
+                        : 'bg-[#FAF8F5] border-[#CBD5E1] text-[#0F172A] hover:border-[#D97706]'
+                    }`}
+                  >
+                    <div>
+                      <span className="font-mono tabular-nums text-xs font-bold text-[#F59E0B]">
+                        {item.code}
+                      </span>
+                      <p className={`text-xs font-serif font-medium mt-0.5 ${active ? 'text-white' : 'text-[#0F172A]'}`}>
+                        {item.title}
+                      </p>
+                    </div>
+                    <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${active ? 'bg-[#D97706] border-[#F59E0B] text-white' : 'border-[#CBD5E1] bg-white'}`}>
+                      {active && <Check className="w-3 h-3" />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 3. Terceiro bloco: Diagnóstico & Protocolo Anti-Catarse */}
       {protocol.riskTriggered ? (
         <section
@@ -2661,6 +2781,8 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         aiResult={aiResult}
         stageTag={protocol.mode === 'escalonado' ? (activeStageTab === 'stage2' ? 'stage2' : 'stage1') : 'single'}
         initialFrequency={selectedHz}
+        selectedFrequencies={selectedFrequencies}
+        selectedGrabovoiCodes={selectedGrabovoiCodes}
       />
 
       {/* Bench Print Modal (Interactive Preview) */}

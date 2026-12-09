@@ -233,6 +233,8 @@ export interface QuantumRoomSession {
   stage2StartedAt?: string;
   restStartedAt?: string;
   selectedSolfeggioHz: number;
+  selectedFrequencies?: number[];
+  selectedGrabovoiCodes?: string[];
   chartCrystals?: Record<string, string>;
   energeticRemedies?: EnergeticRemedyEmission[];
   withdrawnEmissions?: ChartWithdrawalLogEntry[];
