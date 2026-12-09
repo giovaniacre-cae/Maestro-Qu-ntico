@@ -785,6 +785,7 @@ export interface ClinicalSessionRecord {
   completedAt?: string;
   selectedSolfeggioHz: number;
   chartCrystals?: Record<string, string>;
+  chartAmplificadores?: Record<string, string>;
   energeticRemedies?: EnergeticRemedyEmission[];
   withdrawnEmissions?: ChartWithdrawalLogEntry[];
   clientPerceptionScore?: number; // 0 - 10

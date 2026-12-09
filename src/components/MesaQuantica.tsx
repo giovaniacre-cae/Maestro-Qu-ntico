@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   Ban,
@@ -212,6 +213,30 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.25);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [copiedTestimonyIdx, setCopiedTestimonyIdx] = useState<number | null>(null);
+  const [copiedAll, setCopiedAll] = useState<boolean>(false);
+  const [isBenchPrintModalOpen, setIsBenchPrintModalOpen] = useState<boolean>(false);
+
+  const handleTriggerBenchPrint = () => {
+    document.body.classList.add('printing-bench-panel');
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    });
+  };
+
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      document.body.classList.remove('printing-bench-panel');
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('afterprint', handleAfterPrint);
+      document.body.classList.remove('printing-bench-panel');
+    };
+  }, []);
+
   const [localTherapeutics, setLocalTherapeutics] = useState<SelectedTherapeutics>(
     selectedTherapeutics || { florals: [], crystals: [], herbs: [], habits: [] }
   );
@@ -267,6 +292,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
     width: 800,
     height: 800,
   });
+  const [dockStageWidth, setDockStageWidth] = useState<number>(400);
 
   const [isEmissorModalOpen, setIsEmissorModalOpen] = useState<boolean>(false);
 
@@ -363,16 +389,6 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
     );
   }, [activeDockResolvedImgUrl]);
 
-  const handleCycleDockViewMode = () => {
-    if (dockViewMode === 'full') {
-      setDockViewMode('half-1');
-    } else if (dockViewMode === 'half-1') {
-      setDockViewMode('half-2');
-    } else {
-      setDockViewMode('full');
-    }
-  };
-
   const toggleExpandedSafe = (expand: boolean) => {
     setIsExpanded(expand);
     if (!expand) {
@@ -384,46 +400,66 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   const witnessNameDisplay = anamnesis.fullName || 'Consultunde';
   const witnessBirthDisplay = anamnesis.birthDate || '';
 
+  const handleCycleDockViewMode = () => {
+    setDockViewMode((prev) => {
+      if (prev === 'full') return 'half-1';
+      if (prev === 'half-1') return 'half-2';
+      return 'full';
+    });
+  };
+
+  useEffect(() => {
+    const el = dockStageRef.current;
+    if (!el) return;
+    const updateW = () => {
+      const w = el.clientWidth;
+      if (w > 0) setDockStageWidth(w);
+    };
+    updateW();
+    if (typeof ResizeObserver === 'undefined') return;
+    const obs = new ResizeObserver(updateW);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [isDockMinimized, isExpanded, activeDockBiometer?.id]);
+
   const dockHalfScanMetrics = useMemo(() => {
-    const nw = dockNaturalSize.width || 800;
-    const nh = dockNaturalSize.height || 800;
-    const isLr = dockSplitOrientation === 'lr';
-    const isHalf1 = dockViewMode === 'half-1';
-
-    let frameW = 340;
-    let frameH = 240;
-    if (typeof window !== 'undefined') {
-      frameW = Math.min(window.innerWidth - 32, 600);
-      frameH = 220;
-    }
-
+    const aspect =
+      dockNaturalSize && dockNaturalSize.width > 0 && dockNaturalSize.height > 0
+        ? dockNaturalSize.width / dockNaturalSize.height
+        : 1;
+    const availableW = Math.max(220, dockStageWidth - 16);
     const scale = 1.85;
-    const baseW = frameW * scale;
-    const baseH = frameH * scale;
 
-    let tx = 0;
-    let ty = 0;
-
-    if (isLr) {
-      const overlapW = baseW * 0.1;
-      if (isHalf1) {
-        tx = (baseW / 2 - frameW / 2) + overlapW / 2;
-      } else {
-        tx = -(baseW / 2 - frameW / 2) - overlapW / 2;
-      }
-      ty = 0;
-    } else {
-      const overlapH = baseH * 0.1;
-      if (isHalf1) {
-        ty = (baseH / 2 - frameH / 2) + overlapH / 2;
-      } else {
-        ty = -(baseH / 2 - frameH / 2) - overlapH / 2;
-      }
-      tx = 0;
+    if (dockSplitOrientation === 'lr') {
+      const maxFrameH = dockStageWidth >= 520 ? 340 : 260;
+      const baseW = Math.min(availableW, (maxFrameH / scale) * aspect);
+      const baseH = baseW / aspect;
+      return {
+        scale,
+        baseW,
+        baseH,
+        frameW: baseW,
+        frameH: baseH * scale,
+        tx: dockViewMode === 'half-1' ? '41%' : dockViewMode === 'half-2' ? '-41%' : '0%',
+        ty: '0%',
+      };
     }
 
-    return { frameW, frameH, baseW, baseH, scale, tx, ty };
-  }, [dockNaturalSize, dockSplitOrientation, dockViewMode]);
+    const maxBaseH = dockStageWidth >= 520 ? 240 : 180;
+    const idealBaseW = availableW / scale;
+    const minReadableBaseW = Math.min(220, availableW);
+    const baseW = Math.max(minReadableBaseW, Math.min(idealBaseW, maxBaseH * aspect));
+    const baseH = baseW / aspect;
+    return {
+      scale,
+      baseW,
+      baseH,
+      frameW: baseW * scale,
+      frameH: baseH,
+      tx: '0%',
+      ty: dockViewMode === 'half-1' ? '41%' : dockViewMode === 'half-2' ? '-41%' : '0%',
+    };
+  }, [dockNaturalSize, dockStageWidth, dockSplitOrientation, dockViewMode]);
 
   const handlePranchaTouchEnd = (e: React.TouchEvent, expandTarget: boolean) => {
     if (e.changedTouches.length === 1) {
@@ -2121,100 +2157,151 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           </div>
         ) : aiResult ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Testemunhos + Comandos Quânticos */}
+            {/* Unified Testemunhos & Comandos Quânticos Panel */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-4">
-                <h3 className="font-serif text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-2.5">
-                  Testemunhos Informacionais Calibrados
-                </h3>
-                <div className="space-y-3">
-                  {aiResult.testemunhos.map((item, idx) => (
-                    <div
-                      key={`${item.geometria}-${idx}`}
-                      className="p-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0] space-y-1.5"
+              <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+                  <div>
+                    <h3 className="font-serif text-base font-bold text-[#0F172A]">
+                      Painel de Testemunhos Calibrados & Comandos Quânticos de Ativação
+                    </h3>
+                    <p className="text-xs text-[#64748B] mt-0.5">
+                      Associação integrada entre testemunho informacional, cristal ancorado e comando quântico por gráfico.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsBenchPrintModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] cursor-pointer"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-semibold text-[#B45309]">{item.geometria}</span>
-                          {item.origem === 'therapist' && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0F172A] text-white text-[10px] font-semibold">
-                              <PendulumIcon className="w-2.5 h-2.5 text-[#F59E0B]" />
-                              Pendulado pelo Terapeuta
-                            </span>
-                          )}
-                          {item.cristalAncorado && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FEFCE8] border border-[#D97706]/40 text-[10px] font-semibold text-[#92400E]">
-                              <Gem className="w-2.5 h-2.5 text-[#B45309]" />
-                              {item.cristalAncorado}
-                            </span>
-                          )}
-                        </div>
-                        <span>{item.etapa}</span>
-                      </div>
-                      <p className="font-mono text-xs text-[#0F172A] break-words">
-                        {item.testemunhoFormatado || fallbackTestemunho}
-                      </p>
-                    </div>
-                  ))}
+                      🖨️ Imprimir Testemunhos & Comandos (Mesa Física)
+                    </button>
+                    {aiResult.comandosQuanticos && aiResult.comandosQuanticos.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const allText = aiResult.comandosQuanticos.map(c => `[${c.geometria} - ${c.etapa}]\n${c.tituloComando}\n"${c.comandoTexto}"`).join('\n\n');
+                          navigator.clipboard.writeText(allText);
+                          setCopiedAll(true);
+                          setTimeout(() => setCopiedAll(false), 2000);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] cursor-pointer"
+                      >
+                        {copiedAll ? <Check className="w-3.5 h-3.5 text-[#F59E0B]" /> : <Copy className="w-3.5 h-3.5" />}
+                        Copiar Todos os Comandos
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-4">
-                <h3 className="font-serif text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-2.5">
-                  Comandos Quânticos de Ativação
-                </h3>
                 <div className="space-y-4">
-                  {aiResult.comandosQuanticos.map((cmd, idx) => (
-                    <div
-                      key={`${cmd.tituloComando}-${idx}`}
-                      className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0] space-y-2.5"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="text-xs font-semibold text-[#B45309]">
-                              {cmd.geometria} · {cmd.etapa}
-                            </p>
-                            {cmd.origem === 'therapist' && (
+                  {aiResult.testemunhos.map((t, idx) => {
+                    const c = (aiResult.comandosQuanticos || []).find(
+                      (cmd) => cmd.geometria === t.geometria && cmd.etapa === t.etapa
+                    ) || (aiResult.comandosQuanticos || [])[idx];
+
+                    const crystalName = t.cristalAncorado || c?.cristalAncorado;
+                    const isTherapist = t.origem === 'therapist' || c?.origem === 'therapist';
+                    const testimonyText = t.testemunhoFormatado || fallbackTestemunho;
+                    const commandText = c?.comandoTexto || '';
+                    const commandTitle = c?.tituloComando || 'Comando Quântico de Ativação';
+
+                    return (
+                      <div
+                        key={`${t.geometria}-${idx}`}
+                        className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-4 shadow-sm"
+                        style={{ borderLeftWidth: '4px', borderLeftColor: '#D97706' }}
+                      >
+                        {/* Header: Graphic Name + Stage + Origin + Crystal */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-serif text-sm font-bold text-[#0F172A]">{t.geometria}</span>
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-[#64748B] border border-[#E2E8F0]">
+                              {t.etapa}
+                            </span>
+                            {isTherapist && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0F172A] text-white text-[10px] font-semibold">
                                 <PendulumIcon className="w-2.5 h-2.5 text-[#F59E0B]" />
                                 Pendulado pelo Terapeuta
                               </span>
                             )}
-                            {cmd.cristalAncorado && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FEFCE8] border border-[#D97706]/40 text-[10px] font-semibold text-[#92400E]">
-                                <Gem className="w-2.5 h-2.5 text-[#B45309]" />
-                                Cristal: {cmd.cristalAncorado}
-                              </span>
-                            )}
                           </div>
-                          <h4 className="font-serif text-sm font-bold text-[#0F172A] mt-0.5">
-                            {cmd.tituloComando}
-                          </h4>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyCommand(cmd.comandoTexto, idx)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#0F172A] bg-white border border-[#CBD5E1] rounded hover:border-[#D97706] cursor-pointer shrink-0"
-                        >
-                          {copiedIdx === idx ? (
-                            <>
-                              <Check className="w-3 h-3 text-[#B45309]" />
-                              Copiado
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              Copiar
-                            </>
+                          {crystalName && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-[#FEFCE8] border border-[#D97706]/40 text-[11px] font-semibold text-[#92400E]">
+                              <Gem className="w-3 h-3 text-[#B45309]" />
+                              {crystalName}
+                            </span>
                           )}
-                        </button>
+                        </div>
+
+                        {/* Testemunho Informacional Calibrado */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                              Testemunho Informacional Calibrado
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(testimonyText);
+                                setCopiedTestimonyIdx(idx);
+                                setTimeout(() => setCopiedTestimonyIdx(null), 1800);
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-[#0F172A] bg-white border border-[#CBD5E1] rounded hover:border-[#D97706] cursor-pointer"
+                            >
+                              {copiedTestimonyIdx === idx ? (
+                                <>
+                                  <Check className="w-3 h-3 text-[#B45309]" /> Copiado
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3" /> Copiar Testemunho
+                                </>
+                              )}
+                            </button>
+                          </div>
+                          <div className="text-xs font-mono bg-white p-3 rounded-lg border border-[#E2E8F0] text-[#0F172A] break-words whitespace-pre-line leading-relaxed">
+                            {testimonyText}
+                          </div>
+                        </div>
+
+                        {/* Comando Quântico de Ativação */}
+                        {commandText && (
+                          <div className="space-y-1.5 pt-2 border-t border-[#E2E8F0]">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                                  Comando Quântico de Ativação
+                                </span>
+                                <h4 className="font-serif text-xs font-bold text-[#0F172A] mt-0.5">
+                                  {commandTitle}
+                                </h4>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyCommand(commandText, idx)}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-[#0F172A] bg-white border border-[#CBD5E1] rounded hover:border-[#D97706] cursor-pointer"
+                              >
+                                {copiedIdx === idx ? (
+                                  <>
+                                    <Check className="w-3 h-3 text-[#B45309]" /> Copiado
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="w-3 h-3" /> Copiar Comando
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                            <p className="font-serif italic text-xs text-[#0F172A] leading-relaxed bg-white p-3 rounded-lg border border-[#E2E8F0]">
+                              &ldquo;{commandText}&rdquo;
+                            </p>
+                          </div>
+                        )}
                       </div>
-                      <p className="font-serif italic text-sm text-[#0F172A] leading-relaxed">
-                        &ldquo;{cmd.comandoTexto}&rdquo;
-                      </p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -2575,6 +2662,201 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         stageTag={protocol.mode === 'escalonado' ? (activeStageTab === 'stage2' ? 'stage2' : 'stage1') : 'single'}
         initialFrequency={selectedHz}
       />
+
+      {/* Bench Print Modal (Interactive Preview) */}
+      {isBenchPrintModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden border border-[#E2E8F0]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAF8F5]">
+              <div>
+                <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                  🖨️ Pré-visualização de Impressão — Bancada & Testemunhos Recortáveis
+                </h3>
+                <p className="text-xs text-[#64748B]">
+                  Layout A4 otimizado para recorte de testemunhos e folha de comandos cinéticos da Mesa Física.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleTriggerBenchPrint}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] cursor-pointer"
+                >
+                  🖨️ Imprimir / Salvar PDF A4
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsBenchPrintModalOpen(false)}
+                  className="px-3 py-2 text-xs font-medium text-[#64748B] hover:text-[#0F172A] rounded-lg border border-[#CBD5E1] bg-white cursor-pointer"
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-8 space-y-8 bg-slate-50 font-sans text-black">
+              {/* Institutional Header */}
+              <div className="border-b-2 border-black pb-4 text-center space-y-1 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <h1 className="font-serif text-xl font-bold tracking-wide uppercase">Maestro Terapias Vibracionais</h1>
+                <p className="text-xs font-mono uppercase tracking-widest text-slate-700">Folha de Bancada & Testemunhos Recortáveis (Radiestesia Clássica)</p>
+                <div className="flex flex-wrap items-center justify-center gap-6 text-xs pt-2 font-medium">
+                  <span><strong>Interagente:</strong> {witnessNameDisplay}</span>
+                  <span><strong>Nasc:</strong> {witnessBirthDisplay || 'Não informada'}</span>
+                  <span><strong>Sessão:</strong> {new Date().toLocaleDateString('pt-BR')}</span>
+                </div>
+                <div className="text-[11px] bg-amber-50 p-2.5 rounded border border-amber-200 mt-3 text-left leading-relaxed text-amber-900">
+                  <strong>Instruções de Bancada:</strong> Potencialização de 15–20 min no Decágono Duplo. Utilize grafite puro nos testemunhos e alinhe as placas direcionais ao Norte Magnético (357°).
+                </div>
+              </div>
+
+              {/* Section 1: Grade de Testemunhos Recortáveis */}
+              <div className="space-y-4">
+                <h2 className="font-serif text-sm font-bold border-b border-black pb-1 uppercase tracking-wide">
+                  Seção 1 — Testemunhos Informacionais Recortáveis (Para Recorte)
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {aiResult?.testemunhos.map((t, idx) => {
+                    const c = (aiResult?.comandosQuanticos || []).find(
+                      (cmd) => cmd.geometria === t.geometria && cmd.etapa === t.etapa
+                    ) || (aiResult?.comandosQuanticos || [])[idx];
+                    const testimonyText = t.testemunhoFormatado || fallbackTestemunho;
+                    const crystalName = t.cristalAncorado || c?.cristalAncorado;
+
+                    return (
+                      <div
+                        key={`modal-test-${idx}`}
+                        className="border-2 border-dashed border-slate-400 p-4 rounded-xl bg-white relative space-y-2.5 shadow-sm"
+                      >
+                        <div className="absolute top-2 right-2 text-xs text-slate-400 select-none">✂️</div>
+                        <div className="flex items-center justify-between text-xs font-semibold border-b border-slate-200 pb-2 pr-6">
+                          <span className="font-serif font-bold text-slate-900">{t.geometria}</span>
+                          <span className="text-slate-600 px-2 py-0.5 bg-slate-100 rounded text-[10px]">{t.etapa}</span>
+                        </div>
+                        {crystalName && (
+                          <div className="text-[11px] text-amber-900 font-semibold flex items-center gap-1">
+                            💎 Cristal: {crystalName}
+                          </div>
+                        )}
+                        <div className="text-[11px] font-mono bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-slate-900 leading-relaxed whitespace-pre-line">
+                          {testimonyText}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Section 2: Comandos Cinéticos de Ativação */}
+              <div className="space-y-4 pt-4">
+                <h2 className="font-serif text-sm font-bold border-b border-black pb-1 uppercase tracking-wide">
+                  Seção 2 — Folha de Bancada com Comandos Cinéticos de Ativação
+                </h2>
+                <div className="space-y-3">
+                  {aiResult?.comandosQuanticos?.map((cmd, idx) => (
+                    <div
+                      key={`modal-cmd-${idx}`}
+                      className="p-4 rounded-xl border border-slate-300 bg-white space-y-2 shadow-sm"
+                    >
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                        <span>{cmd.geometria} · <span className="text-slate-600">{cmd.etapa}</span></span>
+                        {cmd.cristalAncorado && <span className="text-amber-900 font-medium">Cristal: {cmd.cristalAncorado}</span>}
+                      </div>
+                      <h3 className="font-serif text-xs font-bold text-slate-900">{cmd.tituloComando}</h3>
+                      <p className="font-serif italic text-xs text-slate-800 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        &ldquo;{cmd.comandoTexto}&rdquo;
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bench Print Portal injected into document.body for pure @media print */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <div className="bench-print-portal" aria-hidden="true">
+            <div className="p-8 max-w-[210mm] mx-auto bg-white text-black font-sans space-y-6">
+              {/* Institutional Header */}
+              <div className="border-b-2 border-black pb-4 text-center space-y-1">
+                <h1 className="font-serif text-xl font-bold tracking-wide uppercase">Maestro Terapias Vibracionais</h1>
+                <p className="text-xs font-mono uppercase tracking-widest text-slate-700">Folha de Bancada & Testemunhos Recortáveis (Radiestesia Clássica)</p>
+                <div className="flex flex-wrap items-center justify-center gap-4 text-xs pt-2 font-medium">
+                  <span><strong>Interagente:</strong> {witnessNameDisplay}</span>
+                  <span><strong>Nasc:</strong> {witnessBirthDisplay || 'Não informada'}</span>
+                  <span><strong>Sessão:</strong> {new Date().toLocaleDateString('pt-BR')}</span>
+                </div>
+                <div className="text-[11px] bg-slate-100 p-2 rounded border border-slate-300 mt-2 text-left leading-relaxed">
+                  <strong>Instruções de Bancada:</strong> Potencialização de 15–20 min no Decágono Duplo. Utilize grafite puro nos testemunhos e alinhe as placas direcionais ao Norte Magnético (357°).
+                </div>
+              </div>
+
+              {/* Section 1: Grade de Testemunhos Recortáveis */}
+              <div className="space-y-4">
+                <h2 className="font-serif text-sm font-bold border-b border-black pb-1 uppercase tracking-wide">
+                  Seção 1 — Testemunhos Informacionais Recortáveis (Para Recorte)
+                </h2>
+                <div className="grid grid-cols-2 gap-4">
+                  {aiResult?.testemunhos.map((t, idx) => {
+                    const c = (aiResult?.comandosQuanticos || []).find(
+                      (cmd) => cmd.geometria === t.geometria && cmd.etapa === t.etapa
+                    ) || (aiResult?.comandosQuanticos || [])[idx];
+                    const testimonyText = t.testemunhoFormatado || fallbackTestemunho;
+                    const crystalName = t.cristalAncorado || c?.cristalAncorado;
+
+                    return (
+                      <div
+                        key={`print-test-${idx}`}
+                        className="border-2 border-dashed border-slate-500 p-3.5 rounded-lg bg-white relative space-y-2 break-inside-avoid"
+                      >
+                        <div className="absolute top-2 right-2 text-xs text-slate-400 select-none">✂️</div>
+                        <div className="flex items-center justify-between text-[11px] font-semibold border-b border-slate-300 pb-1.5 pr-6">
+                          <span className="font-serif text-xs font-bold">{t.geometria}</span>
+                          <span className="text-slate-600">{t.etapa}</span>
+                        </div>
+                        {crystalName && (
+                          <div className="text-[10px] text-slate-700 font-semibold">
+                            💎 Cristal: {crystalName}
+                          </div>
+                        )}
+                        <div className="text-[11px] font-mono bg-slate-50 p-2 rounded border border-slate-200 text-slate-900 leading-relaxed whitespace-pre-line">
+                          {testimonyText}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Section 2: Comandos Cinéticos de Ativação */}
+              <div className="space-y-4 pt-6 break-before-page">
+                <h2 className="font-serif text-sm font-bold border-b border-black pb-1 uppercase tracking-wide">
+                  Seção 2 — Folha de Bancada com Comandos Cinéticos de Ativação
+                </h2>
+                <div className="space-y-3">
+                  {aiResult?.comandosQuanticos?.map((cmd, idx) => (
+                    <div
+                      key={`print-cmd-${idx}`}
+                      className="p-3 rounded-lg border border-slate-300 bg-slate-50 space-y-1.5 break-inside-avoid"
+                    >
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                        <span>{cmd.geometria} · <span className="text-slate-600">{cmd.etapa}</span></span>
+                        {cmd.cristalAncorado && <span className="text-slate-700">Cristal: {cmd.cristalAncorado}</span>}
+                      </div>
+                      <h3 className="font-serif text-xs font-bold text-black">{cmd.tituloComando}</h3>
+                      <p className="font-serif italic text-xs text-black leading-relaxed">
+                        &ldquo;{cmd.comandoTexto}&rdquo;
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

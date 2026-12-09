@@ -5,17 +5,24 @@ import { CRYSTALS_CATALOG, CrystalCatalogEntry, getCrystalByName } from '../data
 interface CrystalChartSelectorProps {
   geometryName: string;
   anchoredCrystal?: string;
+  anchoredAmplificador?: string;
   onConfirmCrystal: (crystalName: string) => void;
+  onConfirmAmplificador?: (amplificadorName: string) => void;
 }
 
 export const CrystalChartSelector: React.FC<CrystalChartSelectorProps> = ({
   geometryName,
   anchoredCrystal = '',
+  anchoredAmplificador = '',
   onConfirmCrystal,
+  onConfirmAmplificador,
 }) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [pendingName, setPendingName] = useState<string>(anchoredCrystal || 'Nenhum');
+  const [pendingAmplificador, setPendingAmplificador] = useState<string>(
+    anchoredAmplificador || 'Nenhum (Apenas Placa / Cristal)'
+  );
   const [justConfirmed, setJustConfirmed] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -23,6 +30,10 @@ export const CrystalChartSelector: React.FC<CrystalChartSelectorProps> = ({
   useEffect(() => {
     setPendingName(anchoredCrystal || 'Nenhum');
   }, [anchoredCrystal]);
+
+  useEffect(() => {
+    setPendingAmplificador(anchoredAmplificador || 'Nenhum (Apenas Placa / Cristal)');
+  }, [anchoredAmplificador]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -72,17 +83,23 @@ export const CrystalChartSelector: React.FC<CrystalChartSelectorProps> = ({
     getCrystalByName(pendingName) || CRYSTALS_CATALOG[0];
 
   const hasUnconfirmedChange =
-    (pendingName === 'Nenhum' ? '' : pendingName) !== (anchoredCrystal || '');
+    (pendingName === 'Nenhum' ? '' : pendingName) !== (anchoredCrystal || '') ||
+    (pendingAmplificador.toLowerCase().includes('nenhum') ? '' : pendingAmplificador) !==
+      (anchoredAmplificador || '');
 
   const handleConfirm = () => {
-    const confirmedValue = pendingName === 'Nenhum' ? '' : pendingName;
-    onConfirmCrystal(confirmedValue);
+    const confirmedCrystal = pendingName === 'Nenhum' ? '' : pendingName;
+    const confirmedAmplificador = pendingAmplificador.toLowerCase().includes('nenhum')
+      ? ''
+      : pendingAmplificador;
+    onConfirmCrystal(confirmedCrystal);
+    onConfirmAmplificador?.(confirmedAmplificador);
     setJustConfirmed(true);
     setTimeout(() => setJustConfirmed(false), 1800);
   };
 
   return (
-    <div ref={containerRef} className="pt-2.5 mt-2.5 border-t border-[#E2E8F0]/80 space-y-2">
+    <div ref={containerRef} className="pt-2.5 mt-2.5 border-t border-[#E2E8F0]/80 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-semibold text-[#0F172A] flex items-center gap-1.5">
           <Gem className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
@@ -175,7 +192,7 @@ export const CrystalChartSelector: React.FC<CrystalChartSelectorProps> = ({
           )}
         </div>
 
-        {/* Confirmar Cristal Button */}
+        {/* Confirmar Cristal / Amplificador Button */}
         <button
           type="button"
           onClick={handleConfirm}
@@ -186,21 +203,47 @@ export const CrystalChartSelector: React.FC<CrystalChartSelectorProps> = ({
           }`}
         >
           <Check className="w-3 h-3 shrink-0" />
-          <span>{justConfirmed ? 'Cristal Gravado!' : 'Confirmar Cristal'}</span>
+          <span>{justConfirmed ? 'Gravado!' : 'Confirmar Configuração'}</span>
         </button>
       </div>
 
+      {/* Amplificador Piramidal Selector */}
+      <div className="space-y-1">
+        <label className="block text-[10px] font-semibold text-[#0F172A]">
+          🔺 Amplificador &amp; Ancoramento Piramidal (Opcional)
+        </label>
+        <select
+          value={pendingAmplificador}
+          onChange={(e) => setPendingAmplificador(e.target.value)}
+          aria-label="Amplificador e Ancoramento Piramidal"
+          className="w-full px-2.5 py-1 text-xs bg-white border border-[#CBD5E1] rounded-md text-[#0F172A] focus:outline-none focus:border-[#B45309]"
+        >
+          <option value="Nenhum (Apenas Placa / Cristal)">Nenhum (Apenas Placa / Cristal)</option>
+          <option value="Pirâmide de Quéops (Ancoramento & Condensação Cósmica)">Pirâmide de Quéops (Ancoramento &amp; Condensação Cósmica)</option>
+          <option value="Pirâmide de Cristal (Amplificação de Frequência & Clareza)">Pirâmide de Cristal (Amplificação de Frequência &amp; Clareza)</option>
+          <option value="Pirâmide de Cobre (Condutividade & Materialização Física)">Pirâmide de Cobre (Condutividade &amp; Materialização Física)</option>
+        </select>
+      </div>
+
       {/* Golden Anchor Feedback Badge */}
-      {anchoredCrystal ? (
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEFCE8] border border-[#D97706]/45 text-[11px] font-semibold text-[#92400E]">
-          <Gem className="w-3 h-3 text-[#B45309] shrink-0" />
-          <span>Ancorado: {anchoredCrystal}</span>
-        </div>
-      ) : (
-        <p className="text-[10px] text-[#64748B]">
-          Modo atual: Geometria Pura (selecione um cristal acima e clique em Confirmar Cristal para gravar no testemunho e comando).
-        </p>
-      )}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {anchoredCrystal ? (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FEFCE8] border border-[#D97706]/45 text-[10px] font-semibold text-[#92400E]">
+            <Gem className="w-3 h-3 text-[#B45309] shrink-0" />
+            Cristal: {anchoredCrystal}
+          </span>
+        ) : null}
+        {anchoredAmplificador ? (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FEFCE8] border border-[#D97706]/45 text-[10px] font-semibold text-[#92400E]">
+            🔺 Pirâmide: {anchoredAmplificador.split(' ')[0]} {anchoredAmplificador.split(' ')[1]}
+          </span>
+        ) : null}
+        {!anchoredCrystal && !anchoredAmplificador && (
+          <p className="text-[10px] text-[#64748B]">
+            Modo atual: Geometria Pura (selecione cristal ou pirâmide acima e clique em Confirmar).
+          </p>
+        )}
+      </div>
     </div>
   );
 };

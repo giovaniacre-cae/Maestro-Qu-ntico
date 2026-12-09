@@ -59,6 +59,7 @@ import {
   AcompanhamentoModal,
   FollowUpClinicalContext,
 } from './AcompanhamentoModal';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface DashboardProps {
   sessions: QuantumRoomSession[];
@@ -142,6 +143,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onExtendChartEmission,
   onRestoreBackup,
 }) => {
+  const { t } = useLanguage();
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [activeTab, setActiveTab] = useState<'rooms' | 'history'>('rooms');
   const [filterMode, setFilterMode] = useState<'all' | 'transition' | 'stage2'>('all');
@@ -769,13 +771,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </p>
           <h1 className="mt-1.5 font-serif text-3xl sm:text-4xl font-light text-[#0F172A] tracking-tight">
             {activeTab === 'rooms'
-              ? 'Central de Salas Quânticas Ativas'
-              : 'Prontuários & Histórico Concluído'}
+              ? t.dashboard.centralRoomsTitle
+              : t.dashboard.historyRecordsTitle}
           </h1>
           <p className="mt-2 text-sm text-[#45464D] max-w-2xl leading-relaxed">
             {activeTab === 'rooms'
-              ? 'Monitoramento contínuo das ondas escalares em ressonância, cronômetro clínico em tempo real e alertas automáticos para janelas de transição do Protocolo Anti-Catarse.'
-              : 'Cadastro mestre de pacientes, histórico comparativo Antes × Depois (ANSAE + RHEN), reavaliações pós-tratamento e backup completo em JSON.'}
+              ? t.dashboard.centralRoomsSubtitle
+              : t.dashboard.historyRecordsSubtitle}
           </p>
         </div>
 
@@ -786,14 +788,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
             className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium text-[#64748B] bg-white border border-[#E2E8F0] rounded-lg hover:text-[#0F172A] hover:border-[#CBD5E1] transition-colors cursor-pointer whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Restaurar Casos Demo
+            {t.dashboard.restoreDemoCases}
           </button>
           <button
             type="button"
             onClick={onNewConsultation}
             className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_16px_rgba(217,119,6,0.25)] transition-all cursor-pointer whitespace-nowrap"
           >
-            + Novo Atendimento Quântico
+            {t.dashboard.newQuantumAttendance}
             <ArrowRight className="w-4 h-4 text-[#F59E0B]" />
           </button>
         </div>
@@ -818,7 +820,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             }`}
           >
             <Radio className="w-3.5 h-3.5 text-[#F59E0B]" />
-            Salas Ativas ({sessions.length})
+            {t.dashboard.activeRoomsTab} ({sessions.length})
           </button>
           <button
             type="button"
@@ -832,7 +834,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             }`}
           >
             <History className="w-3.5 h-3.5 text-[#F59E0B]" />
-            Prontuários & Histórico Concluído ({clinicalDb.patients.length})
+            {t.dashboard.historyTab} ({clinicalDb.patients.length})
           </button>
         </div>
 

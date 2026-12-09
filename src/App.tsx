@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useLanguage } from './i18n/LanguageContext';
 import { AnamneseForm } from './components/AnamneseForm';
 import { CentralDocumental } from './components/CentralDocumental';
 import { Dashboard } from './components/Dashboard';
@@ -99,6 +100,7 @@ function createEmptyTherapeutics(): SelectedTherapeutics {
 }
 
 export default function App() {
+  const { language } = useLanguage();
   const [sessions, setSessions] = useState<QuantumRoomSession[]>(() => loadSessions());
   const [activeScreen, setActiveScreen] = useState<ScreenId>('dashboard');
 
@@ -1645,7 +1647,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FAF8F5] text-[#0F172A] flex flex-col">
+    <div key={language} className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FAF8F5] text-[#0F172A] flex flex-col">
       <TopNav
         activeScreen={activeScreen}
         onNavigate={setActiveScreen}

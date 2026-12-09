@@ -4316,51 +4316,33 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             </div>
           )
         ) : isDockMinimized ? (
-          <div
-            className="fixed bottom-0 inset-x-0 w-full z-40 bg-[#0F172A] text-white border-t-2 border-[#D97706] shadow-[0_-8px_30px_rgba(15,23,42,0.22)] px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2"
-            role="region"
-            aria-label="Dock Contextual de Biômetro Minimizado"
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <Compass className="w-4 h-4 text-[#F59E0B] shrink-0" />
-              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#D97706]/25 text-[#F59E0B] border border-[#D97706]/40 rounded shrink-0">
-                {activeContextConfig.shortLabel}
-              </span>
-              <span className="text-xs font-serif font-bold truncate">
-                {String(activeDockBiometer.number).padStart(2, '0')}. {activeDockBiometer.name}
-              </span>
-              <span className="hidden sm:inline text-[11px] text-[#CBD5E1] truncate">
-                · Testemunho: <strong className="text-white">{witnessNameDisplay}</strong>
-              </span>
+          <div className="px-4 py-2.5 max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Compass className="w-5 h-5 text-[#F59E0B] shrink-0 animate-pulse" />
+              <div>
+                <p className="text-[10px] font-semibold tracking-wider uppercase text-[#F59E0B]">
+                  Dock de Biômetros Interativo · Sintonia
+                </p>
+                <p className="text-xs sm:text-sm font-serif font-bold truncate text-white">
+                  Ativo: {String(activeDockBiometer.number).padStart(2, '0')}. {activeDockBiometer.name}
+                </p>
+              </div>
             </div>
-
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => toggleExpandedSafe(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 rounded-md cursor-pointer"
-              >
-                <Maximize2 className="w-3 h-3 text-[#F59E0B]" />
-                Expandir
-              </button>
-              <button
-                type="button"
                 onClick={() => setIsDockMinimized(false)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-md cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow"
               >
-                <ChevronUp className="w-3.5 h-3.5" />
+                <ChevronUp className="w-4 h-4 text-white" />
                 Maximizar Biômetro
               </button>
             </div>
           </div>
         ) : (
-          <div
-            className="fixed bottom-0 inset-x-0 w-full z-40 bg-white border-t-2 border-[#D97706] shadow-[0_-12px_36px_rgba(15,23,42,0.2)] flex flex-col"
-            role="region"
-            aria-label="Dock Contextual Fixo de Biômetro Integrado"
-          >
-            {/* Dock Top Bar: Context Selector, Related Shortcuts & Expand/Minimize */}
-            <div className="px-3 sm:px-5 py-1.5 bg-[#0F172A] text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="flex flex-col bg-white max-w-7xl mx-auto">
+            {/* Top Bar: Context Selector, Shortcuts, Selectors & Pin/Collapse Button */}
+            <div className="px-3 sm:px-5 py-2 bg-[#0F172A] text-white flex items-center justify-between gap-2 flex-nowrap overflow-x-auto">
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <Compass className="w-4 h-4 text-[#F59E0B] shrink-0" />
                 <select

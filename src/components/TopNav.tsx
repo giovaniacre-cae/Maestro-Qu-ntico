@@ -24,6 +24,7 @@ import { OPEN_PROFILE_MODAL_EVENT } from '../utils/geminiAudio';
 import { ProfessionalProfileModal } from './ProfessionalProfileModal';
 import { ManualModal } from './ManualModal';
 import { loadActiveEmissions, ActiveEmissionRecord, EmissorQuanticoModal } from './EmissorQuanticoModal';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface TopNavProps {
   activeScreen: ScreenId;
@@ -32,21 +33,22 @@ interface TopNavProps {
   onBackupRestored?: (rooms: QuantumRoomSession[]) => void;
 }
 
-const NAV_ITEMS: Array<{ id: ScreenId; label: string }> = [
-  { id: 'dashboard', label: 'Salas Ativas' },
-  { id: 'anamnesis', label: 'Anamnese' },
-  { id: 'sensitivity', label: 'Sintonia' },
-  { id: 'quantum-table', label: 'Mesa Radiônica' },
-  { id: 'radionic-charts', label: 'Gráficos Radiônicos' },
-  { id: 'documents', label: 'Documentos' },
-];
-
 export const TopNav: React.FC<TopNavProps> = ({
   activeScreen,
   onNavigate,
   onNewConsultation,
   onBackupRestored,
 }) => {
+  const { language, setLanguage, t } = useLanguage();
+
+  const NAV_ITEMS: Array<{ id: ScreenId; label: string }> = [
+    { id: 'dashboard', label: t.nav.dashboard },
+    { id: 'anamnesis', label: t.nav.anamnese },
+    { id: 'sensitivity', label: t.nav.sintonia },
+    { id: 'quantum-table', label: t.nav.mesa },
+    { id: 'radionic-charts', label: t.nav.graficos },
+    { id: 'documents', label: t.nav.documentos },
+  ];
   const [profile, setProfile] = useState<ProfessionalProfile>(() => getProfessionalProfile());
   const [activeEmissions, setActiveEmissions] = useState<ActiveEmissionRecord[]>(() => loadActiveEmissions());
   const [isMultiEmissionOpen, setIsMultiEmissionOpen] = useState(false);
@@ -215,11 +217,45 @@ export const TopNav: React.FC<TopNavProps> = ({
                 >
                   <span className={`w-2 h-2 rounded-full ${hasPendingTransition ? 'bg-[#D97706]' : 'bg-[#16A34A]'}`} />
                   <span className="truncate max-w-[140px] sm:max-w-[200px]">
-                    🟢 {activeEmissions.length} {activeEmissions.length === 1 ? 'Emissão Ativa' : 'Emissões Ativas'}
-                    {hasPendingTransition ? ' 🔔 Transição' : ''}
+                    🟢 {activeEmissions.length} {activeEmissions.length === 1 ? t.topnav.activeEmissions : t.topnav.activeEmissions}
+                    {hasPendingTransition ? ` 🔔 ${t.topnav.pendingTransition}` : ''}
                   </span>
                 </button>
               )}
+
+              {/* Seletor Global de Idioma */}
+              <div className="flex items-center gap-0.5 bg-white border border-[#CBD5E1] rounded-lg p-0.5 text-xs shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setLanguage('pt')}
+                  className={`px-1.5 py-1 rounded font-semibold transition-colors cursor-pointer ${
+                    language === 'pt' ? 'bg-[#0F172A] text-white' : 'text-[#64748B] hover:text-[#0F172A]'
+                  }`}
+                  title="Português (PT-BR)"
+                >
+                  🇧🇷 PT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage('en')}
+                  className={`px-1.5 py-1 rounded font-semibold transition-colors cursor-pointer ${
+                    language === 'en' ? 'bg-[#0F172A] text-white' : 'text-[#64748B] hover:text-[#0F172A]'
+                  }`}
+                  title="English (EN)"
+                >
+                  🇺🇸 EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage('es')}
+                  className={`px-1.5 py-1 rounded font-semibold transition-colors cursor-pointer ${
+                    language === 'es' ? 'bg-[#0F172A] text-white' : 'text-[#64748B] hover:text-[#0F172A]'
+                  }`}
+                  title="Español (ES)"
+                >
+                  🇪🇸 ES
+                </button>
+              </div>
 
               <button
                 type="button"
@@ -229,7 +265,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               >
                 <BookOpen className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
                 <span className="sm:hidden">Manual</span>
-                <span className="hidden sm:inline">Manual &amp; Guia</span>
+                <span className="hidden sm:inline">{t.topnav.manualAndGuide}</span>
               </button>
 
               <button
@@ -243,7 +279,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               >
                 <Building2 className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
                 <span className="sm:hidden">Clínica</span>
-                <span className="hidden sm:inline">Minha Clínica</span>
+                <span className="hidden sm:inline">{t.topnav.myClinic}</span>
               </button>
 
               <div ref={menuContainerRef} className="relative shrink-0">
@@ -261,7 +297,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 >
                   <DatabaseBackup className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
                   <span className="sm:hidden">Backup</span>
-                  <span className="hidden sm:inline">Backup / Sinc.</span>
+                  <span className="hidden sm:inline">{t.topnav.backupSync}</span>
                 </button>
 
                 {isBackupMenuOpen && (
@@ -273,11 +309,10 @@ export const TopNav: React.FC<TopNavProps> = ({
                     <div className="flex items-start justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
                       <div>
                         <h3 className="font-serif text-sm font-bold text-[#0F172A]">
-                          Backup Multi-dispositivo
+                          {t.topnav.backupTitle}
                         </h3>
                         <p className="mt-0.5 text-[11px] leading-relaxed text-[#64748B]">
-                          Empacota pacientes, sessões, perfil da clínica, biômetros personalizados,
-                          edições de setores e gráficos em um único arquivo .json.
+                          {t.topnav.backupDesc}
                         </p>
                       </div>
                       <button
@@ -296,15 +331,15 @@ export const TopNav: React.FC<TopNavProps> = ({
                       className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
-                      Exportar Cópia de Segurança (.json)
+                      {t.topnav.exportBackup}
                     </button>
 
                     <div className="pt-2.5 border-t border-[#E2E8F0] space-y-2.5">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-[#0F172A]">
-                          Restaurar Backup (.json)
+                          {t.topnav.restoreBackup}
                         </span>
-                        <span className="text-[11px] text-[#64748B]">Modo de importação</span>
+                        <span className="text-[11px] text-[#64748B]">{t.topnav.importMode}</span>
                       </div>
 
                       <div className="grid grid-cols-2 gap-1 p-1 bg-[#FAF8F5] border border-[#E2E8F0] rounded-lg">
@@ -317,7 +352,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                               : 'text-[#64748B] hover:text-[#0F172A]'
                           }`}
                         >
-                          Mesclar registros
+                          {t.topnav.mergeRecords}
                         </button>
                         <button
                           type="button"
@@ -328,14 +363,14 @@ export const TopNav: React.FC<TopNavProps> = ({
                               : 'text-[#64748B] hover:text-[#0F172A]'
                           }`}
                         >
-                          Substituir tudo
+                          {t.topnav.replaceAll}
                         </button>
                       </div>
 
                       <p className="text-[11px] text-[#64748B] leading-snug">
                         {restoreMode === 'merge'
-                          ? 'Preserva seus atendimentos atuais e incorpora novidades do arquivo recebido.'
-                          : 'Substitui os dados deste aparelho exatamente pelo conteúdo do backup.'}
+                          ? t.topnav.mergeDesc
+                          : t.topnav.replaceDesc}
                       </p>
 
                       <input
@@ -355,12 +390,12 @@ export const TopNav: React.FC<TopNavProps> = ({
                         {isRestoring ? (
                           <>
                             <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#B45309]" />
-                            Restaurando dados...
+                            {t.topnav.restoringData}
                           </>
                         ) : (
                           <>
                             <Upload className="w-3.5 h-3.5 text-[#B45309]" />
-                            Restaurar Backup (.json)
+                            {t.topnav.restoreBackup}
                           </>
                         )}
                       </button>
@@ -390,7 +425,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg border border-white/10 hover:shadow-[0_0_16px_rgba(217,119,6,0.25)] hover:bg-[#1E293B] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
               >
                 <span className="md:hidden">+ Novo</span>
-                <span className="hidden md:inline">+ Novo Atendimento</span>
+                <span className="hidden md:inline">{t.topnav.newConsultation}</span>
               </button>
             </div>
           </div>

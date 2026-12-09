@@ -134,6 +134,7 @@ export interface TestemunhoItem {
   etapa: string;
   testemunhoFormatado: string;
   cristalAncorado?: string;
+  amplificadorPiramidal?: string;
   origem?: 'motor' | 'therapist';
   focoEspecifico?: string;
 }
@@ -144,6 +145,7 @@ export interface ComandoQuanticoItem {
   tituloComando: string;
   comandoTexto: string;
   cristalAncorado?: string;
+  amplificadorPiramidal?: string;
   origem?: 'motor' | 'therapist';
   focoEspecifico?: string;
 }

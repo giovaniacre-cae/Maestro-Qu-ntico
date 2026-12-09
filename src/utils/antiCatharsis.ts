@@ -149,6 +149,18 @@ export function resolveCrystalForChart(
   return raw.trim();
 }
 
+export function resolveAmplificadorForChart(
+  chartAmplificadores: Record<string, string> | undefined,
+  stageOrLabel: string,
+  geometryName: string
+): string {
+  if (!chartAmplificadores) return '';
+  const key = getChartCrystalKey(stageOrLabel, geometryName);
+  const raw = chartAmplificadores[key] || chartAmplificadores[geometryName] || '';
+  if (!raw || raw.trim().toLowerCase().includes('nenhum')) return '';
+  return raw.trim();
+}
+
 export function applyCrystalToTestemunho(
   baseTestemunho: string,
   crystalName: string | undefined,
@@ -163,6 +175,32 @@ export function applyCrystalToTestemunho(
     return base;
   }
   return `${base} • Frequência Cristalina: ${cleanCrystal}`;
+}
+
+export function applyAmplificadorToTestemunho(
+  baseTestemunho: string,
+  pyramidName: string | undefined
+): string {
+  const clean = (baseTestemunho || '')
+    .replace(/\s*•\s*Ancoramento Piramidal:[^|\n]*$/i, '')
+    .trim();
+  const cleanPyramid = (pyramidName || '').trim();
+  if (!cleanPyramid || cleanPyramid.toLowerCase().includes('nenhum')) {
+    return clean;
+  }
+  return `${clean} • Ancoramento Piramidal: ${cleanPyramid}. (Instrução Técnica: Posicionar a pirâmide centrada sobre o testemunho/cristal com uma das faces alinhada rigorosamente ao Norte Magnético 357°).`;
+}
+
+export function applyAmplificadorToComando(
+  baseComando: string,
+  pyramidName: string | undefined
+): string {
+  const clean = (baseComando || '').trim();
+  const cleanPyramid = (pyramidName || '').trim();
+  if (!cleanPyramid || cleanPyramid.toLowerCase().includes('nenhum')) {
+    return clean;
+  }
+  return `${clean} Ativando simultaneamente o campo taquiônico e condensação cósmica do(a) ${cleanPyramid}, posicionado(a) com uma das faces alinhada rigorosamente ao Norte Magnético 357°.`;
 }
 
 export function buildPendulatedGraphicCommand(

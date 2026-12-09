@@ -189,3 +189,19 @@ input[type="range"].clinical-slider::-moz-range-thumb {
     print-color-adjust: exact;
   }
 }
+
+/* Bench Print Portal (Testemunhos Recortáveis & Comandos Cinéticos) */
+.bench-print-portal {
+  display: none;
+}
+
+@media print {
+  body.printing-bench-panel #root {
+    display: none !important;
+  }
+  body.printing-bench-panel .bench-print-portal {
+    display: block !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

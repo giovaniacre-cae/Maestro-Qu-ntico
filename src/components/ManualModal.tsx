@@ -19,13 +19,15 @@ import {
   ShieldAlert,
   Activity,
   Award,
+  Gem,
 } from 'lucide-react';
 import { BUILTIN_32_BIOMETERS } from '../data/biometrosData';
-import { BUILTIN_PRINTABLE_GRAPHICS } from '../data/printableGraphicsData';
+import { BUILTIN_PRINTABLE_GRAPHICS, resolveGraphicImageUrl, PrintableGraphic } from '../data/printableGraphicsData';
 import { BUILTIN_THERAPEUTIC_KITS } from '../data/therapeuticKits';
 import {
   loadCustomBiometers,
   loadCustomPrintableGraphics,
+  loadCustomTherapeuticKits,
 } from '../utils/storage';
 
 interface ManualModalProps {
@@ -145,7 +147,24 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
     [customGraphics]
   );
 
-  const therapeuticKits = useMemo(() => BUILTIN_THERAPEUTIC_KITS, []);
+  const therapeuticKits = useMemo(() => {
+    const custom = loadCustomTherapeuticKits();
+    return [...BUILTIN_THERAPEUTIC_KITS, ...custom];
+  }, []);
+
+  const [selectedGraphicCategory, setSelectedGraphicCategory] = useState<string>('Todos');
+  const [zoomedGraphic, setZoomedGraphic] = useState<PrintableGraphic | null>(null);
+
+  const GRAPHIC_CATEGORIES = useMemo(() => [
+    'Todos',
+    'Limpeza & Purificação',
+    'Potencialização & Geometria Sagrada',
+    'Proteção & Defesa Espiritual',
+    'Saúde Física & Vitalidade',
+    'Harmonização & Chakras',
+    'Prosperidade & Materialização',
+    'Relacionamentos & Afeição',
+  ], []);
 
   const query = searchQuery.toLowerCase().trim();
 
@@ -333,7 +352,7 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
                     Mesa Radiônica &amp; Dock Interativo com Varredura por Metades
                   </h4>
                   <p className="text-xs text-[#45464D] leading-relaxed">
-                    A Mesa Radiônica segue a sequência clínica de montagem: Posição 1 com o painel <strong>+ Incluir Gráfico Pendulado pelo Terapeuta</strong> (campos numerados 1. Gráfico Radiônico, 2. Cristal Potencializador, 3. Etapa de Ativação, 4. Foco Específico e o novo campo de <strong>Tempo Pendulado Individual (Horas / Dias)</strong> com atalhos em pílula <code>48h</code>, <code>72h</code>, <code>5d</code>, <code>7d</code>, <code>10d</code>); Posição 2 com a <strong>Arquitetura de Geometrias Sagradas</strong> e Kits Terapêuticos Prontos (com edição rápida de permanência por placa); e Posição 3 com o <strong>Diagnóstico &amp; Protocolo Anti-Catarse</strong>.
+                    A Mesa Radiônica segue a sequência clínica de montagem: Posição 1 com o painel <strong>+ Incluir Gráfico Pendulado pelo Terapeuta</strong> (campos numerados 1. Gráfico Radiônico, 2. Cristal Potencializador, 3. Etapa de Ativação, 4. Foco Específico e <strong>Tempo Pendulado Individual</strong>); Posição 2 com a <strong>Arquitetura de Geometrias Sagradas</strong> e Kits Terapêuticos Prontos; Posição 3 com o <strong>Diagnóstico &amp; Protocolo Anti-Catarse</strong> e o <strong>Painel Unificado com Impressão de Bancada (Testemunhos Recortáveis &amp; Comandos Cinéticos)</strong>.
                   </p>
                 </div>
 
@@ -409,38 +428,151 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
               </div>
 
               <div className="space-y-4">
-                <h4 className="font-serif text-sm font-bold text-[#0F172A]">Kits Terapêuticos Salvos ({therapeuticKits.length})</h4>
+                <h4 className="font-serif text-sm font-bold text-[#0F172A]">
+                  Kits Terapêuticos Disponíveis &amp; Salvos ({therapeuticKits.length})
+                </h4>
                 {therapeuticKits.length === 0 ? (
                   <p className="text-xs text-[#64748B]">Nenhum kit terapêutico salvo no momento. Crie kits na aba Mesa Radiônica.</p>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {therapeuticKits
-                      .filter((k) => isMatched(k.name) || isMatched(k.description))
+                      .filter((k) => isMatched(k.name) || isMatched(k.description) || isMatched(k.focus) || k.charts.some(c => isMatched(c.name) || isMatched(c.role)))
                       .map((kit) => (
-                        <div key={kit.id} className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-1">
-                          <p className="font-serif text-xs font-bold text-[#0F172A]">{kit.name}</p>
-                          <p className="text-xs text-[#45464D]">{kit.description}</p>
-                          <p className="text-[10px] font-mono text-[#B45309]">
-                            {kit.charts.length} gráfico(s) associado(s)
-                          </p>
+                        <div key={kit.id} className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-3 shadow-sm">
+                          <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="font-serif text-sm font-bold text-[#0F172A] truncate">{kit.name}</span>
+                              {kit.isCustom && (
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#D97706]/20 text-[#B45309] shrink-0">
+                                  Personalizado
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-xs font-mono font-semibold px-2 py-0.5 bg-white border border-[#CBD5E1] rounded text-[#B45309] shrink-0">
+                              {kit.charts.length} gráfico(s)
+                            </span>
+                          </div>
+
+                          {(kit.focus || kit.description) && (
+                            <p className="text-xs text-[#45464D] leading-relaxed">
+                              {kit.focus || kit.description}
+                            </p>
+                          )}
+
+                          <div className="space-y-1.5 pt-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                              Gráficos Associados &amp; Parâmetros de Ativação:
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {kit.charts.map((chart, cIdx) => (
+                                <span
+                                  key={`${kit.id}-chart-${cIdx}`}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#CBD5E1] text-[11px] font-medium text-[#0F172A] shadow-xs"
+                                >
+                                  <Gem className="w-3 h-3 text-[#B45309] shrink-0" />
+                                  <span>{chart.name}</span>
+                                  <span className="text-[10px] font-mono text-[#64748B]">
+                                    ({chart.durationHint || `${chart.defaultDurationValue} ${chart.defaultDurationUnit}`})
+                                  </span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                       ))}
                   </div>
                 )}
 
-                <h4 className="font-serif text-sm font-bold text-[#0F172A] pt-2">Gráficos Radiônicos Oficiais ({allGraphics.length})</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {allGraphics
-                    .filter((g) => isMatched(g.title) || isMatched(g.category) || isMatched(g.presentation))
-                    .map((g) => (
-                      <div key={g.id} className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-serif text-xs font-bold text-[#0F172A]">{g.title}</span>
-                          <span className="text-[10px] font-semibold text-[#64748B]">{g.category}</span>
-                        </div>
-                        <p className="text-xs text-[#45464D]">{g.presentation}</p>
-                      </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#E2E8F0]">
+                  <h4 className="font-serif text-sm font-bold text-[#0F172A]">
+                    Gráficos Radiônicos Oficiais ({allGraphics.length})
+                  </h4>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {GRAPHIC_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedGraphicCategory(cat)}
+                        className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                          selectedGraphicCategory === cat
+                            ? 'bg-[#0F172A] text-white shadow-sm'
+                            : 'bg-[#FAF8F5] text-[#64748B] border border-[#CBD5E1] hover:bg-[#F1F5F9]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
                     ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {allGraphics
+                    .filter((g) => {
+                      const matchesCategory = selectedGraphicCategory === 'Todos' || g.category === selectedGraphicCategory;
+                      const matchesSearch = isMatched(g.title) || isMatched(g.category) || isMatched(g.presentation);
+                      return matchesCategory && matchesSearch;
+                    })
+                    .map((g) => {
+                      const imgUrl = resolveGraphicImageUrl(g.imageUrl);
+                      return (
+                        <div
+                          key={g.id}
+                          className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between space-y-3 shadow-sm hover:border-[#D97706] transition-colors"
+                        >
+                          <div className="space-y-3">
+                            {/* Visual Thumbnail */}
+                            <div
+                              onClick={() => setZoomedGraphic(g)}
+                              className="w-full h-40 bg-[#FAF8F5] border border-[#E2E8F0] rounded-lg p-2 flex items-center justify-center cursor-zoom-in relative group overflow-hidden"
+                              title="Clique para ampliar geometria"
+                            >
+                              {imgUrl ? (
+                                <img
+                                  src={imgUrl}
+                                  alt={g.title}
+                                  loading="lazy"
+                                  className="w-full h-full object-contain filter grayscale(100%) contrast(1.2) group-hover:grayscale-0 transition-all duration-300"
+                                />
+                              ) : (
+                                <span className="text-xs text-[#64748B]">Geometria Vetorial</span>
+                              )}
+                              <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span className="px-2 py-1 bg-white/95 text-[#0F172A] text-[10px] font-bold rounded shadow-sm">
+                                  🔍 Ampliar Geometria
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <h5 className="font-serif text-sm font-bold text-[#0F172A] leading-tight">
+                                  {g.title}
+                                </h5>
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#B45309] border border-[#E2E8F0] shrink-0">
+                                  {g.category}
+                                </span>
+                              </div>
+                              <p className="text-xs text-[#45464D] leading-relaxed line-clamp-3">
+                                {g.presentation}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-mono text-[#64748B]">
+                              {g.requiresNorthAlignment ? '🧭 Alinha Norte' : '🌐 Livre'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setZoomedGraphic(g)}
+                              className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] cursor-pointer"
+                            >
+                              Ampliar Geometria
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                 </div>
               </div>
             </div>
@@ -509,10 +641,15 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
                     <span className="text-[10px] font-mono px-2 py-0.5 bg-[#D97706]/20 text-[#B45309] font-bold rounded">Recente</span>
                   </div>
                   <ul className="text-xs text-[#45464D] space-y-1 list-disc list-inside">
+                    <li>Implementação da arquitetura de <strong>Internacionalização (Fase 1 — Sistema Multilíngue PT-BR, EN e ES)</strong> com seletor global no cabeçalho persistido no <code>localStorage</code> (<code>maestro_idioma</code>) e dicionário centralizado tipado em <code>src/i18n/translations.ts</code>.</li>
+                    <li>Inclusão do <strong>Acervo Visual Ilustrado dos 61 Gráficos Radiônicos Oficiais</strong> no Manual Vivo, com miniaturas vetoriais de alta nitidez, filtro por finalidade terapêutica, resumo de aplicação clínica e modal de ampliação geométrica para conferência rápida com o pêndulo.</li>
+                    <li>Aprimoramento da seção <strong>"Kits Terapêuticos Disponíveis &amp; Salvos"</strong> no Manual Vivo, exibindo o detalhamento completo de todos os gráficos associados a cada kit (com pílulas visuais e parâmetros de ativação) e sincronização dinâmica com os kits personalizados criados pelo terapeuta.</li>
+                    <li>Unificação definitiva do <strong>Dock de Biômetros Interativo</strong> na aba <strong>Sintonia</strong> com o mesmo comportamento da Mesa Radiônica (barra superior com deslize horizontal fluido no smartphone, botão de expandir e minimizar, e rodapé compacto com botão "Maximizar Biômetro").</li>
+                    <li>Adição da <strong>Impressão de Bancada (Testemunhos Recortáveis &amp; Comandos Cinéticos de Ativação)</strong> no Painel Unificado da Mesa Radiônica, com grade A4 pontilhada para recorte e folha de comandos para leitura durante a radiação clássica.</li>
+                    <li>Unificação dos <strong>Testemunhos Informacionais Calibrados</strong> e <strong>Comandos Quânticos de Ativação</strong> no mesmo cartão integrado por gráfico no Motor de Ressonância Harmônica.</li>
                     <li>Adição do <strong>Glossário Oficial do Maestro Quântico (A–Z)</strong> com verbetes técnicos, siglas, métricas e fundamentos quânticos interligados ao sistema de busca e filtros por categoria.</li>
                     <li>Implementação do Tempo Pendulado Individual (Horas / Dias) por gráfico na aba Mesa Radiônica, conciliando a radiestesia clássica com o Protocolo Anti-Catarse.</li>
                     <li>Implementação do Emissor Quântico Ativo (Ressonador Digital &amp; Ondulatória das Formas) com Duplo Decágono SVG rotativo, índice radiônico hash e sintetizador WebAudio API.</li>
-                    <li>Implementação do Manual do Usuário Vivo, Interativo e Auto-Atualizável (`ManualModal.tsx`).</li>
                     <li>Sistema completo de Acompanhamento Longitudinal, Pós-Tratamento e Análise Comparativa (Antes × Depois) com IA.</li>
                   </ul>
                 </div>
@@ -584,6 +721,55 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
             </div>
           )}
         </div>
+
+      {/* Zoomed Graphic Modal */}
+      {zoomedGraphic && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-2xl w-full flex flex-col shadow-2xl overflow-hidden border border-[#E2E8F0]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-[#FAF8F5]">
+              <div>
+                <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                  {zoomedGraphic.title}
+                </h3>
+                <p className="text-xs text-[#B45309] font-semibold">
+                  {zoomedGraphic.category}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setZoomedGraphic(null)}
+                className="px-3 py-1.5 text-xs font-bold text-[#64748B] hover:text-[#0F172A] rounded-lg border border-[#CBD5E1] bg-white cursor-pointer"
+              >
+                ✕ Fechar
+              </button>
+            </div>
+            <div className="p-6 space-y-4 bg-white">
+              <div className="w-full h-80 bg-[#FAF8F5] border border-[#E2E8F0] rounded-xl p-4 flex items-center justify-center overflow-hidden shadow-inner">
+                {resolveGraphicImageUrl(zoomedGraphic.imageUrl) ? (
+                  <img
+                    src={resolveGraphicImageUrl(zoomedGraphic.imageUrl)}
+                    alt={zoomedGraphic.title}
+                    className="w-full h-full object-contain drop-shadow-md"
+                  />
+                ) : (
+                  <span className="text-sm text-[#64748B]">Visualização Indisponível</span>
+                )}
+              </div>
+              <div className="space-y-2 text-xs text-[#45464D]">
+                <p className="leading-relaxed font-serif">
+                  {zoomedGraphic.presentation}
+                </p>
+                {zoomedGraphic.usageAspects && (
+                  <div className="p-3 bg-[#FAF8F5] rounded-lg border border-[#E2E8F0] space-y-1">
+                    <strong className="text-[#0F172A]">Aspectos de Uso &amp; Aplicação:</strong>
+                    <p className="whitespace-pre-line text-[#45464D]">{zoomedGraphic.usageAspects}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
         {/* Modal Footer */}
         <div className="px-5 py-3 bg-[#FAF8F5] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">

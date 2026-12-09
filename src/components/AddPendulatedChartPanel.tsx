@@ -52,6 +52,8 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
   const [crystalOpen, setCrystalOpen] = useState<boolean>(false);
   const [crystalSearch, setCrystalSearch] = useState<string>('');
 
+  const [selectedAmplificador, setSelectedAmplificador] = useState<string>('Nenhum (Apenas Placa / Cristal)');
+
   const [stageTag, setStageTag] = useState<'stage1' | 'stage2' | 'single'>(
     protocolMode === 'escalonado' ? 'stage1' : 'single'
   );
@@ -167,6 +169,10 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
     const trimmedFocus = customFocus.trim();
     const cleanCrystal =
       selectedCrystalName && selectedCrystalName !== 'Nenhum' ? selectedCrystalName : '';
+    const cleanAmplificador =
+      selectedAmplificador && !selectedAmplificador.toLowerCase().includes('nenhum')
+        ? selectedAmplificador
+        : '';
     const numDuration = durationVal ? parseInt(durationVal, 10) : undefined;
 
     const geometry: QuantumGeometry = {
@@ -192,6 +198,7 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
       source: 'therapist',
       ...(trimmedFocus ? { customFocus: trimmedFocus } : {}),
       ...(cleanCrystal ? { anchoredCrystal: cleanCrystal } : {}),
+      ...(cleanAmplificador ? { anchoredAmplificador: cleanAmplificador } : {}),
       ...(numDuration ? { durationValue: numDuration, durationUnit } : {}),
     };
 
@@ -199,10 +206,13 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
       geometry,
       stageTag,
       crystalName: cleanCrystal,
-    });
+      amplificadorName: cleanAmplificador,
+    } as any);
 
     setAddedFeedback(
-      `${geometry.name}${cleanCrystal ? ` + ${cleanCrystal}` : ''} adicionado com testemunho e comando!`
+      `${geometry.name}${cleanCrystal ? ` + ${cleanCrystal}` : ''}${
+        cleanAmplificador ? ` + ${cleanAmplificador.split(' ')[0]}` : ''
+      } adicionado com sucesso!`
     );
     setCustomFocus('');
     if (isCustomMode) {
@@ -483,6 +493,26 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
             })}
           </div>
         </div>
+      </div>
+
+      {/* Amplificador Piramidal (Opcional) */}
+      <div className="p-3 rounded-lg bg-white border border-[#E2E8F0] space-y-2">
+        <label className="block text-[11px] font-semibold text-[#0F172A]">
+          🔺 Amplificador &amp; Ancoramento Piramidal (Opcional)
+        </label>
+        <select
+          value={selectedAmplificador}
+          onChange={(e) => setSelectedAmplificador(e.target.value)}
+          className="w-full px-3 py-1.5 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-md text-[#0F172A] focus:outline-none focus:border-[#B45309]"
+        >
+          <option value="Nenhum (Apenas Placa / Cristal)">Nenhum (Apenas Placa / Cristal)</option>
+          <option value="Pirâmide de Quéops (Ancoramento & Condensação Cósmica)">Pirâmide de Quéops (Ancoramento &amp; Condensação Cósmica)</option>
+          <option value="Pirâmide de Cristal (Amplificação de Frequência & Clareza)">Pirâmide de Cristal (Amplificação de Frequência &amp; Clareza)</option>
+          <option value="Pirâmide de Cobre (Condutividade & Materialização Física)">Pirâmide de Cobre (Condutividade &amp; Materialização Física)</option>
+        </select>
+        <p className="text-[10px] text-[#64748B]">
+          Instrução: Posicionar a pirâmide centrada sobre o testemunho/cristal com uma das faces alinhada rigorosamente ao Norte Magnético 357°.
+        </p>
       </div>
 
       {/* Tempo Pendulado Individual (Horas / Dias) */}
