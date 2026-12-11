@@ -336,6 +336,42 @@ export const BUILTIN_THERAPEUTIC_KITS: TherapeuticKit[] = [
       ),
     ],
   },
+  {
+    id: 'kit-desbloqueio-burocratico',
+    number: 7,
+    name: 'Kit Corporativo 1 — Desbloqueio Burocrático & Contratos',
+    focus: 'Remoção de travas legais, trâmites estagnados e facilitação em licenças e contratos.',
+    description: 'Atuação radiônica direcionada a desatar nós burocráticos, processos parados e alinhar o campo da empresa com a fluidez documental.',
+    charts: [
+      resolveFromCatalog('Decágono Duplo', 'Decágono Duplo', 'assepsia', 'Potencialização e assepsia do testemunho corporativo.', '48h a 72h', 72, 'horas'),
+      resolveFromCatalog('Desembaraçador Material', 'Desembaraçador Material', 'prosperidade', 'Desbloqueio de entraves burocráticos, certidões e trâmites estagnados.', '7 a 10 dias', 10, 'dias'),
+      resolveFromCatalog('Cruz Cósmica', 'Cruz Cósmica', 'protecao', 'Proteção contra interferências de terceiros e oposição em trâmites legais.', '7 dias', 7, 'dias'),
+    ],
+  },
+  {
+    id: 'kit-blindagem-comercial',
+    number: 8,
+    name: 'Kit Corporativo 2 — Blindagem Comercial & Geobiologia',
+    focus: 'Proteção contra inveja comercial, concorrência desleal e limpeza da sede.',
+    description: 'Blindagem áurica do imóvel e da marca, neutralizando energias intrusas, inveja mercantil e ondas telúricas nocivas na sede.',
+    charts: [
+      resolveFromCatalog('Decágono Duplo', 'Decágono Duplo', 'assepsia', 'Assepsia informacional pura da empresa.', '48h a 72h', 72, 'horas'),
+      resolveFromCatalog('SCAP Cabalístico', 'SCAP Cabalístico', 'protecao', 'Neutralização de radiações de antenas, geobiologia e ondas nocivas na sede.', '7 a 10 dias', 10, 'dias'),
+      resolveFromCatalog('Anti-Magia', 'Anti-Magia (Selo de Salomão)', 'protecao', 'Anulação de cargas de inveja comercial, olho gordo e concorrência desleal.', '7 a 10 dias', 10, 'dias'),
+    ],
+  },
+  {
+    id: 'kit-prosperidade-negocios',
+    number: 9,
+    name: 'Kit Corporativo 3 — Prosperidade & Expansão de Negócios',
+    focus: 'Atração de novos clientes, expansão de faturamento e fluxo de caixa saudável.',
+    description: 'Emissão para magnetização de parcerias sólidas, alta performance comercial, captação de clientes e vitalidade financeira.',
+    charts: [
+      resolveFromCatalog('Decágono Duplo', 'Decágono Duplo', 'assepsia', 'Potencialização do testemunho empresarial.', '48h a 72h', 72, 'horas'),
+      resolveFromCatalog('Turbilhão com Prosperador', 'Turbilhão com Prosperador', 'prosperidade', 'Expansão de vendas, atração de clientes e crescimento acelerado de faturamento.', '7 a 10 dias', 10, 'dias'),
+      resolveFromCatalog('Alta Vitalidade', 'Alta Vitalidade', 'regeneracao', 'Sustentação da energia vital e robustez financeira (caixa) do negócio.', '7 a 10 dias', 10, 'dias'),
+    ],
+  },
 ];
 
 export function kitChartSpecToGeometry(spec: TherapeuticKitChartSpec): QuantumGeometry {

@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowRight,
   Bot,
+  Building2,
   Check,
   KeyRound,
   Mic,
@@ -36,6 +37,7 @@ import {
   openProfileModalForApiKey,
 } from '../utils/geminiAudio';
 import { useLanguage } from '../i18n/LanguageContext';
+import { translateClinicalField, translateTherapeuticFocus } from '../i18n/translations';
 
 interface AnamneseFormProps {
   anamnesis: PatientAnamnesis;
@@ -768,6 +770,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
   };
 
   const isPet = isPetInteragent(anamnesis);
+  const isCompany = anamnesis.interagentType === 'empresa';
+  const isHuman = !isPet && !isCompany;
   const petSpeciesOptions: PetSpecies[] = ['Cão', 'Gato', 'Ave', 'Equino', 'Outro'];
 
   const calculateAge = (birthDateStr: string) => {
@@ -784,7 +788,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
   };
 
   const patientAge = calculateAge(anamnesis.birthDate);
-  const isMinor = !isPet && patientAge < 18 && patientAge >= 0;
+  const isMinor = !isPet && !isCompany && patientAge < 18 && patientAge >= 0;
   const shouldAutoShowGuardian = isPet || isMinor;
   const [showGuardianSection, setShowGuardianSection] = useState<boolean>(
     Boolean(shouldAutoShowGuardian || anamnesis.hasLegalGuardian || anamnesis.guardianName)
@@ -806,6 +810,11 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
         ...anamnesis,
         interagentType: 'pet',
         petSpecies: anamnesis.petSpecies || 'Cão',
+      });
+    } else if (nextType === 'empresa') {
+      onChange({
+        ...anamnesis,
+        interagentType: 'empresa',
       });
     } else {
       onChange({
@@ -844,7 +853,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
   const hasValidTutor = !isPet || (anamnesis.tutorName || '').trim().length >= 2;
 
   const canProceed =
-    anamnesis.fullName.trim().length >= (isPet ? 2 : 3) &&
+    (isCompany ? anamnesis.fullName.trim().length >= 2 : anamnesis.fullName.trim().length >= (isPet ? 2 : 3)) &&
     hasBirthOrPetAge &&
     hasValidTutor &&
     anamnesis.therapeuticFocus.trim().length >= 3 &&
@@ -941,15 +950,15 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
               <button
                 type="button"
                 role="radio"
-                aria-checked={!isPet}
+                aria-checked={isHuman}
                 onClick={() => handleInteragentTypeChange('humano')}
-                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                  !isPet
+                className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  isHuman
                     ? 'bg-[#0F172A] text-white shadow-sm'
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                <User className={`w-3.5 h-3.5 ${!isPet ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
+                <User className={`w-3.5 h-3.5 ${isHuman ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
                 {t.anamnese.humanButton}
               </button>
               <button
@@ -957,7 +966,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 role="radio"
                 aria-checked={isPet}
                 onClick={() => handleInteragentTypeChange('pet')}
-                className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   isPet
                     ? 'bg-[#0F172A] text-white shadow-sm'
                     : 'text-[#475569] hover:text-[#0F172A]'
@@ -966,10 +975,116 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <PawPrint className={`w-3.5 h-3.5 ${isPet ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
                 {t.anamnese.petButton}
               </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={isCompany}
+                onClick={() => handleInteragentTypeChange('empresa')}
+                className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  isCompany
+                    ? 'bg-[#0F172A] text-white shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                <Building2 className={`w-3.5 h-3.5 ${isCompany ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
+                🏢 Empresa / Negócio
+              </button>
             </div>
           </div>
 
-          {isPet ? (
+          {isCompany ? (
+            <div className="p-5 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
+                🏢 Cadastro Corporativo &amp; Sede
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="fullName" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Razão Social / Nome da Empresa *
+                  </label>
+                  <input
+                    id="fullName"
+                    type="text"
+                    required
+                    value={anamnesis.fullName}
+                    onChange={(e) => handleField('fullName', e.target.value)}
+                    placeholder="Ex.: Innova Soluções Quânticas Ltda"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="birthDate" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Data de Fundação / Abertura *
+                  </label>
+                  <input
+                    id="birthDate"
+                    type="date"
+                    required
+                    value={anamnesis.birthDate}
+                    onChange={(e) => handleField('birthDate', e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] font-mono focus:outline-none focus:border-[#D97706]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label htmlFor="companyCnpj" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    CNPJ / Registro Fiscal (Opcional)
+                  </label>
+                  <input
+                    id="companyCnpj"
+                    type="text"
+                    value={anamnesis.companyCnpj || ''}
+                    onChange={(e) => handleField('companyCnpj', e.target.value)}
+                    placeholder="00.000.000/0001-00"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="phone" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Telefone / WhatsApp Comercial
+                  </label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    value={anamnesis.phone}
+                    onChange={(e) => handleField('phone', e.target.value)}
+                    placeholder="(11) 3344-5566"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="companyPartners" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Sócios / Representantes (Opcional)
+                  </label>
+                  <input
+                    id="companyPartners"
+                    type="text"
+                    value={anamnesis.companyPartners || ''}
+                    onChange={(e) => handleField('companyPartners', e.target.value)}
+                    placeholder="Ex.: Diretores / Sócios principais"
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="companyAddress" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                  Endereço da Sede / Imóvel (Para Geobiologia à Distância)
+                </label>
+                <input
+                  id="companyAddress"
+                  type="text"
+                  value={anamnesis.companyAddress || ''}
+                  onChange={(e) => handleField('companyAddress', e.target.value)}
+                  placeholder="Ex.: Av. Paulista, 1000 - Conj 42 - São Paulo/SP"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                />
+              </div>
+            </div>
+          ) : isPet ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {/* Dados do Pet */}
               <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-4">

@@ -88,7 +88,16 @@ export function isPetInteragent(anamnesis?: Partial<PatientAnamnesis> | null): b
   return anamnesis?.interagentType === 'pet';
 }
 
+export function isCompanyInteragent(anamnesis?: Partial<PatientAnamnesis> | null): boolean {
+  return anamnesis?.interagentType === 'empresa';
+}
+
 export function formatInteragentDisplayLabel(anamnesis: PatientAnamnesis): string {
+  if (isCompanyInteragent(anamnesis)) {
+    const compName = anamnesis.companyName || anamnesis.fullName.trim() || 'Empresa';
+    const cnpj = anamnesis.companyCnpj?.trim() ? `CNPJ: ${anamnesis.companyCnpj.trim()}` : '';
+    return cnpj ? `${compName} (${cnpj})` : compName;
+  }
   if (!isPetInteragent(anamnesis)) {
     return anamnesis.fullName.trim() || 'Paciente';
   }
@@ -105,6 +114,9 @@ export function formatInteragentDisplayLabel(anamnesis: PatientAnamnesis): strin
 
 export function formatInteragentBirthOrAge(anamnesis: PatientAnamnesis): string {
   const birthBR = formatBirthDateBR(anamnesis.birthDate);
+  if (isCompanyInteragent(anamnesis)) {
+    return birthBR ? `Fundação: ${birthBR}` : 'Data de Fundação não informada';
+  }
   if (isPetInteragent(anamnesis)) {
     const parts = [birthBR, anamnesis.petAge?.trim()].filter(Boolean);
     return parts.join(' • ') || 'Idade não informada';

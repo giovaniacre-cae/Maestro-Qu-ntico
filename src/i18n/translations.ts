@@ -270,6 +270,7 @@ export interface Translations {
     requiredFooterNote: string;
     requiredFooterNotePet: string;
     saveAndProceed: string;
+    translateContent: string;
   };
   sintonia: {
     title: string;
@@ -598,6 +599,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       requiredFooterNote: 'Campos com * são obrigatórios para formatar o Testemunho Informacional.',
       requiredFooterNotePet: 'Preencha os campos com * (Pet, Tutor, Foco) e confirme o consentimento ético veterinário para avançar.',
       saveAndProceed: 'Salvar Anamnese & Avançar para Sintonia',
+      translateContent: '🌐 Traduzir Conteúdo',
     },
     sintonia: {
       title: 'Sintonia Sensitiva & Ficha ANSAE/RHEN',
@@ -945,6 +947,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       requiredFooterNote: 'Fields marked with * are required to format the Informational Testimony.',
       requiredFooterNotePet: 'Fill in the fields with * (Pet, Tutor, Focus) and confirm veterinary ethical consent to proceed.',
       saveAndProceed: 'Save Anamnesis & Proceed to Tuning',
+      translateContent: '🌐 Translate Content',
     },
     sintonia: {
       title: 'Sensitive Tuning & ANSAE/RHEN Sheet',
@@ -1292,6 +1295,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       requiredFooterNote: 'Los campos con * son obligatorios para formatear el Testimonio Informacional.',
       requiredFooterNotePet: 'Complete los campos con * (Mascota, Tutor, Enfoque) y confirme el consentimiento ético veterinario para avanzar.',
       saveAndProceed: 'Guardar Anamnesis y Avanzar a Sintonía',
+      translateContent: '🌐 Traducir Contenido',
     },
     sintonia: {
       title: 'Sintonía Sensitiva y Ficha ANSAE/RHEN',
@@ -1387,4 +1391,81 @@ export function translateTherapeuticFocus(focus: string, language: LanguageCode)
     },
   };
   return map[focus.trim()]?.[language] || focus;
+}
+
+export function translateClinicalField(text: string, language: LanguageCode): string {
+  if (!text || language === 'pt') return text;
+  const trimmed = text.trim();
+  const map: Record<string, Record<LanguageCode, string>> = {
+    // Rock (Pet Demo Case)
+    'Ele possui de forma recorrente, rosna com maior frequência para sua perna direita, simulando mordê-la. Quando ele tem essa reção, é como uma crise.': {
+      pt: 'Ele possui de forma recorrente, rosna com maior frequência para sua perna direita, simulando mordê-la. Quando ele tem essa reção, é como uma crise.',
+      en: 'He recurrently growls more frequently at his right leg, simulating biting it. When he has this reaction, it is like a seizure/crisis.',
+      es: 'De forma recurrente, gruñe con mayor frecuencia hacia su pierna derecha, simulando morderla. Cuando tiene esta reacción, es como una crisis.',
+    },
+    'Acredito que o motivo dessas crises esteja relacionado a uma dermatite na região das coxas.': {
+      pt: 'Acredito que o motivo dessas crises esteja relacionado a uma dermatite na região das coxas.',
+      en: 'I believe the reason for these episodes is related to dermatitis in the thigh area.',
+      es: 'Creo que el motivo de estas crisis está relacionado con una dermatitis en la región de los muslos.',
+    },
+    'Nenhuma medicação em uso.': {
+      pt: 'Nenhuma medicação em uso.',
+      en: 'No medications in use.',
+      es: 'Ninguna medicación en uso.',
+    },
+    'O Rock, a excessão de momentos de crise, por conta dessa dermatite. É muito ativo; se alimenta bem; dorme bem; muito ativo.': {
+      pt: 'O Rock, a excessão de momentos de crise, por conta dessa dermatite. É muito ativo; se alimenta bem; dorme bem; muito ativo.',
+      en: 'Rock, except during flare-up moments caused by this dermatitis, is very active; eats well; sleeps well; very active.',
+      es: 'Rock, a excepción de los momentos de crisis por esta dermatitis, es muy activo; se alimenta bien; duerme bien; muy activo.',
+    },
+
+    // José Marcos
+    'Após concluir a etapa inicial de desobstrução e repouso de 12h, relata leveza mental significativa, maior clareza nas decisões e redução acentuada da ansiedade.': {
+      pt: 'Após concluir a etapa inicial de desobstrução e repouso de 12h, relata leveza mental significativa, maior clareza nas decisões e redução acentuada da ansiedade.',
+      en: 'After completing the initial asepsis and 12h rest stage, he reports significant mental lightness, greater clarity in decisions and marked reduction in anxiety.',
+      es: 'Tras concluir la etapa inicial de asepsia y el reposo de 12h, reporta ligereza mental significativa, mayor claridad en las decisiones y marcada reducción de la ansiedad.',
+    },
+    'Recuperação gradual do vigor físico; leve desconforto lombar residual em fase de estabilização.': {
+      pt: 'Recuperação gradual do vigor físico; leve desconforto lombar residual em fase de estabilização.',
+      en: 'Gradual recovery of physical vigor; mild residual lumbar discomfort in stabilization phase.',
+      es: 'Recuperación gradual del vigor físico; leve molestia lumbar residual en fase de estabilización.',
+    },
+    'Check-up cardiológico anual em dia, prática de fisioterapia postural preventiva.': {
+      pt: 'Check-up cardiológico anual em dia, prática de fisioterapia postural preventiva.',
+      en: 'Annual cardiological check-up up to date, practice of preventive postural physiotherapy.',
+      es: 'Chequeo cardiológico anual al día, práctica de fisioterapia postural preventiva.',
+    },
+    'Campo estabilizado após Etapa 1. Atualmente em Etapa 2 com Turbilhão com Prosperador ativo para projetos profissionais.': {
+      pt: 'Campo estabilizado após Etapa 1. Atualmente em Etapa 2 com Turbilhão com Prosperador ativo para projetos profissionais.',
+      en: 'Field stabilized after Stage 1. Currently in Stage 2 with active Whirlwind with Prosperator for professional projects.',
+      es: 'Campo estabilizado tras la Etapa 1. Actualmente en Etapa 2 con Torbellino con Prosperador activo para proyectos profesionales.',
+    },
+
+    // Rossana
+    'Relata esgotamento por sobrecarga familiar e profissional nos últimos 6 meses, sensação de absorver tensões do ambiente, insônia intermitente e aperto no plexo solar.': {
+      pt: 'Relata esgotamento por sobrecarga familiar e profissional nos últimos 6 meses, sensação de absorver tensões do ambiente, insônia intermitente e aperto no plexo solar.',
+      en: 'Reports exhaustion due to family and professional overload over the last 6 months, feeling of absorbing environmental tensions, intermittent insomnia and tightness in the solar plexus.',
+      es: 'Reporta agotamiento por sobrecarga familiar y profesional en los últimos 6 meses, sensación de absorber tensiones del ambiente, insomnio intermitente y opresión en el plexo solar.',
+    },
+    'Fadiga matinal persistente, tensão cervical, digestão lenta após situações de estresse e queda da imunidade recorrente.': {
+      pt: 'Fadiga matinal persistente, tensão cervical, digestão lenta após situações de estresse e queda da imunidade recorrente.',
+      en: 'Persistent morning fatigue, cervical tension, slow digestion after stress situations and recurring immunity drop.',
+      es: 'Fatiga matinal persistente, tensión cervical, digestión lenta tras situaciones de estrés y caída de inmunidad recurrente.',
+    },
+    'Acompanhamento clínico endocrinológico regular e reposição de vitamina D3 prescrita por médico.': {
+      pt: 'Acompanhamento clínico endocrinológico regular e reposição de vitamina D3 prescrita por médico.',
+      en: 'Regular endocrinological clinical monitoring and vitamin D3 replacement prescribed by a doctor.',
+      es: 'Seguimiento clínico endocrinológico regular y reposición de vitamina D3 prescrita por un médico.',
+    },
+    'Paciente altamente empática com permeabilidade áurica reduzida. Priorizar assepsia antes de estímulo vital.': {
+      pt: 'Paciente altamente empática com permeabilidade áurica reduzida. Priorizar assepsia antes de estímulo vital.',
+      en: 'Highly empathetic patient with reduced auric permeability. Prioritize asepsis before vital stimulation.',
+      es: 'Paciente altamente empática con permeabilidad áurica reducida. Priorizar assepsia antes del estímulo vital.',
+    },
+  };
+  return map[trimmed]?.[language] || text;
+}
+
+export function translateDynamicLabel(text: string, language: LanguageCode): string {
+  return translateClinicalField(text, language);
 }

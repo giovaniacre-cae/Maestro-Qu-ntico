@@ -16,7 +16,7 @@ export interface CopilotAnalysisResult {
   highlightedOrgansAndChakras: string[];
 }
 
-export type InteragentType = 'humano' | 'pet';
+export type InteragentType = 'humano' | 'pet' | 'empresa';
 
 export type PetSpecies = 'Cão' | 'Gato' | 'Ave' | 'Equino' | 'Outro';
 
@@ -36,6 +36,13 @@ export interface PatientAnamnesis {
   guardianRelationship?: string;
   guardianPhone?: string;
   guardianAuthorized?: boolean;
+  companyName?: string;
+  companyFoundationDate?: string;
+  companyCnpj?: string;
+  companyPhone?: string;
+  companyAddress?: string;
+  companyPartners?: string;
+  corporateDemand?: string;
   therapeuticFocus: string; // Foco Específico
   emotionalHistory: string;
   physicalSymptoms: string;

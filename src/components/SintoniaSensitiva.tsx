@@ -1743,7 +1743,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           ? ''
           : isDockMinimized
           ? 'pb-24'
-          : 'pb-96'
+          : 'pb-52'
       }`}
     >
       {/* Linha do Tempo de Ciclos & Botão Novo Pós-Tratamento */}
@@ -4315,32 +4315,34 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               </div>
             </div>
           )
-        ) : isDockMinimized ? (
-          <div className="px-4 py-2.5 max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <Compass className="w-5 h-5 text-[#F59E0B] shrink-0 animate-pulse" />
-              <div>
-                <p className="text-[10px] font-semibold tracking-wider uppercase text-[#F59E0B]">
-                  Dock de Biômetros Interativo · Sintonia
-                </p>
-                <p className="text-xs sm:text-sm font-serif font-bold truncate text-white">
-                  Ativo: {String(activeDockBiometer.number).padStart(2, '0')}. {activeDockBiometer.name}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsDockMinimized(false)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow"
-              >
-                <ChevronUp className="w-4 h-4 text-white" />
-                Maximizar Biômetro
-              </button>
-            </div>
-          </div>
         ) : (
-          <div className="flex flex-col bg-white max-w-7xl mx-auto">
+          <section className={`fixed bottom-0 left-0 right-0 z-50 border-t-2 border-[#D97706] shadow-[0_-12px_36px_rgba(15,23,42,0.3)] transition-all duration-300 ${!isDockMinimized ? 'max-h-[72vh] overflow-y-auto bg-white text-[#0F172A]' : 'bg-[#0F172A] text-white'}`}>
+            {isDockMinimized ? (
+              <div className="px-4 py-2.5 max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Compass className="w-5 h-5 text-[#F59E0B] shrink-0 animate-pulse" />
+                  <div>
+                    <p className="text-[10px] font-semibold tracking-wider uppercase text-[#F59E0B]">
+                      Dock de Biômetros Interativo · Sintonia
+                    </p>
+                    <p className="text-xs sm:text-sm font-serif font-bold truncate text-white">
+                      Ativo: {String(activeDockBiometer.number).padStart(2, '0')}. {activeDockBiometer.name}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsDockMinimized(false)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#D97706] hover:bg-[#B45309] text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap shadow"
+                  >
+                    <ChevronUp className="w-4 h-4 text-white" />
+                    Maximizar Biômetro
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col bg-white max-w-7xl mx-auto">
             {/* Top Bar: Context Selector, Shortcuts, Selectors & Pin/Collapse Button */}
             <div className="px-3 sm:px-5 py-2 bg-[#0F172A] text-white flex items-center justify-between gap-2 flex-nowrap overflow-x-auto">
               <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -4928,6 +4930,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               </div>
             </div>
           </div>
+            )}
+          </section>
         )
       )}
 
