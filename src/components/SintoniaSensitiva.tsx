@@ -82,6 +82,8 @@ import {
 import { BUILTIN_32_BIOMETERS } from '../data/biometrosData';
 import { BiometrosModal, resolveBiometerImageUrl } from './BiometrosModal';
 import { useLanguage } from '../i18n/LanguageContext';
+import { translateTherapeuticFocus, translateDynamicLabel, translateHawkinsEntry } from '../i18n/translations';
+import { LanguageCode } from '../i18n/translations';
 
 interface SintoniaSensitivaProps {
   anamnesis: PatientAnamnesis;
@@ -95,17 +97,37 @@ interface SintoniaSensitivaProps {
   onBackToAnamnesis: () => void;
 }
 
-const ROOT_DOMAIN_OPTIONS: Array<{
-  id: RootProblemDomain;
-  title: string;
-  hint: string;
-}> = [
-  { id: 'Físico', title: 'Físico', hint: 'Vitalidade somática e campo físico' },
-  { id: 'Emocional', title: 'Emocional', hint: 'Eixo afetivo, traumas e plexo' },
-  { id: 'Mental', title: 'Mental', hint: 'Sobrecarga psíquica e crenças' },
-  { id: 'Espiritual', title: 'Espiritual', hint: 'Distúrbios, implantes e carmas' },
-  { id: 'Aura', title: 'Aura', hint: 'Proteção, tamanho e cromoterapia' },
-  { id: 'Órgãos', title: 'Órgãos', hint: '15 sistemas ANSAE e 38 órgãos' },
+const getRootDomainOptions = (language: LanguageCode) => [
+  {
+    id: 'Físico' as RootProblemDomain,
+    title: language === 'pt' ? 'Físico' : language === 'en' ? 'Physical' : 'Físico',
+    hint: language === 'pt' ? 'Vitalidade somática e campo físico' : language === 'en' ? 'Somatic vitality and physical field' : 'Vitalidad somática y campo físico',
+  },
+  {
+    id: 'Emocional' as RootProblemDomain,
+    title: language === 'pt' ? 'Emocional' : language === 'en' ? 'Emotional' : 'Emocional',
+    hint: language === 'pt' ? 'Eixo afetivo, traumas e plexo' : language === 'en' ? 'Affective axis, traumas and plexus' : 'Eje afectivo, traumas y plexo',
+  },
+  {
+    id: 'Mental' as RootProblemDomain,
+    title: language === 'pt' ? 'Mental' : language === 'en' ? 'Mental' : 'Mental',
+    hint: language === 'pt' ? 'Sobrecarga psíquica e crenças' : language === 'en' ? 'Psychic overload and beliefs' : 'Sobrecarga psíquica y creencias',
+  },
+  {
+    id: 'Espiritual' as RootProblemDomain,
+    title: language === 'pt' ? 'Espiritual' : language === 'en' ? 'Spiritual' : 'Espiritual',
+    hint: language === 'pt' ? 'Distúrbios, implantes e carmas' : language === 'en' ? 'Disturbances, implants and karma' : 'Disturbios, implantes y karmas',
+  },
+  {
+    id: 'Aura' as RootProblemDomain,
+    title: language === 'pt' ? 'Aura' : language === 'en' ? 'Aura' : 'Aura',
+    hint: language === 'pt' ? 'Proteção, tamanho e cromoterapia' : language === 'en' ? 'Protection, size and color therapy' : 'Protección, tamaño y cromoterapia',
+  },
+  {
+    id: 'Órgãos' as RootProblemDomain,
+    title: language === 'pt' ? 'Órgãos' : language === 'en' ? 'Organs' : 'Órganos',
+    hint: language === 'pt' ? '15 sistemas ANSAE e 38 órgãos' : language === 'en' ? '15 ANSAE systems and 38 organs' : '15 sistemas ANSAE y 38 órganos',
+  },
 ];
 
 const CHAKRA_SHORT_NAMES = [
@@ -184,13 +206,33 @@ const ANCHOR_VIRTUE_OPTIONS = [
   'Limites Saudáveis',
 ];
 
-const RADIONIC_BOARD_OPTIONS = [
-  'Mesa de Assepsia & Blindagem Anti-Catarse',
-  'Mesa Radiônica Quântica de Alta Vitalidade',
-  'Mesa Radiônica Espiritual & Cármica (RHEN)',
-  'Mesa Apométrica & Desobsessão Sutil',
-  'Mesa de Prosperidade & Alinhamento de Missão',
-];
+const getRadionicBoardOptions = (language: LanguageCode) => {
+  if (language === 'en') {
+    return [
+      'Asepsis & Anti-Catharsis Shielding Board',
+      'High Vitality Quantum Radionic Board',
+      'Spiritual & Karmic Radionic Board (RHEN)',
+      'Apometric & Subtle Depossession Board',
+      'Prosperity & Mission Alignment Board',
+    ];
+  }
+  if (language === 'es') {
+    return [
+      'Mesa de Asepsia y Blindaje Anti-Catarsis',
+      'Mesa Radiónica Cuántica de Alta Vitalidad',
+      'Mesa Radiónica Espiritual y Kármica (RHEN)',
+      'Mesa Apométrica y Desobsesión Sutil',
+      'Mesa de Prosperidad y Alineación de Misión',
+    ];
+  }
+  return [
+    'Mesa de Assepsia & Blindagem Anti-Catarse',
+    'Mesa Radiônica Quântica de Alta Vitalidade',
+    'Mesa Radiônica Espiritual & Cármica (RHEN)',
+    'Mesa Apométrica & Desobsessão Sutil',
+    'Mesa de Prosperidade & Alinhamento de Missão',
+  ];
+};
 
 const SYSTEM_CODES_ORDER: AnsaeSystemCode[] = [
   'SC',
@@ -477,6 +519,7 @@ export function findBiometerInCatalog(
 
 
 const BovisGauge: React.FC<{ bovis: number }> = ({ bovis }) => {
+  const { t, language } = useLanguage();
   const maxVal = 18000;
   const clamped = Math.max(0, Math.min(maxVal, bovis));
   const angleDeg = -90 + (clamped / maxVal) * 180;
@@ -544,25 +587,25 @@ const BovisGauge: React.FC<{ bovis: number }> = ({ bovis }) => {
           strokeLinecap="round"
         />
 
-        {ticks.map((t) => (
-          <g key={t.val}>
+        {ticks.map((tItem) => (
+          <g key={tItem.val}>
             <line
-              x1={t.x1}
-              y1={t.y1}
-              x2={t.x2}
-              y2={t.y2}
-              stroke={t.val >= 6500 ? '#D97706' : '#94A3B8'}
-              strokeWidth={t.isMajor ? 2 : 1}
+              x1={tItem.x1}
+              y1={tItem.y1}
+              x2={tItem.x2}
+              y2={tItem.y2}
+              stroke={tItem.val >= 6500 ? '#D97706' : '#94A3B8'}
+              strokeWidth={tItem.isMajor ? 2 : 1}
             />
-            {t.val % 3000 === 0 && (
+            {tItem.val % 3000 === 0 && (
               <text
-                x={t.lx}
-                y={t.ly}
+                x={tItem.lx}
+                y={tItem.ly}
                 textAnchor="middle"
                 dominantBaseline="middle"
                 className="fill-[#64748B] text-[9px] font-mono"
               >
-                {t.val / 1000}k
+                {tItem.val / 1000}k
               </text>
             )}
           </g>
@@ -604,10 +647,10 @@ const BovisGauge: React.FC<{ bovis: number }> = ({ bovis }) => {
         </div>
         <p className={`mt-1 text-xs font-medium ${bovis < 6500 ? 'text-[#BA1A1A]' : 'text-[#B45309]'}`}>
           {bovis < 6500
-            ? 'Abaixo de 6.500 Å — Campo vulnerável (Modo Escalonado será ativado)'
+            ? t.sintonia.block2.bovisAlert
             : bovis >= 18000
-            ? '≥ 18.000 Å — Padrão vibracional supranormal'
-            : 'Acima de 6.500 Å — Padrão energético em estabilidade'}
+            ? (language === 'pt' ? '≥ 18.000 Å — Padrão vibracional supranormal' : language === 'en' ? '≥ 18,000 Å — Supranormal vibrational pattern' : '≥ 18.000 Å — Patrón vibracional supranormal')
+            : t.sintonia.block2.bovisNormal}
         </p>
       </div>
     </div>
@@ -1525,10 +1568,19 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
     }));
   };
 
-  const hawkinsInfo = useMemo(
-    () => getHawkinsLevelInfo(sheet.spiritualPsycho.hawkinsAgathaHz),
-    [sheet.spiritualPsycho.hawkinsAgathaHz]
-  );
+  const hawkinsInfo = useMemo(() => {
+    const raw = getHawkinsLevelInfo(sheet.spiritualPsycho.hawkinsAgathaHz);
+    const entry = HAWKINS_SCALE_TABLE.find((e) => e.hz === raw.hz) || HAWKINS_SCALE_TABLE[0];
+    const translated = translateHawkinsEntry(entry, language);
+    return {
+      hz: raw.hz,
+      label: translated.label,
+      shortLabel: translated.shortLabel,
+      zone: language === 'pt' ? entry.zone : language === 'en' ? (entry.zone === 'Contração' ? 'Contraction' : entry.zone === 'Neutralidade' ? 'Neutrality' : 'Expansion') : (entry.zone === 'Contração' ? 'Contracción' : entry.zone === 'Neutralidade' ? 'Neutralidad' : 'Expansión'),
+      emotion: translated.emotion,
+      fullLabel: translated.label,
+    };
+  }, [sheet.spiritualPsycho.hawkinsAgathaHz, language]);
 
   const previewProtocol = useMemo(
     () => evaluateAntiCatharsis(anamnesis, sensitivity, sheet),
@@ -1943,7 +1995,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>
           <p className="text-xs font-semibold tracking-wider uppercase text-[#B45309]">
-            {t.sintonia.step02Header}{isPet ? ' · Veterinária Integrativa (PET)' : isCompany ? ' · Radiestesia Empresarial' : ''}
+            {t.sintonia.step02Header}{isCompany ? (language === 'pt' ? ' · RADIESTESIA EMPRESARIAL' : language === 'en' ? ' · CORPORATE RADIESTHESIA' : ' · RADIESTESIA EMPRESARIAL') : ''}
           </p>
           <h1 className="mt-1.5 font-serif text-3xl font-light text-[#0F172A]">
             {anamnesis.fullName.trim()
@@ -1951,7 +2003,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               : 'Aferição Bioenergética Completa'}
           </h1>
           <p className="mt-1.5 text-sm text-[#45464D]">
-            {t.sintonia.focusLabel} <span className="font-medium text-[#0F172A]">{anamnesis.therapeuticFocus || 'Não definido'}</span>
+            {t.sintonia.focusLabel} <span className="font-medium text-[#0F172A]">{translateTherapeuticFocus(anamnesis.therapeuticFocus, language) || (language === 'pt' ? 'Não definido' : language === 'en' ? 'Not defined' : 'No definido')}</span>
           </p>
         </div>
 
@@ -2024,7 +2076,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         onActivateContext={() => activateDockContext('causes_triage')}
       >
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {ROOT_DOMAIN_OPTIONS.map((opt) => {
+          {getRootDomainOptions(language).map((opt) => {
             const active = sheet.rootProblems.includes(opt.id);
             return (
               <label
@@ -2053,7 +2105,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         {sheet.biometerReadings.length > 0 && (
           <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
             <p className="text-xs font-semibold text-[#0F172A]">
-              Leituras Registradas nos Biômetros Virtuais ({sheet.biometerReadings.length}):
+              {language === 'pt' ? `Leituras Registradas nos Biômetros Virtuais (${sheet.biometerReadings.length}):` : language === 'en' ? `Readings Recorded in Virtual Biometers (${sheet.biometerReadings.length}):` : `Lecturas Registradas en los Biómetros Virtuales (${sheet.biometerReadings.length}):`}
             </p>
             <div className="flex flex-wrap gap-2">
               {sheet.biometerReadings.map((r, i) => (
@@ -2061,7 +2113,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   key={`${r.biometerId}-${i}`}
                   className="text-xs bg-[#FAF8F5] border border-[#E2E8F0] rounded-lg px-3 py-1.5 text-[#0F172A]"
                 >
-                  <strong className="text-[#B45309]">{r.biometerName}:</strong> {r.selectedItem}
+                  <strong className="text-[#B45309]">{translateDynamicLabel(r.biometerName, language)}:</strong> {translateDynamicLabel(r.selectedItem, language)}
                 </span>
               ))}
             </div>
@@ -2086,7 +2138,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             {/* Biômetro de Bovis */}
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-                <h3 className="font-serif text-base font-bold text-[#0F172A]">Biômetro de Bovis</h3>
+                <h3 className="font-serif text-base font-bold text-[#0F172A]">{t.sintonia.block2.bovisTitle}</h3>
                 <span className="text-xs font-mono text-[#64748B]">0 – 18.000+ Å</span>
               </div>
               <BovisGauge bovis={sheet.spiritualPsycho.bovis} />
@@ -2131,9 +2183,12 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </div>
                 <div className="flex justify-between text-[11px] font-mono text-[#64748B]">
                   <span>0 Å</span>
-                  <span className="text-[#B45309] font-semibold">6.500 Å (Limiar)</span>
+                  <span className="text-[#B45309] font-semibold">{t.sintonia.block2.bovisThreshold}</span>
                   <span>18.000+ Å</span>
                 </div>
+                <p className={`text-xs px-3 py-2 rounded-lg font-medium border ${sheet.spiritualPsycho.bovis < 6500 ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#B91C1C]' : 'bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]'}`}>
+                  {sheet.spiritualPsycho.bovis < 6500 ? t.sintonia.block2.bovisAlert : t.sintonia.block2.bovisNormal}
+                </p>
               </div>
             </div>
 
@@ -2143,7 +2198,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-xs gap-2">
                   <label htmlFor="hawkinsSlider" className="font-semibold text-[#0F172A]">
-                    Escala de Hawkins / Ágatha (20–1000 Hz)
+                    {t.sintonia.block2.hawkinsLabel}
                   </label>
                   <span className="font-mono tabular-nums font-semibold text-[#B45309] text-right">
                     {sheet.spiritualPsycho.hawkinsAgathaHz !== hawkinsInfo.hz
@@ -2200,7 +2255,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     htmlFor="hawkinsLevelSelect"
                     className="text-[11px] font-semibold text-[#64748B] shrink-0"
                   >
-                    Nível Canônico:
+                    {t.sintonia.block2.canonicalLevel}
                   </label>
                   <select
                     id="hawkinsLevelSelect"
@@ -2209,18 +2264,21 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     onChange={(e) => updateHawkinsFrequency(Number(e.target.value))}
                     className="flex-1 px-2.5 py-1.5 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] font-medium focus:outline-none focus:border-[#D97706]"
                   >
-                    {HAWKINS_SCALE_TABLE.map((lvl) => (
-                      <option key={lvl.hz} value={lvl.hz}>
-                        {lvl.label}
-                      </option>
-                    ))}
+                    {HAWKINS_SCALE_TABLE.map((lvl) => {
+                      const translated = translateHawkinsEntry(lvl, language);
+                      return (
+                        <option key={lvl.hz} value={lvl.hz}>
+                          {translated.label}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
 
                 <p className="text-xs text-[#64748B]">
-                  Zona: <strong className="text-[#0F172A]">{hawkinsInfo.zone}</strong> · Patamar:{' '}
+                  {t.sintonia.block2.zoneLabel} <strong className="text-[#0F172A]">{hawkinsInfo.zone}</strong> · {t.sintonia.block2.platformLabel}{' '}
                   <strong className="text-[#B45309]">{hawkinsInfo.fullLabel}</strong> —{' '}
-                  {hawkinsInfo.emotion}
+                  {translateDynamicLabel(hawkinsInfo.emotion, language)}
                 </p>
               </div>
 
@@ -2228,7 +2286,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <label htmlFor="stressSlider" className="font-semibold text-[#0F172A]">
-                    Nível de Estresse & Sobrecarga Neural (0–9)
+                    {t.sintonia.block2.stressTitle}
                   </label>
                   <span
                     className={`font-mono tabular-nums font-semibold ${
@@ -2276,7 +2334,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   />
                 </div>
                 <p className="text-xs text-[#64748B]">
-                  Nível ≥ 4 indica hiperatividade simpática e aciona contenção Anti-Catarse.
+                  {t.sintonia.block2.stressNote}
                 </p>
               </div>
 
@@ -2284,7 +2342,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               <div className="space-y-2 pt-3 border-t border-[#E2E8F0]">
                 <div className="flex items-center justify-between text-xs">
                   <label htmlFor="yinYangSlider" className="font-semibold text-[#0F172A]">
-                    Polaridade Yin / Yang (%)
+                    {t.sintonia.block2.polarityTitle}
                   </label>
                   <span className="font-mono tabular-nums font-semibold text-[#B45309]">
                     {sheet.spiritualPsycho.yinPercent}% Yin · {sheet.spiritualPsycho.yangPercent}% Yang
@@ -2312,7 +2370,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-[#64748B] mb-1">% Yin (Retração)</label>
+                    <label className="block text-[11px] text-[#64748B] mb-1">{t.sintonia.block2.yinLabel}</label>
                     <input
                       type="number"
                       min={0}
@@ -2333,7 +2391,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#64748B] mb-1">% Yang (Expansão)</label>
+                    <label className="block text-[11px] text-[#64748B] mb-1">{t.sintonia.block2.yangLabel}</label>
                     <input
                       type="number"
                       min={0}
@@ -2359,7 +2417,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               {/* Mesa Radiônica Indicada */}
               <div className="space-y-1.5 pt-3 border-t border-[#E2E8F0]">
                 <label htmlFor="radionicBoard" className="block text-xs font-semibold text-[#0F172A]">
-                  Mesa Radiônica Indicada (Pêndulo)
+                  {t.sintonia.block2.radionicBoardLabel}
                 </label>
                 <select
                   id="radionicBoard"
@@ -2375,7 +2433,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   }
                   className="w-full px-3 py-2 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
                 >
-                  {RADIONIC_BOARD_OPTIONS.map((b) => (
+                  {getRadionicBoardOptions(language).map((b) => (
                     <option key={b} value={b}>
                       {b}
                     </option>

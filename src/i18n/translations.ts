@@ -352,6 +352,10 @@ export interface Translations {
       yinLabel: string;
       yangLabel: string;
       radionicBoardLabel: string;
+      stressTitle: string;
+      canonicalLevel: string;
+      zoneLabel: string;
+      platformLabel: string;
     };
     block3: {
       familiar: string;
@@ -799,13 +803,17 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         bovisTitle: 'Biômetro de Bovis',
         bovisAlert: 'Abaixo de 6.500 Å — Campo vulnerável (Modo Escalonado será ativado)',
         bovisThreshold: '6.500 Å (Limiar)',
-        bovisNormal: 'Acima de 6.500 Å — Padrão energético em estabilidade',
+        bovisNormal: 'Acima de 6.500 Å — Campo equilibrado e vitalizado',
         hawkinsLabel: 'Escala de Hawkins / Ágatha (20–1000 Hz)',
         stressNote: 'Nível ≥ 4 indica hiperatividade simpática e aciona contenção Anti-Catarse.',
         polarityTitle: 'Polaridade Yin / Yang (%)',
         yinLabel: '% Yin (Retração)',
         yangLabel: '% Yang (Expansão)',
         radionicBoardLabel: 'Mesa Radiônica Indicada (Pêndulo)',
+        stressTitle: 'Nível de Estresse & Sobrecarga Neural (0–9)',
+        canonicalLevel: 'Nível Canônico:',
+        zoneLabel: 'Zona:',
+        platformLabel: 'Patamar:',
       },
       block3: {
         familiar: 'Familiar',
@@ -1272,13 +1280,17 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         bovisTitle: 'Bovis Biometer',
         bovisAlert: 'Below 6,500 Å — Vulnerable field (Staged Mode will be activated)',
         bovisThreshold: '6,500 Å (Threshold)',
-        bovisNormal: 'Above 6,500 Å — Energy pattern in stability',
+        bovisNormal: 'Above 6,500 Å — Balanced and vitalized field',
         hawkinsLabel: 'Hawkins / Agatha Scale (20–1000 Hz)',
         stressNote: 'Level ≥ 4 indicates sympathetic hyperactivity and triggers Anti-Catharsis containment.',
         polarityTitle: 'Yin / Yang Polarity (%)',
         yinLabel: '% Yin (Retraction)',
         yangLabel: '% Yang (Expansion)',
         radionicBoardLabel: 'Suggested Radionic Board (Pendulum)',
+        stressTitle: 'Neural Stress Level & Overload (0–9)',
+        canonicalLevel: 'Canonical Level:',
+        zoneLabel: 'Zone:',
+        platformLabel: 'Platform:',
       },
       block3: {
         familiar: 'Family',
@@ -1745,13 +1757,17 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         bovisTitle: 'Biómetro de Bovis',
         bovisAlert: 'Por debajo de 6.500 Å — Campo vulnerable (Se activará el Modo Escalonado)',
         bovisThreshold: '6.500 Å (Umbral)',
-        bovisNormal: 'Por encima de 6.500 Å — Patrón energético en estabilidad',
+        bovisNormal: 'Por encima de 6.500 Å — Campo equilibrado y vitalizado',
         hawkinsLabel: 'Escala de Hawkins / Ágatha (20–1000 Hz)',
         stressNote: 'Nivel ≥ 4 indica hiperactividad simpática y activa contención Anti-Catarsis.',
         polarityTitle: 'Polaridad Yin / Yang (%)',
         yinLabel: '% Yin (Retracción)',
         yangLabel: '% Yang (Expansión)',
         radionicBoardLabel: 'Mesa Radiónica Sugerida (Péndulo)',
+        stressTitle: 'Nivel de Estrés y Sobrecarga Neural (0–9)',
+        canonicalLevel: 'Nivel Canónico:',
+        zoneLabel: 'Zona:',
+        platformLabel: 'Plataforma:',
       },
       block3: {
         familiar: 'Familiar',
@@ -1968,4 +1984,137 @@ export function translateClinicalField(text: string, language: LanguageCode): st
 
 export function translateDynamicLabel(text: string, language: LanguageCode): string {
   return translateClinicalField(text, language);
+}
+
+export function translateHawkinsEntry(entry: { hz: number; shortLabel: string; label: string; emotion: string; zone: string }, language: LanguageCode) {
+  if (language === 'pt') return entry;
+  const map: Record<number, { shortLabel: string; label: string; emotion: string; zone: string }> = {
+    20: {
+      shortLabel: language === 'en' ? 'Shame' : 'Vergüenza',
+      label: language === 'en' ? 'Shame (20 Hz)' : 'Vergüenza (20 Hz)',
+      emotion: language === 'en' ? 'Humiliation, self-deprecation, and deep retraction' : 'Humillación, autodepreciación y retracción profunda',
+      zone: language === 'en' ? 'Contraction' : 'Contracción',
+    },
+    30: {
+      shortLabel: language === 'en' ? 'Guilt' : 'Culpa',
+      label: language === 'en' ? 'Guilt (30 Hz)' : 'Culpa (30 Hz)',
+      emotion: language === 'en' ? 'Self-punishment, remorse, and sense of condemnation' : 'Autopunición, remordimiento y sensación de condenación',
+      zone: language === 'en' ? 'Contraction' : 'Contracción',
+    },
+    50: {
+      shortLabel: language === 'en' ? 'Apathy' : 'Apatía',
+      label: language === 'en' ? 'Apathy (50 Hz)' : 'Apatía (50 Hz)',
+      emotion: language === 'en' ? 'Hopelessness, discouragement, and vital paralysis' : 'Desesperanza, desánimo y parálisis vital',
+      zone: language === 'en' ? 'Contraction' : 'Contracción',
+    },
+    75: {
+      shortLabel: language === 'en' ? 'Grief' : 'Tristeza',
+      label: language === 'en' ? 'Grief (75 Hz)' : 'Tristeza (75 Hz)',
+      emotion: language === 'en' ? 'Mourning, sorrow, and loss of energetic tone' : 'Duelo, pesar y pérdida de tono energético',
+      zone: language === 'en' ? 'Contraction' : 'Contracción',
+    },
+    100: {
+      shortLabel: language === 'en' ? 'Fear' : 'Miedo',
+      label: language === 'en' ? 'Fear (100 Hz)' : 'Miedo (100 Hz)',
+      emotion: language === 'en' ? 'Anxiety, insecurity, and hypervigilance' : 'Ansiedad, inseguridad e hipervigilancia',
+      zone: language === 'en' ? 'Contraction' : 'Contracción',
+    },
+    125: {
+      shortLabel: language === 'en' ? 'Desire' : 'Deseo',
+      label: language === 'en' ? 'Desire (125 Hz)' : 'Deseo (125 Hz)',
+      emotion: language === 'en' ? 'Deprivation, attachment, and compulsion for control' : 'Carencia, apego y compulsión por el control',
+      zone: language === 'en' ? 'Contraction' : 'Contracción',
+    },
+    150: {
+      shortLabel: language === 'en' ? 'Anger' : 'Ira',
+      label: language === 'en' ? 'Anger (150 Hz)' : 'Ira (150 Hz)',
+      emotion: language === 'en' ? 'Irritation, frustration, and inflammatory conflict' : 'Irritación, frustración y conflicto inflamatorio',
+      zone: language === 'en' ? 'Contraction' : 'Contracción',
+    },
+    175: {
+      shortLabel: language === 'en' ? 'Pride' : 'Orgullo',
+      label: language === 'en' ? 'Pride (175 Hz)' : 'Orgullo (175 Hz)',
+      emotion: language === 'en' ? 'Defensive rigidity and resistance to vulnerability' : 'Rigidez defensiva y resistencia a la vulnerabilidad',
+      zone: language === 'en' ? 'Contraction' : 'Contracción',
+    },
+    200: {
+      shortLabel: language === 'en' ? 'Courage' : 'Coraje',
+      label: language === 'en' ? 'Courage (200 Hz)' : 'Coraje (200 Hz)',
+      emotion: language === 'en' ? 'Threshold of integrity, truth, and empowerment' : 'Umbral de la integridad, la verdad y el empoderamiento',
+      zone: language === 'en' ? 'Neutrality' : 'Neutralidad',
+    },
+    250: {
+      shortLabel: language === 'en' ? 'Neutrality' : 'Neutralidad',
+      label: language === 'en' ? 'Neutrality (250 Hz)' : 'Neutralidad (250 Hz)',
+      emotion: language === 'en' ? 'Serene detachment, trust, and clinical flexibility' : 'Desapego sereno, confianza y flexibilidad clínica',
+      zone: language === 'en' ? 'Neutrality' : 'Neutralidad',
+    },
+    310: {
+      shortLabel: language === 'en' ? 'Willingness' : 'Buena Voluntad',
+      label: language === 'en' ? 'Willingness (310 Hz)' : 'Buena Voluntad (310 Hz)',
+      emotion: language === 'en' ? 'Constructive openness, cooperation, and regenerative optimism' : 'Apertura constructiva, cooperación y optimismo regenerativo',
+      zone: language === 'en' ? 'Neutrality' : 'Neutralidad',
+    },
+    350: {
+      shortLabel: language === 'en' ? 'Acceptance' : 'Aceptación',
+      label: language === 'en' ? 'Acceptance (350 Hz)' : 'Aceptación (350 Hz)',
+      emotion: language === 'en' ? 'Transcendence, forgiveness, and serene responsibility' : 'Trascendencia, perdón y responsabilidad serena',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    400: {
+      shortLabel: language === 'en' ? 'Reason' : 'Razón',
+      label: language === 'en' ? 'Reason (400 Hz)' : 'Razón (400 Hz)',
+      emotion: language === 'en' ? 'Mental clarity, discernment, and scientific coherence' : 'Claridad mental, discernimiento y coherencia científica',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    500: {
+      shortLabel: language === 'en' ? 'Love' : 'Amor',
+      label: language === 'en' ? 'Love (500 Hz)' : 'Amor (500 Hz)',
+      emotion: language === 'en' ? 'Unconditional compassion, welcoming, and deep healing' : 'Compasión incondicional, acogimiento y sanación profunda',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    520: {
+      shortLabel: language === 'en' ? 'Surrender' : 'Entrega',
+      label: language === 'en' ? 'Surrender (520 Hz)' : 'Entrega (520 Hz)',
+      emotion: language === 'en' ? 'Full spiritual trust and harmonic surrender' : 'Confianza espiritual plena y rendición armónica',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    540: {
+      shortLabel: language === 'en' ? 'Joy' : 'Alegría',
+      label: language === 'en' ? 'Joy (540 Hz)' : 'Alegría (540 Hz)',
+      emotion: language === 'en' ? 'Luminous serenity, lightness, and synchronicity' : 'Serenidad luminosa, ligereza y sincronicidad',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    580: {
+      shortLabel: language === 'en' ? 'Wholeness' : 'Plenitud',
+      label: language === 'en' ? 'Wholeness (580 Hz)' : 'Plenitud (580 Hz)',
+      emotion: language === 'en' ? 'Inner wholeness and integration of body, mind, and spirit' : 'Entereza interior e integración de cuerpo, mente y espíritu',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    600: {
+      shortLabel: language === 'en' ? 'Peace' : 'Paz',
+      label: language === 'en' ? 'Peace (600 Hz)' : 'Paz (600 Hz)',
+      emotion: language === 'en' ? 'Full silence, bliss, and non-duality' : 'Silencio pleno, bienaventuranza y no dualidad',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    700: {
+      shortLabel: language === 'en' ? 'Enlightenment' : 'Iluminación',
+      label: language === 'en' ? 'Enlightenment (700 Hz)' : 'Iluminación (700 Hz)',
+      emotion: language === 'en' ? 'Expanded consciousness, superior lucidity, and unity' : 'Consciencia expandida, lucidez superior y unidad',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    800: {
+      shortLabel: language === 'en' ? 'Gratitude / Full Enlightenment' : 'Gratitud / Iluminación Plena',
+      label: language === 'en' ? 'Gratitude / Full Enlightenment (800 Hz)' : 'Gratitud / Iluminación Plena (800 Hz)',
+      emotion: language === 'en' ? 'Cosmic reverence, pure gratitude, and full irradiation' : 'Reverencia cósmica, gratitud pura e irradiación plena',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+    1000: {
+      shortLabel: language === 'en' ? 'Christ Consciousness / Supreme Enlightenment' : 'Conciencia Crística / Iluminación Suprema',
+      label: language === 'en' ? 'Christ Consciousness / Supreme Enlightenment (1000 Hz)' : 'Conciencia Crística / Iluminación Suprema (1000 Hz)',
+      emotion: language === 'en' ? 'Christic fullness, universal love, and supreme coherence' : 'Plenitud crística, amor universal y coherencia suprema',
+      zone: language === 'en' ? 'Expansion' : 'Expansión',
+    },
+  };
+  return map[entry.hz] || entry;
 }
