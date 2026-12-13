@@ -48,6 +48,7 @@ export interface PatientAnamnesis {
   physicalSymptoms: string;
   medicalTreatments: string;
   clinicalNotes: string;
+  patientPhoto?: string;
   sessionTranscript?: string;
   copilotAnalysis?: CopilotAnalysisResult | null;
   lgpdConsent?: boolean;
@@ -226,6 +227,20 @@ export interface ChartWithdrawalLogEntry {
   durationLabel: string;
 }
 
+export interface GeobiologicalPin {
+  id: string;
+  x: number; // percentage 0-100
+  y: number; // percentage 0-100
+  hazardType: string;
+  chartRecommendation: string;
+  notes?: string;
+}
+
+export interface GeobiologicalSketchData {
+  imageUrl?: string;
+  pins: GeobiologicalPin[];
+}
+
 export interface QuantumRoomSession {
   id: string;
   sessionType?: 'Avaliação Inicial' | 'Pós-Tratamento 1' | 'Pós-Tratamento 2' | 'Novo Ciclo';
@@ -248,5 +263,8 @@ export interface QuantumRoomSession {
   clientPerceptionScore?: number; // 0 - 10
   clientPerceptionMoment?: 'antes' | 'pos';
   clientPerceptionNote?: string;
+  finalSensitivity?: SensitivityReading;
+  finalCompletedAt?: string;
+  geobiologicalSketch?: GeobiologicalSketchData;
   updatedAt: string;
 }

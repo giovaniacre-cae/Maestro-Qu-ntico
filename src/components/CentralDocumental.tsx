@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Download, FileText, HeartHandshake, MessageCircle, Radio, RotateCcw } from 'lucide-react';
+import { Download, FileText, HeartHandshake, MessageCircle, Radio, RotateCcw, Smartphone } from 'lucide-react';
+import { VibrationalStoryCardModal } from './VibrationalStoryCardModal';
 import {
   ClinicalAnsaeRhenSheet,
   ClinicalSessionRecord,
@@ -61,6 +62,7 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
   const [docTab, setDocTab] = useState<'therapist' | 'patient'>('therapist');
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
 
   useEffect(() => {
     const syncProfile = () => {
@@ -204,6 +206,14 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
               ))}
             </select>
           )}
+          <button
+            type="button"
+            onClick={() => setIsStoryModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-[#D97706] hover:bg-[#B45309] rounded-lg shadow cursor-pointer whitespace-nowrap"
+          >
+            <Smartphone className="w-3.5 h-3.5 text-white" />
+            📲 Gerar Cartão Vibracional (Stories)
+          </button>
           <button
             type="button"
             onClick={onGoToTable}
@@ -1178,6 +1188,12 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
           </div>
         )}
       </article>
+
+      <VibrationalStoryCardModal
+        isOpen={isStoryModalOpen}
+        onClose={() => setIsStoryModalOpen(false)}
+        session={activeSession}
+      />
     </div>
   );
 };

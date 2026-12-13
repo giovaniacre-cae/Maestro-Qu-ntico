@@ -55,6 +55,7 @@ import {
   formatInteragentBirthOrAge,
   formatInteragentDisplayLabel,
   getHawkinsLevelInfo,
+  isCompanyInteragent,
   isPetInteragent,
 } from '../utils/antiCatharsis';
 import {
@@ -80,6 +81,7 @@ import {
 } from '../utils/geminiAudio';
 import { BUILTIN_32_BIOMETERS } from '../data/biometrosData';
 import { BiometrosModal, resolveBiometerImageUrl } from './BiometrosModal';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface SintoniaSensitivaProps {
   anamnesis: PatientAnamnesis;
@@ -830,6 +832,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   onProcessProtocol,
   onBackToAnamnesis,
 }) => {
+  const { language, t } = useLanguage();
   const [sheet, setSheet] = useState<ClinicalAnsaeRhenSheet>(() =>
     loadInitialSheet(anamnesis, sensitivity)
   );
@@ -1248,15 +1251,15 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   const getSectionBadge = (index: number): string => {
     switch (index) {
       case 1:
-        return sheet.rootProblems.length > 0 ? `${sheet.rootProblems.length} domínio(s)` : 'Pendente';
+        return sheet.rootProblems.length > 0 ? `${sheet.rootProblems.length} domínio(s)` : t.sintonia.statusPending;
       case 2:
-        return (sheet.spiritualPsycho.bovis ? 1 : 0) + (sheet.spiritualPsycho.hawkinsAgathaHz ? 1 : 0) > 0 ? 'Aferido' : 'Pendente';
+        return (sheet.spiritualPsycho.bovis ? 1 : 0) + (sheet.spiritualPsycho.hawkinsAgathaHz ? 1 : 0) > 0 ? t.sintonia.statusAssessed : t.sintonia.statusPending;
       case 3:
-        return Object.values(sheet.lifeAreas).filter((v) => v && v !== 'Bom').length > 0 ? 'Avaliado' : 'Pendente';
+        return Object.values(sheet.lifeAreas).filter((v) => v && v !== 'Bom').length > 0 ? t.sintonia.statusAssessed : t.sintonia.statusPending;
       case 4:
         return sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length > 0
           ? `${sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length} campo(s)`
-          : 'Pendente';
+          : t.sintonia.statusPending;
       case 5:
         return (sheet.chakras || []).filter((c) => c.status !== 'Normal').length > 0
           ? `${sheet.chakras.filter((c) => c.status !== 'Normal').length} alerta(s)`
@@ -1264,21 +1267,21 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
       case 6:
         return sheet.auricField.missingColors.length + sheet.auricField.excessColors.length > 0
           ? `${sheet.auricField.missingColors.length + sheet.auricField.excessColors.length} cor(es)`
-          : 'Pendente';
+          : t.sintonia.statusPending;
       case 7:
         return sheet.spiritualPsycho.spiritualDisturbances.length +
           sheet.spiritualPsycho.implantsDetected.length +
           sheet.spiritualPsycho.karmicCommitments.length +
           (sheet.spiritualPsycho.activeVirtues?.length || 0) +
           sheet.spiritualPsycho.virtuesToAnchor.length > 0
-          ? 'Registrado'
-          : 'Pendente';
+          ? t.sintonia.statusRegistered
+          : t.sintonia.statusPending;
       case 8:
         return (sheet.organs || []).filter((o) => o.isImbalanced).length > 0
           ? `${sheet.organs.filter((o) => o.isImbalanced).length} órgão(s)`
-          : 'Pendente';
+          : t.sintonia.statusPending;
       default:
-        return 'Pendente';
+        return t.sintonia.statusPending;
     }
   };
 
@@ -1731,6 +1734,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
   }, [activeDockRawImgUrl, dockImgFallbackTried]);
 
   const isPet = isPetInteragent(anamnesis);
+  const isCompany = isCompanyInteragent(anamnesis);
   const witnessNameDisplay = anamnesis.fullName.trim()
     ? formatInteragentDisplayLabel(anamnesis)
     : 'Testemunho Padrão';
@@ -1753,7 +1757,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             <div className="flex items-center gap-2">
               <Compass className="w-4 h-4 text-[#B45309]" />
               <span className="text-xs font-bold text-[#0F172A]">
-                Linha do Tempo de Ciclos &amp; Acompanhamento Longitudinal ({patientSessions.length} avaliações)
+                {t.sintonia.timelineTitle} ({patientSessions.length} {language === 'pt' ? 'avaliações' : language === 'en' ? 'evaluations' : 'evaluaciones'})
               </span>
             </div>
             {onReevaluate && (
@@ -1763,7 +1767,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#B45309] hover:bg-[#92400E] rounded-lg transition-colors cursor-pointer shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5 text-[#FEF3C7]" />
-                + Novo Pós-Tratamento / Reavaliação
+                {t.sintonia.newReevaluationBtn}
               </button>
             )}
           </div>
@@ -1939,7 +1943,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>
           <p className="text-xs font-semibold tracking-wider uppercase text-[#B45309]">
-            Etapa Clínica 02 · Ficha Completa ANSAE & RHEN{isPet ? ' · Veterinária Integrativa (PET)' : ''}
+            {t.sintonia.step02Header}{isPet ? ' · Veterinária Integrativa (PET)' : isCompany ? ' · Radiestesia Empresarial' : ''}
           </p>
           <h1 className="mt-1.5 font-serif text-3xl font-light text-[#0F172A]">
             {anamnesis.fullName.trim()
@@ -1947,7 +1951,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               : 'Aferição Bioenergética Completa'}
           </h1>
           <p className="mt-1.5 text-sm text-[#45464D]">
-            Foco: <span className="font-medium text-[#0F172A]">{anamnesis.therapeuticFocus || 'Não definido'}</span>
+            {t.sintonia.focusLabel} <span className="font-medium text-[#0F172A]">{anamnesis.therapeuticFocus || 'Não definido'}</span>
           </p>
         </div>
 
@@ -1964,7 +1968,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Compass className="w-4 h-4 text-[#F59E0B]" />
-            Abrir {totalBiometers} Biômetros Virtuais
+            {t.sintonia.open119BiometersBtn.replace('119', String(totalBiometers))}
           </button>
           <button
             type="button"
@@ -1972,14 +1976,14 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Layers className="w-3.5 h-3.5 text-[#B45309]" />
-            {showAllBlocks ? 'Filtrar pela Pergunta Raiz' : 'Exibir Todos os Blocos'}
+            {showAllBlocks ? (language === 'pt' ? 'Filtrar pela Pergunta Raiz' : language === 'en' ? 'Filter by Root Question' : 'Filtrar por Pregunta Raíz') : t.sintonia.showAllBlocksBtn}
           </button>
           <button
             type="button"
             onClick={onBackToAnamnesis}
             className="px-4 py-2 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] transition-colors cursor-pointer whitespace-nowrap"
           >
-            Editar Anamnese
+            {t.sintonia.editAnamnesisBtn}
           </button>
         </div>
       </section>
@@ -1988,7 +1992,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAF8F5] border border-[#E2E8F0] rounded-xl px-4 py-3">
         <span className="text-xs font-bold text-[#0F172A] flex items-center gap-2">
           <Layers className="w-4 h-4 text-[#B45309]" />
-          Ficha Completa ANSAE &amp; RHEN — Gavetas Retráteis (8 Blocos)
+          {t.sintonia.drawersBarTitle}
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -1996,14 +2000,14 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             onClick={expandAll}
             className="px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] transition-colors cursor-pointer"
           >
-            Expandir Todos
+            {t.sintonia.expandAllBtn}
           </button>
           <button
             type="button"
             onClick={collapseAll}
             className="px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] transition-colors cursor-pointer"
           >
-            Recolher Todos
+            {t.sintonia.collapseAllBtn}
           </button>
         </div>
       </div>
@@ -2011,8 +2015,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
       {/* Bloco 1: Varredura Inicial de Abertura */}
       <AccordionSection
         number={1}
-        subtitle="Varredura Inicial de Abertura (Pergunta Raiz)"
-        title="ONDE EXISTEM PROBLEMAS?"
+        subtitle={t.sintonia.block1Sub}
+        title={t.sintonia.block1Title}
         badgeText={getSectionBadge(1)}
         isOpen={accordionOpen[1]}
         onToggle={() => toggleAccordion(1)}
@@ -2070,8 +2074,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         {/* Bloco 2: Dimensão Espiritual & Psicoemocional */}
         <AccordionSection
           number={2}
-          subtitle="Dimensão Espiritual & Psicoemocional"
-          title="Biômetro de Bovis, Hawkins, Estresse, Polaridade & Mesa Radiônica"
+          subtitle={t.sintonia.block2Sub}
+          title={t.sintonia.block2Title}
           badgeText={getSectionBadge(2)}
           isOpen={accordionOpen[2]}
           onToggle={() => toggleAccordion(2)}
@@ -2385,8 +2389,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         {/* Bloco 3: Áreas da Vida */}
         <AccordionSection
           number={3}
-          subtitle="Áreas da Vida"
-          title="RHEN · 5 Pilares Vitais"
+          subtitle={t.sintonia.block3Sub}
+          title={t.sintonia.block3Title}
           badgeText={getSectionBadge(3)}
           isOpen={accordionOpen[3]}
           onToggle={() => toggleAccordion(3)}
@@ -2452,8 +2456,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           isDomainVisible('Físico')) && (
           <AccordionSection
             number={4}
-            subtitle="Campos Eletromagnéticos"
-            title="Corpos Sutis & Chakras Afetados"
+            subtitle={isCompany ? t.sintonia.block4Sub : (language === 'pt' ? 'Campos Eletromagnéticos' : language === 'en' ? 'Electromagnetic Fields' : 'Campos Electromagnéticos')}
+            title={isCompany ? t.sintonia.block4Title : (language === 'pt' ? 'Corpos Sutis & Chakras Afetados' : language === 'en' ? 'Subtle Bodies & Affected Chakras' : 'Cuerpos Sutiles y Chakras Afectados')}
             badgeText={getSectionBadge(4)}
             isOpen={accordionOpen[4]}
             onToggle={() => toggleAccordion(4)}
@@ -2461,123 +2465,132 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             onActivateContext={() => activateDockContext('electromagnetic')}
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {sheet.electromagneticFields.map((field) => (
-                <div
-                  key={field.id}
-                  className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#0F172A]">{field.label}</span>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        aria-label={`Desequilíbrio % ${field.label}`}
-                        type="number"
-                        min={0}
-                        max={100}
-                        value={field.imbalancePercent}
-                        onChange={(e) => {
-                          const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
-                          updateSheetAndSync((prev) => ({
-                            ...prev,
-                            electromagneticFields: prev.electromagneticFields.map((f) =>
-                              f.id === field.id ? { ...f, imbalancePercent: val } : f
-                            ),
-                          }));
-                        }}
-                        className="w-16 px-2 py-1 text-xs font-mono text-right bg-white border border-[#CBD5E1] rounded-md"
-                      />
-                      <span className="text-xs font-mono text-[#64748B]">%</span>
+              {sheet.electromagneticFields.map((field) => {
+                const corporateLabelMap: Record<string, string> = {
+                  mental: 'Egrégora & Propósito',
+                  emocional: 'Fluxo Financeiro & Caixa',
+                  espiritual: 'Comercial & Negociações',
+                  fisico: 'Ambiente Físico & Geobiologia',
+                };
+                const fieldLabel = isCompany ? (corporateLabelMap[field.id] || field.label) : field.label;
+                return (
+                  <div
+                    key={field.id}
+                    className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#0F172A]">{fieldLabel}</span>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          aria-label={`Desequilíbrio % ${field.label}`}
+                          type="number"
+                          min={0}
+                          max={100}
+                          value={field.imbalancePercent}
+                          onChange={(e) => {
+                            const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                            updateSheetAndSync((prev) => ({
+                              ...prev,
+                              electromagneticFields: prev.electromagneticFields.map((f) =>
+                                f.id === field.id ? { ...f, imbalancePercent: val } : f
+                              ),
+                            }));
+                          }}
+                          className="w-16 px-2 py-1 text-xs font-mono text-right bg-white border border-[#CBD5E1] rounded-md"
+                        />
+                        <span className="text-xs font-mono text-[#64748B]">%</span>
+                      </div>
+                    </div>
+
+                    <input
+                      aria-label={`Barra de desequilíbrio ${field.label}`}
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={field.imbalancePercent}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        updateSheetAndSync((prev) => ({
+                          ...prev,
+                          electromagneticFields: prev.electromagneticFields.map((f) =>
+                            f.id === field.id ? { ...f, imbalancePercent: val } : f
+                          ),
+                        }));
+                      }}
+                      className="w-full clinical-slider"
+                    />
+
+                    <div>
+                      <p className="text-[11px] font-medium text-[#64748B] mb-1.5">
+                        Chakras afetados:
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {CHAKRA_SHORT_NAMES.map((ch) => {
+                          const checked = field.affectedChakras.includes(ch);
+                          const chakraColor = getChakraColor(ch);
+                          return (
+                            <button
+                              key={ch}
+                              type="button"
+                              aria-pressed={checked}
+                              onClick={() =>
+                                updateSheetAndSync((prev) => ({
+                                  ...prev,
+                                  electromagneticFields: prev.electromagneticFields.map((f) => {
+                                    if (f.id !== field.id) return f;
+                                    const next = f.affectedChakras.includes(ch)
+                                      ? f.affectedChakras.filter((x) => x !== ch)
+                                      : [...f.affectedChakras, ch];
+                                    return { ...f, affectedChakras: next };
+                                  }),
+                                }))
+                              }
+                              style={
+                                checked
+                                  ? {
+                                      backgroundColor: chakraColor.bg,
+                                      color: chakraColor.text,
+                                      borderColor: chakraColor.border,
+                                    }
+                                  : {
+                                      backgroundColor: '#FFFFFF',
+                                      color: '#334155',
+                                      borderColor: '#CBD5E1',
+                                    }
+                              }
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all duration-150 cursor-pointer ${
+                                checked
+                                  ? 'shadow-sm ring-1 ring-black/5'
+                                  : 'hover:bg-[#F8FAFC]'
+                              }`}
+                            >
+                              {checked ? (
+                                <Check className="w-3 h-3 shrink-0" strokeWidth={2.75} />
+                              ) : (
+                                <span
+                                  className="w-2 h-2 rounded-full shrink-0"
+                                  style={{ backgroundColor: chakraColor.bg }}
+                                />
+                              )}
+                              <span>{ch}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-
-                  <input
-                    aria-label={`Barra de desequilíbrio ${field.label}`}
-                    type="range"
-                    min={0}
-                    max={100}
-                    step={5}
-                    value={field.imbalancePercent}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      updateSheetAndSync((prev) => ({
-                        ...prev,
-                        electromagneticFields: prev.electromagneticFields.map((f) =>
-                          f.id === field.id ? { ...f, imbalancePercent: val } : f
-                        ),
-                      }));
-                    }}
-                    className="w-full clinical-slider"
-                  />
-
-                  <div>
-                    <p className="text-[11px] font-medium text-[#64748B] mb-1.5">
-                      Chakras afetados:
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {CHAKRA_SHORT_NAMES.map((ch) => {
-                        const checked = field.affectedChakras.includes(ch);
-                        const chakraColor = getChakraColor(ch);
-                        return (
-                          <button
-                            key={ch}
-                            type="button"
-                            aria-pressed={checked}
-                            onClick={() =>
-                              updateSheetAndSync((prev) => ({
-                                ...prev,
-                                electromagneticFields: prev.electromagneticFields.map((f) => {
-                                  if (f.id !== field.id) return f;
-                                  const next = f.affectedChakras.includes(ch)
-                                    ? f.affectedChakras.filter((x) => x !== ch)
-                                    : [...f.affectedChakras, ch];
-                                  return { ...f, affectedChakras: next };
-                                }),
-                              }))
-                            }
-                            style={
-                              checked
-                                ? {
-                                    backgroundColor: chakraColor.bg,
-                                    color: chakraColor.text,
-                                    borderColor: chakraColor.border,
-                                  }
-                                : {
-                                    backgroundColor: '#FFFFFF',
-                                    color: '#334155',
-                                    borderColor: '#CBD5E1',
-                                  }
-                            }
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all duration-150 cursor-pointer ${
-                              checked
-                                ? 'shadow-sm ring-1 ring-black/5'
-                                : 'hover:bg-[#F8FAFC]'
-                            }`}
-                          >
-                            {checked ? (
-                              <Check className="w-3 h-3 shrink-0" strokeWidth={2.75} />
-                            ) : (
-                              <span
-                                className="w-2 h-2 rounded-full shrink-0"
-                                style={{ backgroundColor: chakraColor.bg }}
-                              />
-                            )}
-                            <span>{ch}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </AccordionSection>
         )}
 
-        {/* Bloco 5: 7 Chakras & Glândulas */}
+        {/* Bloco 5: 7 Chakras / Centros Operacionais */}
         <AccordionSection
           number={5}
-          subtitle="Sistema Endócrino & Sutis"
-          title="7 Chakras & Glândulas Endócrinas Correspondentes"
+          subtitle={isCompany ? t.sintonia.block5Sub : (language === 'pt' ? 'Sistema Endócrino & Sutis' : language === 'en' ? 'Endocrine & Subtle System' : 'Sistema Endocrino y Sutil')}
+          title={isCompany ? t.sintonia.block5Title : (language === 'pt' ? '7 Chakras & Glândulas Endócrinas Correspondentes' : language === 'en' ? '7 Chakras & Corresponding Endocrine Glands' : '7 Chakras y Glándulas Endocrinas Correspondientes')}
           badgeText={getSectionBadge(5)}
           isOpen={accordionOpen[5]}
           onToggle={() => toggleAccordion(5)}
@@ -2586,6 +2599,16 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         >
           <div className="space-y-3">
             {sheet.chakras.map((ch) => {
+              const corporateChakraMap: Record<string, { name: string; sanskrit: string; gland: string }> = {
+                coronario: { name: 'Coronário (Missão & Proteção)', sanskrit: 'Missão', gland: 'Governança & Valores' },
+                frontal: { name: 'Frontal (Estratégia & Inovação)', sanskrit: 'Estratégia', gland: 'Visão de Futuro & P&D' },
+                laringeo: { name: 'Laríngeo (Marketing & Comunicação)', sanskrit: 'Comunicação', gland: 'Marca & Posicionamento' },
+                cardiaco: { name: 'Cardíaco (Equipe & Clientes)', sanskrit: 'Cultura', gland: 'Clima Organizacional' },
+                plexo: { name: 'Plexo Solar (Gestão & Liderança)', sanskrit: 'Gestão', gland: 'Tomada de Decisão & Diretoria' },
+                sacro: { name: 'Sacro (Produtividade & Parcerias)', sanskrit: 'Produtividade', gland: 'Fluxo Operacional & Contratos' },
+                basico: { name: 'Base (Caixa & Estrutura)', sanskrit: 'Estrutura', gland: 'Saúde Financeira / Caixa & Imóvel' },
+              };
+              const chInfo = isCompany ? (corporateChakraMap[ch.id] || { name: ch.name, sanskrit: ch.sanskrit, gland: ch.gland }) : ch;
               const chakraColor = CHAKRA_COLORS[ch.id as keyof typeof CHAKRA_COLORS] ?? getChakraColor(ch.id || ch.name);
               return (
                 <div
@@ -2593,16 +2616,16 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   style={{ borderLeftWidth: '5px', borderLeftColor: chakraColor.bg }}
                   className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 transition-colors"
                 >
-                  {/* 1. Identificação do Chakra e Glândula */}
+                  {/* 1. Identificação do Centro / Chakra */}
                   <div className="min-w-[200px] flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: chakraColor.bg }}
-                        title={`${ch.name} — ${chakraColor.colorName}`}
+                        title={`${chInfo.name} — ${chakraColor.colorName}`}
                       />
                       <p className="text-xs font-bold text-[#0F172A]">
-                        {ch.name}
+                        {chInfo.name}
                       </p>
                       <span
                         style={{
@@ -2612,16 +2635,16 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         }}
                         className="px-1.5 py-0.5 text-[10px] font-semibold rounded border leading-none"
                       >
-                        {ch.sanskrit}
+                        {chInfo.sanskrit}
                       </span>
-                      {isHighlightedByAnamnesis([ch.name, ch.sanskrit]) && (
+                      {isHighlightedByAnamnesis([chInfo.name, chInfo.sanskrit]) && (
                         <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40 rounded inline-flex items-center gap-1">
                           Sinalizado na Anamnese
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] font-medium text-[#B45309] pl-4">
-                      Glândula: {ch.gland}
+                      {isCompany ? 'Setor / Foco: ' : 'Glândula: '} {chInfo.gland}
                     </p>
                   </div>
 
@@ -2738,8 +2761,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         {isDomainVisible('Aura') && (
           <AccordionSection
             number={6}
-            subtitle="Bioenergética Áurica"
-            title="Campo Áurico & Cromoterapia"
+            subtitle={t.sintonia.block6Sub}
+            title={t.sintonia.block6Title}
             badgeText={getSectionBadge(6)}
             isOpen={accordionOpen[6]}
             onToggle={() => toggleAccordion(6)}
@@ -3107,8 +3130,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         {isDomainVisible('Espiritual') && (
           <AccordionSection
             number={7}
-            subtitle="Interferências Sutis"
-            title="Varredura Espiritual, Implantes, Carma & Virtudes"
+            subtitle={t.sintonia.block7Sub}
+            title={t.sintonia.block7Title}
             badgeText={getSectionBadge(7)}
             isOpen={accordionOpen[7]}
             onToggle={() => toggleAccordion(7)}
@@ -3374,8 +3397,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         {isDomainVisible('Órgãos') && (
           <AccordionSection
             number={8}
-            subtitle="Anatomia e Fisiologia Energética"
-            title="15 Sistemas Orgânicos e 38 Órgãos / Glândulas (ANSAE)"
+            subtitle={t.sintonia.block8Sub}
+            title={t.sintonia.block8Title}
             badgeText={getSectionBadge(8)}
             isOpen={accordionOpen[8]}
             onToggle={() => toggleAccordion(8)}
@@ -3993,19 +4016,18 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             <HeartHandshake className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
             <div>
               <h2 className="font-serif text-lg font-bold text-[#0F172A]">
-                Percepção de Bem-Estar do Consulente (0 a 10)
+                {t.sintonia.wellbeingTitle}
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
-                Registre como o consulente percebe o próprio estado físico, emocional e vital para
-                compor a Linha do Tempo Evolutiva no prontuário.
+                {t.sintonia.wellbeingDesc}
               </p>
             </div>
           </div>
 
           <div className="inline-flex items-center p-1 bg-[#FAF8F5] border border-[#E2E8F0] rounded-lg shrink-0">
             {[
-              { id: 'antes' as const, label: 'Antes do Ciclo' },
-              { id: 'pos' as const, label: 'Pós-Ciclo / Retorno' },
+              { id: 'antes' as const, label: t.sintonia.beforeCycleBtn },
+              { id: 'pos' as const, label: t.sintonia.postCycleBtn },
             ].map((m) => {
               const currentMoment = sheet.spiritualPsycho.clientPerceptionMoment || 'antes';
               const active = currentMoment === m.id;
@@ -4037,11 +4059,11 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
 
         <div className="space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#64748B]">0 = Mal-estar intenso · 10 = Bem-estar pleno</span>
+            <span className="text-[#64748B]">{t.sintonia.scaleDesc}</span>
             <span className="font-mono tabular-nums font-bold text-[#0F172A]">
               {typeof sheet.spiritualPsycho.clientPerceptionScore === 'number'
                 ? `Nota: ${sheet.spiritualPsycho.clientPerceptionScore} / 10`
-                : 'Ainda não aferida'}
+                : t.sintonia.notAssessedStatus}
             </span>
           </div>
 
@@ -4092,7 +4114,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               htmlFor="clientPerceptionNoteInput"
               className="block text-[11px] font-semibold text-[#45464D] mb-1"
             >
-              Breve relato subjetivo do consulente (opcional)
+              {language === 'pt' ? 'Breve relato subjetivo do consulente (opcional)' : language === 'en' ? 'Brief subjective client report (optional)' : 'Breve reporte subjetivo del consulente (opcional)'}
             </label>
             <input
               id="clientPerceptionNoteInput"
@@ -4107,12 +4129,23 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   },
                 }))
               }
-              placeholder="Ex.: Dormiu melhor após a desimpregnação, redução da pressão no peito, mais disposição..."
+              placeholder={language === 'pt' ? 'Ex.: Dormiu melhor após a desimpregnação, redução da pressão no peito, mais disposição...' : language === 'en' ? 'Ex.: Slept better after clearing, chest pressure reduction, more energy...' : 'Ej.: Durmió mejor tras la desimpregnación, reducción de la presión en el pecho, más energía...'}
               className="w-full px-3 py-2 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
             />
           </div>
         </div>
       </section>
+
+      {/* Botão de Avanço Inferior */}
+      <div className="flex justify-end pt-2">
+        <button
+          type="button"
+          onClick={onProcessProtocol}
+          className="inline-flex items-center gap-2 px-6 py-3 text-sm font-bold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-xl shadow-md transition-all cursor-pointer border border-white/10"
+        >
+          <span>{t.sintonia.saveAndAdvanceBtn}</span>
+        </button>
+      </div>
 
       {/* Dock Contextual Fixo de Biômetro Integrado */}
       {!isBiometersOpen && activeDockBiometer && (
@@ -4687,7 +4720,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             : 'text-[#64748B] hover:text-[#0F172A]'
                         }`}
                       >
-                        Inteiro
+                        {t.sintonia.fullMode}
                       </button>
                       <button
                         type="button"
@@ -4698,7 +4731,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             : 'text-[#64748B] hover:text-[#0F172A]'
                         }`}
                       >
-                        Metade 1
+                        {t.sintonia.half1Mode}
                       </button>
                       <button
                         type="button"
@@ -4709,7 +4742,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             : 'text-[#64748B] hover:text-[#0F172A]'
                         }`}
                       >
-                        Metade 2
+                        {t.sintonia.half2Mode}
                       </button>
                     </div>
 

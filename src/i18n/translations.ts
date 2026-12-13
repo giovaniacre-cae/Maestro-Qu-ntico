@@ -37,6 +37,7 @@ export interface Translations {
     benchPrint: string;
     activeEmissions: string;
     pendingTransition: string;
+    plans: string;
   };
   dashboard: {
     title: string;
@@ -286,6 +287,130 @@ export interface Translations {
     lifeAreas: string;
     virtualBiometers: string;
     runEvaluation: string;
+    timelineTitle: string;
+    newReevaluationBtn: string;
+    initialEvaluationBadge: string;
+    reevaluationBadge: string;
+    step02Header: string;
+    focusLabel: string;
+    open119BiometersBtn: string;
+    showAllBlocksBtn: string;
+    drawerModeBtn: string;
+    editAnamnesisBtn: string;
+    drawersBarTitle: string;
+    expandAllBtn: string;
+    collapseAllBtn: string;
+    statusPending: string;
+    statusAssessed: string;
+    statusRegistered: string;
+    wellbeingTitle: string;
+    wellbeingDesc: string;
+    beforeCycleBtn: string;
+    postCycleBtn: string;
+    scaleDesc: string;
+    notAssessedStatus: string;
+    saveAndAdvanceBtn: string;
+    dockTitle: string;
+    activeLabel: string;
+    readingAmpliation: string;
+    fullMode: string;
+    half1Mode: string;
+    half2Mode: string;
+    maximize: string;
+    minimize: string;
+    block1Sub: string;
+    block1Title: string;
+    block2Sub: string;
+    block2Title: string;
+    block3Sub: string;
+    block3Title: string;
+    block4Sub: string;
+    block4Title: string;
+    block5Sub: string;
+    block5Title: string;
+    block6Sub: string;
+    block6Title: string;
+    block7Sub: string;
+    block7Title: string;
+    block8Sub: string;
+    block8Title: string;
+    badges: {
+      fields: string;
+      alerts: string;
+      colors: string;
+      domains: string;
+      organsCount: string;
+    };
+    block2: {
+      bovisTitle: string;
+      bovisAlert: string;
+      bovisThreshold: string;
+      bovisNormal: string;
+      hawkinsLabel: string;
+      stressNote: string;
+      polarityTitle: string;
+      yinLabel: string;
+      yangLabel: string;
+      radionicBoardLabel: string;
+    };
+    block3: {
+      familiar: string;
+      affective: string;
+      professional: string;
+      financial: string;
+      lifeMission: string;
+      terrible: string;
+      poor: string;
+      good: string;
+      excellent: string;
+    };
+    block4: {
+      corpEgregore: string;
+      corpCash: string;
+      corpCommercial: string;
+      corpGeobiology: string;
+      bodyPhysical: string;
+      bodyEtheric: string;
+      bodyEmotional: string;
+      bodyMental: string;
+      affectedChakras: string;
+    };
+    block5: {
+      stateHypo: string;
+      stateNormal: string;
+      stateHyper: string;
+      stateNull: string;
+      affectsPhysical: string;
+    };
+    block6: {
+      auraProtection: string;
+      open0: string;
+      medium50: string;
+      closed100: string;
+      auraSize: string;
+      shrunken: string;
+      regular: string;
+      expanded: string;
+      crossReading: string;
+      missingColors: string;
+      excessColors: string;
+    };
+    block7: {
+      spiritualDisturbancesTitle: string;
+      implantsTitle: string;
+      karmicTitle: string;
+      virtuesTitle: string;
+      customPlaceholder: string;
+      addBtn: string;
+    };
+    block8: {
+      instructionNote: string;
+      systemsTabAll: string;
+      tableSystem: string;
+      tableEnergy: string;
+      tableStatus: string;
+      tableActions: string;
+    };
   };
   mesa: {
     title: string;
@@ -366,6 +491,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       benchPrint: 'Imprimir Testemunhos & Comandos (Mesa Física)',
       activeEmissions: 'Emissões Ativas',
       pendingTransition: 'Transição Pendente',
+      plans: '💎 Planos',
     },
     dashboard: {
       title: 'Maestro Quântico · Sistema Integrado',
@@ -615,6 +741,130 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       lifeAreas: 'Áreas da Vida (RHEN)',
       virtualBiometers: 'Biômetros Virtuais (32 Pranchas)',
       runEvaluation: 'Executar Avaliação Completa & Avaliar Anti-Catarse',
+      timelineTitle: 'Linha do Tempo de Ciclos & Acompanhamento Longitudinal',
+      newReevaluationBtn: '+ Novo Pós-Tratamento / Reavaliação',
+      initialEvaluationBadge: '#1 Avaliação Inicial',
+      reevaluationBadge: 'Pós-Tratamento / Reavaliação',
+      step02Header: 'ETAPA CLÍNICA 02 · FICHA COMPLETA ANSAE & RHEN',
+      focusLabel: 'Foco:',
+      open119BiometersBtn: 'Abrir 119 Biômetros Virtuais',
+      showAllBlocksBtn: 'Exibir Todos os Blocos',
+      drawerModeBtn: 'Modo Gavetas',
+      editAnamnesisBtn: 'Editar Anamnese',
+      drawersBarTitle: 'Ficha Completa ANSAE & RHEN — Gavetas Retráteis (8 Blocos)',
+      expandAllBtn: 'Expandir Todos',
+      collapseAllBtn: 'Recolher Todos',
+      statusPending: 'Pendente',
+      statusAssessed: 'Aferido',
+      statusRegistered: 'Registrado',
+      wellbeingTitle: 'Percepção de Bem-Estar do Consulente (0 a 10)',
+      wellbeingDesc: 'Registre como o consulente percebe o próprio estado físico, emocional e vital para compor a Linha do Tempo Evolutiva no prontuário.',
+      beforeCycleBtn: 'Antes do Ciclo',
+      postCycleBtn: 'Pós-Ciclo / Retorno',
+      scaleDesc: '0 = Mal-estar intenso · 10 = Bem-estar pleno',
+      notAssessedStatus: 'Ainda não aferida',
+      saveAndAdvanceBtn: 'Salvar Sintonia & Avançar para Mesa Radiônica →',
+      dockTitle: 'DOCK DE BIÔMETROS INTERATIVO · SINTONIA',
+      activeLabel: 'Ativo:',
+      readingAmpliation: 'Ampliação de Leitura',
+      fullMode: 'Inteiro',
+      half1Mode: 'Metade 1',
+      half2Mode: 'Metade 2',
+      maximize: 'Maximizar Biômetro',
+      minimize: 'Minimizar',
+      block1Sub: 'VARREDURA INICIAL DE ABERTURA (PERGUNTA RAIZ)',
+      block1Title: 'Onde Existem Problemas?',
+      block2Sub: 'DIMENSÃO ESPIRITUAL & PSICOEMOCIONAL',
+      block2Title: 'Biômetro de Bovis, Hawkins, Estresse, Polaridade & Mesa Radiônica',
+      block3Sub: 'ÁREAS DA VIDA',
+      block3Title: 'RHEN · 5 Pilares Vitais',
+      block4Sub: 'CORPOS SUTIS & ENERGÉTICOS / EGRÉGORA, CAIXA, COMERCIAL & GEOBIOLOGIA',
+      block4Title: '4 Dimensões Corporativas & Governança',
+      block5Sub: 'CENTROS DE FORÇA (7 CHAKRAS) / ESTRATÉGIA, CAIXA, EQUIPE & GOVERNANÇA',
+      block5Title: '7 Centros Operacionais da Empresa',
+      block6Sub: 'BIOENERGÉTICA ÁURICA',
+      block6Title: 'Campo Áurico & Cromoterapia',
+      block7Sub: 'INTERFERÊNCIAS SUTIS',
+      block7Title: 'Varredura Espiritual, Implantes, Carma & Virtudes',
+      block8Sub: 'ANATOMIA E FISIOLOGIA ENERGÉTICA',
+      block8Title: '15 Sistemas Orgânicos e 38 Órgãos / Glândulas (ANSAE)',
+      badges: {
+        fields: 'campo(s)',
+        alerts: 'alerta(s)',
+        colors: 'cor(es)',
+        domains: 'domínio(s)',
+        organsCount: 'órgão(s)',
+      },
+      block2: {
+        bovisTitle: 'Biômetro de Bovis',
+        bovisAlert: 'Abaixo de 6.500 Å — Campo vulnerável (Modo Escalonado será ativado)',
+        bovisThreshold: '6.500 Å (Limiar)',
+        bovisNormal: 'Acima de 6.500 Å — Padrão energético em estabilidade',
+        hawkinsLabel: 'Escala de Hawkins / Ágatha (20–1000 Hz)',
+        stressNote: 'Nível ≥ 4 indica hiperatividade simpática e aciona contenção Anti-Catarse.',
+        polarityTitle: 'Polaridade Yin / Yang (%)',
+        yinLabel: '% Yin (Retração)',
+        yangLabel: '% Yang (Expansão)',
+        radionicBoardLabel: 'Mesa Radiônica Indicada (Pêndulo)',
+      },
+      block3: {
+        familiar: 'Familiar',
+        affective: 'Relacionamento Afetivo',
+        professional: 'Profissional',
+        financial: 'Financeiro',
+        lifeMission: 'Missão de Vida',
+        terrible: 'Péssimo',
+        poor: 'Ruim',
+        good: 'Bom',
+        excellent: 'Excelente',
+      },
+      block4: {
+        corpEgregore: 'Egrégora & Propósito',
+        corpCash: 'Fluxo Financeiro & Caixa',
+        corpCommercial: 'Comercial & Negociações',
+        corpGeobiology: 'Ambiente Físico & Geobiologia',
+        bodyPhysical: 'Corpo Físico',
+        bodyEtheric: 'Corpo Etérico / Vital',
+        bodyEmotional: 'Corpo Emocional / Astral',
+        bodyMental: 'Corpo Mental',
+        affectedChakras: 'Chakras afetados:',
+      },
+      block5: {
+        stateHypo: 'Hipo',
+        stateNormal: 'Normal',
+        stateHyper: 'Hiper',
+        stateNull: 'Nulo',
+        affectsPhysical: 'Afeta físico',
+      },
+      block6: {
+        auraProtection: 'Proteção da Aura',
+        open0: 'Aberta 0%',
+        medium50: 'Média 50%',
+        closed100: 'Fechada 100%',
+        auraSize: 'Tamanho do Campo Áurico',
+        shrunken: 'Encolhida',
+        regular: 'Regular',
+        expanded: 'Expandida',
+        crossReading: 'LEITURA CRUZADA: CORES DA AURA × CHAKRAS CORRESPONDENTES',
+        missingColors: 'Em Falta:',
+        excessColors: 'Em Excesso:',
+      },
+      block7: {
+        spiritualDisturbancesTitle: 'Distúrbios Espirituais & Interferências Sutis',
+        implantsTitle: 'Implantes & Selos Astrais',
+        karmicTitle: 'Pactos, Votos & Carma',
+        virtuesTitle: 'Virtudes Ativas & Âncoras',
+        customPlaceholder: 'Adicionar outro distúrbio espiritual...',
+        addBtn: '+ Incluir',
+      },
+      block8: {
+        instructionNote: 'Informe o % de Desequilíbrio e a Energia de Saúde em Ångströms (0 a 18.000 Å, passo 500). Valores < 6.500 Å acionam o Protocolo Anti-Catarse automaticamente.',
+        systemsTabAll: 'Todos os Sistemas',
+        tableSystem: 'Sistema / Órgão',
+        tableEnergy: 'Energia (Å)',
+        tableStatus: 'Status / Tônus',
+        tableActions: 'Ações',
+      },
     },
     mesa: {
       title: 'Mesa Radiônica & Ressonância Harmônica',
@@ -714,6 +964,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       benchPrint: 'Print Testimonies & Commands (Physical Board)',
       activeEmissions: 'Active Emissions',
       pendingTransition: 'Pending Transition',
+      plans: '💎 Plans',
     },
     dashboard: {
       title: 'Quantum Maestro · Integrated System',
@@ -963,6 +1214,130 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       lifeAreas: 'Life Areas (RHEN)',
       virtualBiometers: 'Virtual Biometers (32 Boards)',
       runEvaluation: 'Run Complete Evaluation & Anti-Catharsis',
+      timelineTitle: 'Cycles Timeline & Longitudinal Tracking',
+      newReevaluationBtn: '+ New Post-Treatment / Reevaluation',
+      initialEvaluationBadge: '#1 Initial Evaluation',
+      reevaluationBadge: 'Post-Treatment / Reevaluation',
+      step02Header: 'CLINICAL STAGE 02 · COMPLETE ANSAE & RHEN SHEET',
+      focusLabel: 'Focus:',
+      open119BiometersBtn: 'Open 119 Virtual Biometers',
+      showAllBlocksBtn: 'Show All Blocks',
+      drawerModeBtn: 'Drawer Mode',
+      editAnamnesisBtn: 'Edit Anamnesis',
+      drawersBarTitle: 'Complete ANSAE & RHEN Sheet — Retractable Drawers (8 Blocks)',
+      expandAllBtn: 'Expand All',
+      collapseAllBtn: 'Collapse All',
+      statusPending: 'Pending',
+      statusAssessed: 'Assessed',
+      statusRegistered: 'Registered',
+      wellbeingTitle: 'Client Well-being Perception (0 to 10)',
+      wellbeingDesc: 'Record how the client perceives their own physical, emotional and vital state to compose the Evolutionary Timeline in the record.',
+      beforeCycleBtn: 'Before Cycle',
+      postCycleBtn: 'Post-Cycle / Return',
+      scaleDesc: '0 = Severe malaise · 10 = Full well-being',
+      notAssessedStatus: 'Not assessed yet',
+      saveAndAdvanceBtn: 'Save Tuning & Proceed to Radionic Board →',
+      dockTitle: 'INTERACTIVE BIOMETERS DOCK · TUNING',
+      activeLabel: 'Active:',
+      readingAmpliation: 'Reading Magnification',
+      fullMode: 'Full',
+      half1Mode: 'Half 1',
+      half2Mode: 'Half 2',
+      maximize: 'Maximize Biometer',
+      minimize: 'Minimize',
+      block1Sub: 'INITIAL OPENING SWEEP (ROOT QUESTION)',
+      block1Title: 'Where Do Problems Exist?',
+      block2Sub: 'SPIRITUAL & PSYCHOEMOTIONAL DIMENSION',
+      block2Title: 'Bovis Biometer, Hawkins, Stress, Polarity & Radionic Board',
+      block3Sub: 'LIFE AREAS',
+      block3Title: 'RHEN · 5 Vital Pillars',
+      block4Sub: 'SUBTLE & ENERGETIC BODIES / EGREGORE, CASH, COMMERCIAL & GEOBIOLOGY',
+      block4Title: '4 Corporate Dimensions & Governance',
+      block5Sub: 'FORCE CENTERS (7 CHAKRAS) / STRATEGY, CASH, TEAM & GOVERNANCE',
+      block5Title: '7 Operational Centers of the Company',
+      block6Sub: 'AURIC BIOENERGETICS',
+      block6Title: 'Auric Field & Color Therapy',
+      block7Sub: 'SUBTLE INTERFERENCES',
+      block7Title: 'Spiritual Sweep, Implants, Karma & Virtues',
+      block8Sub: 'ANATOMY AND ENERGETIC PHYSIOLOGY',
+      block8Title: '15 Organic Systems and 38 Organs / Glands (ANSAE)',
+      badges: {
+        fields: 'field(s)',
+        alerts: 'alert(s)',
+        colors: 'color(es)',
+        domains: 'domain(s)',
+        organsCount: 'organ(s)',
+      },
+      block2: {
+        bovisTitle: 'Bovis Biometer',
+        bovisAlert: 'Below 6,500 Å — Vulnerable field (Staged Mode will be activated)',
+        bovisThreshold: '6,500 Å (Threshold)',
+        bovisNormal: 'Above 6,500 Å — Energy pattern in stability',
+        hawkinsLabel: 'Hawkins / Agatha Scale (20–1000 Hz)',
+        stressNote: 'Level ≥ 4 indicates sympathetic hyperactivity and triggers Anti-Catharsis containment.',
+        polarityTitle: 'Yin / Yang Polarity (%)',
+        yinLabel: '% Yin (Retraction)',
+        yangLabel: '% Yang (Expansion)',
+        radionicBoardLabel: 'Suggested Radionic Board (Pendulum)',
+      },
+      block3: {
+        familiar: 'Family',
+        affective: 'Affective Relationship',
+        professional: 'Professional',
+        financial: 'Financial',
+        lifeMission: 'Life Mission',
+        terrible: 'Terrible',
+        poor: 'Poor',
+        good: 'Good',
+        excellent: 'Excellent',
+      },
+      block4: {
+        corpEgregore: 'Egregore & Purpose',
+        corpCash: 'Financial Flow & Cash',
+        corpCommercial: 'Commercial & Negotiations',
+        corpGeobiology: 'Physical Environment & Geobiology',
+        bodyPhysical: 'Physical Body',
+        bodyEtheric: 'Etheric / Vital Body',
+        bodyEmotional: 'Emotional / Astral Body',
+        bodyMental: 'Mental Body',
+        affectedChakras: 'Affected Chakras:',
+      },
+      block5: {
+        stateHypo: 'Hypo',
+        stateNormal: 'Normal',
+        stateHyper: 'Hyper',
+        stateNull: 'Null',
+        affectsPhysical: 'Affects physical',
+      },
+      block6: {
+        auraProtection: 'Aura Protection',
+        open0: 'Open 0%',
+        medium50: 'Medium 50%',
+        closed100: 'Closed 100%',
+        auraSize: 'Auric Field Size',
+        shrunken: 'Shrunken',
+        regular: 'Regular',
+        expanded: 'Expanded',
+        crossReading: 'CROSS READING: AURA COLORS × CORRESPONDING CHAKRAS',
+        missingColors: 'Missing:',
+        excessColors: 'In Excess:',
+      },
+      block7: {
+        spiritualDisturbancesTitle: 'Spiritual Disturbances & Subtle Interferences',
+        implantsTitle: 'Implants & Astral Seals',
+        karmicTitle: 'Pacts, Vows & Karma',
+        virtuesTitle: 'Active Virtues & Anchors',
+        customPlaceholder: 'Add another spiritual disturbance...',
+        addBtn: '+ Include',
+      },
+      block8: {
+        instructionNote: 'Enter the Imbalance % and Health Energy in Ångströms (0 to 18,000 Å, step 500). Values < 6,500 Å automatically trigger the Anti-Catharsis Protocol.',
+        systemsTabAll: 'All Systems',
+        tableSystem: 'System / Organ',
+        tableEnergy: 'Energy (Å)',
+        tableStatus: 'Status / Tone',
+        tableActions: 'Actions',
+      },
     },
     mesa: {
       title: 'Radionic Board & Harmonic Resonance',
@@ -1062,6 +1437,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       benchPrint: 'Imprimir Testimonios y Comandos (Mesa Física)',
       activeEmissions: 'Emisiones Activas',
       pendingTransition: 'Transición Pendiente',
+      plans: '💎 Planes',
     },
     dashboard: {
       title: 'Maestro Cuántico · Sistema Integrado',
@@ -1311,6 +1687,130 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       lifeAreas: 'Áreas de la Vida (RHEN)',
       virtualBiometers: 'Biómetros Virtuales (32 Planchas)',
       runEvaluation: 'Ejecutar Evaluación Completa y Anti-Catarsis',
+      timelineTitle: 'Línea de Tiempo de Ciclos y Seguimiento Longitudinal',
+      newReevaluationBtn: '+ Nuevo Pos-Tratamiento / Reevaluación',
+      initialEvaluationBadge: '#1 Evaluación Inicial',
+      reevaluationBadge: 'Pos-Tratamiento / Reevaluación',
+      step02Header: 'ETAPA CLÍNICA 02 · FICHA COMPLETA ANSAE Y RHEN',
+      focusLabel: 'Enfoque:',
+      open119BiometersBtn: 'Abrir 119 Biómetros Virtuales',
+      showAllBlocksBtn: 'Mostrar Todos los Bloques',
+      drawerModeBtn: 'Modo Gavetas',
+      editAnamnesisBtn: 'Editar Anamnese',
+      drawersBarTitle: 'Ficha Completa ANSAE y RHEN — Gavetas Retráctiles (8 Bloques)',
+      expandAllBtn: 'Expandir Todo',
+      collapseAllBtn: 'Contraer Todo',
+      statusPending: 'Pendiente',
+      statusAssessed: 'Evaluado',
+      statusRegistered: 'Registrado',
+      wellbeingTitle: 'Percepción de Bienestar del Consulente (0 a 10)',
+      wellbeingDesc: 'Registre cómo el consulente percibe su propio estado físico, emocional y vital para componer la Línea de Tiempo Evolutiva en el historial.',
+      beforeCycleBtn: 'Antes del Ciclo',
+      postCycleBtn: 'Post-Ciclo / Retorno',
+      scaleDesc: '0 = Malestar intenso · 10 = Bienestar pleno',
+      notAssessedStatus: 'Aún no evaluada',
+      saveAndAdvanceBtn: 'Guardar Sintonía y Avanzar a Mesa Radiónica →',
+      dockTitle: 'DOCK DE BIÓMETROS INTERACTIVO · SINTONÍA',
+      activeLabel: 'Activo:',
+      readingAmpliation: 'Amplificación de Lectura',
+      fullMode: 'Entero',
+      half1Mode: 'Mitad 1',
+      half2Mode: 'Mitad 2',
+      maximize: 'Maximizar Biómetro',
+      minimize: 'Minimizar',
+      block1Sub: 'BARRIDA INICIAL DE APERTURA (PREGUNTA RAÍZ)',
+      block1Title: '¿Dónde Existen Problemas?',
+      block2Sub: 'DIMENSIÓN ESPIRITUAL Y PSICOEMOCIONAL',
+      block2Title: 'Biómetro de Bovis, Hawkins, Estrés, Polaridad y Mesa Radiónica',
+      block3Sub: 'ÁREAS DE LA VIDA',
+      block3Title: 'RHEN · 5 Pilares Vitales',
+      block4Sub: 'CUERPOS SUTILES Y ENERGÉTICOS / EGREGORA, CAJA, COMERCIAL Y GEOBIOLOGÍA',
+      block4Title: '4 Dimensiones Corporativas y Gobernanza',
+      block5Sub: 'CENTROS DE FUERZA (7 CHAKRAS) / ESTRATEGIA, CAJA, EQUIPO Y GOBERNANZA',
+      block5Title: '7 Centros Operacionales de la Empresa',
+      block6Sub: 'BIOENERGÉTICA ÁURICA',
+      block6Title: 'Campo Áurico y Cromoterapia',
+      block7Sub: 'INTERFERENCIAS SUTILES',
+      block7Title: 'Barrida Espiritual, Implantes, Karma y Virtudes',
+      block8Sub: 'ANATOMÍA Y FISIOLOGÍA ENERGÉTICA',
+      block8Title: '15 Sistemas Orgánicos y 38 Órganos / Glándulas (ANSAE)',
+      badges: {
+        fields: 'campo(s)',
+        alerts: 'alerta(s)',
+        colors: 'color(es)',
+        domains: 'dominio(s)',
+        organsCount: 'órgano(s)',
+      },
+      block2: {
+        bovisTitle: 'Biómetro de Bovis',
+        bovisAlert: 'Por debajo de 6.500 Å — Campo vulnerable (Se activará el Modo Escalonado)',
+        bovisThreshold: '6.500 Å (Umbral)',
+        bovisNormal: 'Por encima de 6.500 Å — Patrón energético en estabilidad',
+        hawkinsLabel: 'Escala de Hawkins / Ágatha (20–1000 Hz)',
+        stressNote: 'Nivel ≥ 4 indica hiperactividad simpática y activa contención Anti-Catarsis.',
+        polarityTitle: 'Polaridad Yin / Yang (%)',
+        yinLabel: '% Yin (Retracción)',
+        yangLabel: '% Yang (Expansión)',
+        radionicBoardLabel: 'Mesa Radiónica Sugerida (Péndulo)',
+      },
+      block3: {
+        familiar: 'Familiar',
+        affective: 'Relación Afectiva',
+        professional: 'Profesional',
+        financial: 'Financiero',
+        lifeMission: 'Misión de Vida',
+        terrible: 'Pésimo',
+        poor: 'Malo',
+        good: 'Bueno',
+        excellent: 'Excelente',
+      },
+      block4: {
+        corpEgregore: 'Egregora y Propósito',
+        corpCash: 'Flujo Financiero y Caja',
+        corpCommercial: 'Comercial y Negociaciones',
+        corpGeobiology: 'Ambiente Físico y Geobiología',
+        bodyPhysical: 'Cuerpo Físico',
+        bodyEtheric: 'Cuerpo Etérico / Vital',
+        bodyEmotional: 'Cuerpo Emocional / Astral',
+        bodyMental: 'Cuerpo Mental',
+        affectedChakras: 'Chakras afectados:',
+      },
+      block5: {
+        stateHypo: 'Hipo',
+        stateNormal: 'Normal',
+        stateHyper: 'Hiper',
+        stateNull: 'Nulo',
+        affectsPhysical: 'Afecta físico',
+      },
+      block6: {
+        auraProtection: 'Protección del Aura',
+        open0: 'Abierta 0%',
+        medium50: 'Media 50%',
+        closed100: 'Cerrada 100%',
+        auraSize: 'Tamaño del Campo Áurico',
+        shrunken: 'Encogido',
+        regular: 'Regular',
+        expanded: 'Expandido',
+        crossReading: 'LECTURA CRUZADA: COLORES DEL AURA × CHAKRAS CORRESPONDIENTES',
+        missingColors: 'Faltantes:',
+        excessColors: 'En Exceso:',
+      },
+      block7: {
+        spiritualDisturbancesTitle: 'Trastornos Espirituales e Interferencias Sutiles',
+        implantsTitle: 'Implantes y Sellos Astrales',
+        karmicTitle: 'Pactos, Votos y Karma',
+        virtuesTitle: 'Virtudes Activas y Anclajes',
+        customPlaceholder: 'Añadir otro trastorno espiritual...',
+        addBtn: '+ Incluir',
+      },
+      block8: {
+        instructionNote: 'Informe el % de Desequilibrio y la Energía de Salud en Ångströms (0 a 18.000 Å, paso 500). Valores < 6.500 Å activan automáticamente el Protocolo Anti-Catarsis.',
+        systemsTabAll: 'Todos los Sistemas',
+        tableSystem: 'Sistema / Órgano',
+        tableEnergy: 'Energía (Å)',
+        tableStatus: 'Estado / Tono',
+        tableActions: 'Acciones',
+      },
     },
     mesa: {
       title: 'Mesa Radiónica y Resonancia Armónica',

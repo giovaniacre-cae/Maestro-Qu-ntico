@@ -3,6 +3,7 @@ import {
   BookOpen,
   Building2,
   CheckCircle2,
+  Crown,
   DatabaseBackup,
   Download,
   RefreshCw,
@@ -23,6 +24,7 @@ import {
 import { OPEN_PROFILE_MODAL_EVENT } from '../utils/geminiAudio';
 import { ProfessionalProfileModal } from './ProfessionalProfileModal';
 import { ManualModal } from './ManualModal';
+import { PlansModal } from './PlansModal';
 import { loadActiveEmissions, ActiveEmissionRecord, EmissorQuanticoModal } from './EmissorQuanticoModal';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -52,6 +54,8 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [profile, setProfile] = useState<ProfessionalProfile>(() => getProfessionalProfile());
   const [activeEmissions, setActiveEmissions] = useState<ActiveEmissionRecord[]>(() => loadActiveEmissions());
   const [isMultiEmissionOpen, setIsMultiEmissionOpen] = useState(false);
+  const [isPlansModalOpen, setIsPlansModalOpen] = useState(false);
+  const [currentPlan, setCurrentPlan] = useState<string>('professional');
 
   const hasPendingTransition = useMemo(() => {
     return activeEmissions.some((rec) => {
@@ -256,6 +260,16 @@ export const TopNav: React.FC<TopNavProps> = ({
                   🇪🇸 ES
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setIsPlansModalOpen(true)}
+                title="Planos & Assinaturas Maestro Quântico"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 sm:py-2 text-xs font-semibold rounded-lg border bg-[#FEF3C7] text-[#92400E] border-[#D97706]/50 hover:bg-[#FDE68A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Crown className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
+                <span>{t.common.plans}</span>
+              </button>
 
               <button
                 type="button"
@@ -472,6 +486,13 @@ export const TopNav: React.FC<TopNavProps> = ({
         isOpen={isMultiEmissionOpen}
         onClose={() => setIsMultiEmissionOpen(false)}
         mode="central"
+      />
+
+      <PlansModal
+        isOpen={isPlansModalOpen}
+        onClose={() => setIsPlansModalOpen(false)}
+        currentPlan={currentPlan}
+        onSelectPlan={(planId) => setCurrentPlan(planId)}
       />
     </>
   );

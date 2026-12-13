@@ -653,17 +653,16 @@ export const ManualModal: React.FC<ManualModalProps> = ({ onClose }) => {
                     <span className="text-[10px] font-mono px-2 py-0.5 bg-[#D97706]/20 text-[#B45309] font-bold rounded">Recente</span>
                   </div>
                   <ul className="text-xs text-[#45464D] space-y-1 list-disc list-inside">
-                    <li>Implementação da arquitetura de <strong>Internacionalização (Fase 1 — Sistema Multilíngue PT-BR, EN e ES)</strong> com seletor global no cabeçalho persistido no <code>localStorage</code> (<code>maestro_idioma</code>) e dicionário centralizado tipado em <code>src/i18n/translations.ts</code>.</li>
-                    <li>Inclusão do perfil de atendimento <strong>🏢 Empresa / Negócio</strong> com cadastro corporativo, 4 dimensões organizacionais, 7 centros operacionais empresariais, 3 kits terapêuticos corporativos exclusivos e relatórios técnicos dedicados.</li>
-                    <li>Inclusão do <strong>Acervo Visual Ilustrado dos 61 Gráficos Radiônicos Oficiais</strong> no Manual Vivo, com miniaturas vetoriais de alta nitidez, filtro por finalidade terapêutica, resumo de aplicação clínica e modal de ampliação geométrica para conferência rápida com o pêndulo.</li>
-                    <li>Aprimoramento da seção <strong>"Kits Terapêuticos Disponíveis &amp; Salvos"</strong> no Manual Vivo, exibindo o detalhamento completo de todos os gráficos associados a cada kit (com pílulas visuais e parâmetros de ativação) e sincronização dinâmica com os kits personalizados criados pelo terapeuta.</li>
-                    <li>Unificação definitiva do <strong>Dock de Biômetros Interativo</strong> na aba <strong>Sintonia</strong> com o mesmo comportamento da Mesa Radiônica (barra superior com deslize horizontal fluido no smartphone, botão de expandir e minimizar, e rodapé compacto com botão "Maximizar Biômetro").</li>
-                    <li>Adição da <strong>Impressão de Bancada (Testemunhos Recortáveis &amp; Comandos Cinéticos de Ativação)</strong> no Painel Unificado da Mesa Radiônica, com grade A4 pontilhada para recorte e folha de comandos para leitura durante a radiação clássica.</li>
-                    <li>Unificação dos <strong>Testemunhos Informacionais Calibrados</strong> e <strong>Comandos Quânticos de Ativação</strong> no mesmo cartão integrado por gráfico no Motor de Ressonância Harmônica.</li>
-                    <li>Adição do <strong>Glossário Oficial do Maestro Quântico (A–Z)</strong> com verbetes técnicos, siglas, métricas e fundamentos quânticos interligados ao sistema de busca e filtros por categoria.</li>
-                    <li>Implementação do Tempo Pendulado Individual (Horas / Dias) por gráfico na aba Mesa Radiônica, conciliando a radiestesia clássica com o Protocolo Anti-Catarse.</li>
-                    <li>Implementação do Emissor Quântico Ativo (Ressonador Digital &amp; Ondulatória das Formas) com Duplo Decágono SVG rotativo, índice radiônico hash e sintetizador WebAudio API.</li>
-                    <li>Sistema completo de Acompanhamento Longitudinal, Pós-Tratamento e Análise Comparativa (Antes × Depois) com IA.</li>
+                    <li>Implementação da <strong>Sincronização com Agenda (Google Calendar &amp; .ics)</strong> para marcos clínicos (Fim da Etapa 1, Pausa 12h, Etapa 2, Retirada de Placas e Reavaliação de 10º Dia) com suporte a Notificações Locais do Navegador.</li>
+                    <li>Criação da estrutura comercial de <strong>Planos de Assinatura (Essencial, Profissional e Master/Clínica)</strong> com alternância Mensal / Anual e moedas dinâmicas (R$, US$, €).</li>
+                    <li>Adição do <strong>Mapa Energético Comparativo ("Antes vs. Depois")</strong> no encerramento e reavaliação de ciclos, com barras de evolução percentual em relatórios PDF e DOCX.</li>
+                    <li>Implementação da arquitetura de <strong>Internacionalização (Sistema Multilíngue PT-BR, EN e ES)</strong> com seletor global no cabeçalho persistido no <code>localStorage</code>.</li>
+                    <li>Inclusão do perfil de atendimento <strong>🏢 Empresa / Negócio</strong> com cadastro corporativo, 4 dimensões organizacionais e relatórios dedicados.</li>
+                    <li>Inclusão do <strong>Acervo Visual Ilustrado dos 61 Gráficos Radiônicos Oficiais</strong> no Manual Vivo, com miniaturas vetoriais e modal de ampliação geométrica.</li>
+                    <li>Unificação definitiva do <strong>Dock de Biômetros Interativo</strong> na aba <strong>Sintonia</strong> com o mesmo comportamento da Mesa Radiônica.</li>
+                    <li>Adição da <strong>Impressão de Bancada (Testemunhos Recortáveis &amp; Comandos Cinéticos de Ativação)</strong> no Painel Unificado da Mesa Radiônica.</li>
+                    <li>Implementação do Tempo Pendulado Individual (Horas / Dias) por gráfico na aba Mesa Radiônica.</li>
+                    <li>Implementação do Emissor Quântico Ativo (Ressonador Digital &amp; Ondulatória das Formas) com Duplo Decágono SVG rotativo.</li>
                   </ul>
                 </div>
               </div>

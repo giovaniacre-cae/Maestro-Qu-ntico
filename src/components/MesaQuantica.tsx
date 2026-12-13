@@ -2819,6 +2819,13 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             <div className="flex-1 overflow-y-auto p-8 space-y-8 bg-slate-50 font-sans text-black">
               {/* Institutional Header */}
               <div className="border-b-2 border-black pb-4 text-center space-y-1 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                {anamnesis.patientPhoto && (
+                  <img
+                    src={anamnesis.patientPhoto}
+                    alt={witnessNameDisplay}
+                    className="w-16 h-16 rounded-full object-cover mx-auto mb-2 border-2 border-slate-400 shadow"
+                  />
+                )}
                 <h1 className="font-serif text-xl font-bold tracking-wide uppercase">Maestro Terapias Vibracionais</h1>
                 <p className="text-xs font-mono uppercase tracking-widest text-slate-700">Folha de Bancada & Testemunhos Recortáveis (Radiestesia Clássica)</p>
                 <div className="flex flex-wrap items-center justify-center gap-6 text-xs pt-2 font-medium">
@@ -2903,6 +2910,13 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             <div className="p-8 max-w-[210mm] mx-auto bg-white text-black font-sans space-y-6">
               {/* Institutional Header */}
               <div className="border-b-2 border-black pb-4 text-center space-y-1">
+                {anamnesis.patientPhoto && (
+                  <img
+                    src={anamnesis.patientPhoto}
+                    alt={witnessNameDisplay}
+                    className="w-16 h-16 rounded-full object-cover mx-auto mb-2 border-2 border-slate-400 shadow"
+                  />
+                )}
                 <h1 className="font-serif text-xl font-bold tracking-wide uppercase">Maestro Terapias Vibracionais</h1>
                 <p className="text-xs font-mono uppercase tracking-widest text-slate-700">Folha de Bancada & Testemunhos Recortáveis (Radiestesia Clássica)</p>
                 <div className="flex flex-wrap items-center justify-center gap-4 text-xs pt-2 font-medium">

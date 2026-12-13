@@ -859,6 +859,43 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
     anamnesis.therapeuticFocus.trim().length >= 3 &&
     Boolean(anamnesis.lgpdConsent);
 
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 400;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > MAX_SIZE) {
+            height *= MAX_SIZE / width;
+            width = MAX_SIZE;
+          }
+        } else {
+          if (height > MAX_SIZE) {
+            width *= MAX_SIZE / height;
+            height = MAX_SIZE;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          onChange({ ...anamnesis, patientPhoto: dataUrl });
+        }
+      };
+      img.src = event.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canProceed) return;
@@ -989,6 +1026,36 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 <Building2 className={`w-3.5 h-3.5 ${isCompany ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
                 🏢 Empresa / Negócio
               </button>
+            </div>
+          </div>
+
+          {/* Foto do Consulente / Pet / Sede da Empresa */}
+          <div className="flex items-center gap-4 p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0]">
+            <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-[#D97706]/50 bg-white flex items-center justify-center shrink-0 shadow-sm">
+              {anamnesis.patientPhoto ? (
+                <img src={anamnesis.patientPhoto} alt="Foto Testemunho" className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-6 h-6 text-[#64748B]" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-[#0F172A]">📷 Foto do Consulente / Pet / Sede da Empresa</p>
+              <p className="text-[11px] text-[#64748B]">Compressão automática (máx 400x400px) para testemunho visual real</p>
+              <div className="flex items-center gap-2 mt-2">
+                <label className="px-3 py-1.5 text-xs font-semibold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-lg cursor-pointer transition-colors">
+                  {anamnesis.patientPhoto ? 'Trocar Foto' : 'Carregar Foto'}
+                  <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+                </label>
+                {anamnesis.patientPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...anamnesis, patientPhoto: undefined })}
+                    className="px-3 py-1.5 text-xs font-semibold text-[#991B1B] bg-white border border-[#FCA5A5] hover:bg-[#FEF2F2] rounded-lg transition-colors cursor-pointer"
+                  >
+                    Remover
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

@@ -61,6 +61,7 @@ import {
 } from './AcompanhamentoModal';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LanguageCode, translateTherapeuticFocus } from '../i18n/translations';
+import { CalendarSyncModal } from './CalendarSyncModal';
 
 function translateChartName(name: string, language: LanguageCode): string {
   const map: Record<string, Record<LanguageCode, string>> = {
@@ -262,6 +263,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     activeGraphics: string[];
     clinicalContext: FollowUpClinicalContext;
   } | null>(null);
+  const [calendarSyncSession, setCalendarSyncSession] = useState<QuantumRoomSession | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -1332,20 +1334,29 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                     <div className="p-6 space-y-5">
                       <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                            <span className="font-semibold text-[#B45309]">{metrics.stageLabel}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{t.dashboard.dob} {formatBirthDateBR(session.anamnesis.birthDate)}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums">{session.selectedSolfeggioHz} Hz</span>
+                        <div className="flex items-start gap-3">
+                          {session.anamnesis.patientPhoto && (
+                            <img
+                              src={session.anamnesis.patientPhoto}
+                              alt={session.anamnesis.fullName}
+                              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-[#D97706]/50 shadow-sm shrink-0 mt-0.5"
+                            />
+                          )}
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                              <span className="font-semibold text-[#B45309]">{metrics.stageLabel}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{t.dashboard.dob} {formatBirthDateBR(session.anamnesis.birthDate)}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono tabular-nums">{session.selectedSolfeggioHz} Hz</span>
+                            </div>
+                            <h2 className="mt-1.5 font-serif text-xl font-bold text-[#0F172A]">
+                              {session.anamnesis.fullName}
+                            </h2>
+                            <p className="mt-1 text-sm text-[#45464D]">
+                              {translateTherapeuticFocus(session.anamnesis.therapeuticFocus, language)}
+                            </p>
                           </div>
-                          <h2 className="mt-1.5 font-serif text-xl font-bold text-[#0F172A]">
-                            {session.anamnesis.fullName}
-                          </h2>
-                          <p className="mt-1 text-sm text-[#45464D]">
-                            {translateTherapeuticFocus(session.anamnesis.therapeuticFocus, language)}
-                          </p>
                         </div>
 
                         <button
@@ -1476,6 +1487,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
                               session.anamnesis.fullName
                             )})
                           </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCalendarSyncSession(session)}
+                          title="Sincronizar tratamento com Google Calendar e .ics"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-lg hover:border-[#D97706] hover:text-[#B45309] transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <CalendarPlus className="w-3.5 h-3.5 text-[#B45309]" />
+                          {language === 'en' ? 'Calendar Alerts' : language === 'es' ? 'Alertas Agenda' : '📅 Agendar Alertas'}
                         </button>
                       </div>
 
@@ -1882,6 +1902,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
           onClose={() => setFollowUpTarget(null)}
         />
       )}
+
+      <CalendarSyncModal
+        isOpen={Boolean(calendarSyncSession)}
+        onClose={() => setCalendarSyncSession(null)}
+        session={calendarSyncSession}
+      />
     </div>
   );
 };

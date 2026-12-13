@@ -33,6 +33,7 @@ export interface ActiveEmissionRecord {
   frequencyHz: number;
   radionicIndex: string;
   geometries?: string[];
+  patientPhoto?: string;
 }
 
 const STORAGE_KEY = 'maestro_emissoes_ativas';
@@ -250,6 +251,7 @@ export const EmissorQuanticoModal: React.FC<EmissorQuanticoModalProps> = ({
       frequencyHz: selectedHz,
       radionicIndex,
       geometries: activeGeometries.map((g) => g.name),
+      patientPhoto: anamnesis?.patientPhoto,
     });
     setActiveEmissions(loadActiveEmissions());
   };
@@ -548,6 +550,13 @@ export const EmissorQuanticoModal: React.FC<EmissorQuanticoModalProps> = ({
                 </svg>
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
+                  {(anamnesis?.patientPhoto || currentRecord?.patientPhoto) && (
+                    <img
+                      src={anamnesis?.patientPhoto || currentRecord?.patientPhoto}
+                      alt={patientDisplayName}
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-[#D97706] shadow-xl mb-2"
+                    />
+                  )}
                   <div className="px-3 py-1 rounded-full bg-[#0F172A]/90 border border-[#D97706] text-[#F59E0B] font-mono text-xs font-bold shadow-lg">
                     {radionicIndex}
                   </div>
