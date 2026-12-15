@@ -82,7 +82,7 @@ import {
 import { BUILTIN_32_BIOMETERS } from '../data/biometrosData';
 import { BiometrosModal, resolveBiometerImageUrl } from './BiometrosModal';
 import { useLanguage } from '../i18n/LanguageContext';
-import { translateTherapeuticFocus, translateDynamicLabel, translateHawkinsEntry } from '../i18n/translations';
+import { translateTherapeuticFocus, translateDynamicLabel, translateHawkinsEntry, translateAuricColor, translateInterference, translateImplant, translateKarmic, translateVirtue, translateOrgan, translateChakraShortName } from '../i18n/translations';
 import { LanguageCode } from '../i18n/translations';
 
 interface SintoniaSensitivaProps {
@@ -1301,7 +1301,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         return Object.values(sheet.lifeAreas).filter((v) => v && v !== 'Bom').length > 0 ? t.sintonia.statusAssessed : t.sintonia.statusPending;
       case 4:
         return sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length > 0
-          ? `${sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length} campo(s)`
+          ? `${sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length} ${t.sintonia.badges.fields}`
           : t.sintonia.statusPending;
       case 5:
         return (sheet.chakras || []).filter((c) => c.status !== 'Normal').length > 0
@@ -1309,7 +1309,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           : 'Harmônico';
       case 6:
         return sheet.auricField.missingColors.length + sheet.auricField.excessColors.length > 0
-          ? `${sheet.auricField.missingColors.length + sheet.auricField.excessColors.length} cor(es)`
+          ? `${sheet.auricField.missingColors.length + sheet.auricField.excessColors.length} ${t.sintonia.badges.colors}`
           : t.sintonia.statusPending;
       case 7:
         return sheet.spiritualPsycho.spiritualDisturbances.length +
@@ -1802,7 +1802,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           : 'pb-52'
       }`}
     >
-      {/* Linha do Tempo de Ciclos & Botão Novo Pós-Tratamento */}
+      {/* Linha do {t.sintonia.block8.timeLabel} de Ciclos & Botão Novo Pós-Tratamento */}
       {patientSessions.length > 0 && (
         <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 shadow-sm space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
@@ -2456,8 +2456,21 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           onActivateContext={() => activateDockContext('causes_triage')}
         >
           <div className="space-y-3">
-            {LIFE_AREAS_CONFIG.map((area) => {
+            {[
+              { key: 'familiar' as const, label: t.sintonia.block3.familiar },
+              { key: 'relacionamentoAfetivo' as const, label: t.sintonia.block3.affective },
+              { key: 'profissional' as const, label: t.sintonia.block3.professional },
+              { key: 'financeiro' as const, label: t.sintonia.block3.financial },
+              { key: 'missaoDeVida' as const, label: t.sintonia.block3.lifeMission },
+            ].map((area) => {
               const current = sheet.lifeAreas[area.key];
+              const getRatingLabel = (rat: LifeAreaRating) => {
+                if (rat === 'Péssimo') return t.sintonia.block3.terrible;
+                if (rat === 'Ruim') return t.sintonia.block3.poor;
+                if (rat === 'Bom') return t.sintonia.block3.good;
+                if (rat === 'Excelente') return t.sintonia.block3.excellent;
+                return rat;
+              };
               return (
                 <div key={area.key} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
@@ -2469,11 +2482,11 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                           : 'text-[#B45309]'
                       }`}
                     >
-                      {current}
+                      {getRatingLabel(current)}
                     </span>
                   </div>
                   <div className="grid grid-cols-4 gap-1.5">
-                    {LIFE_AREA_RATINGS.map((rating) => {
+                    {(['Péssimo', 'Ruim', 'Bom', 'Excelente'] as LifeAreaRating[]).map((rating) => {
                       const active = current === rating;
                       return (
                         <button
@@ -2496,7 +2509,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0] hover:border-[#CBD5E1]'
                           }`}
                         >
-                          {rating}
+                          {getRatingLabel(rating)}
                         </button>
                       );
                     })}
@@ -2525,12 +2538,18 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {sheet.electromagneticFields.map((field) => {
                 const corporateLabelMap: Record<string, string> = {
-                  mental: 'Egrégora & Propósito',
-                  emocional: 'Fluxo Financeiro & Caixa',
-                  espiritual: 'Comercial & Negociações',
-                  fisico: 'Ambiente Físico & Geobiologia',
+                  mental: t.sintonia.block4.corpEgregore,
+                  emocional: t.sintonia.block4.corpCash,
+                  espiritual: t.sintonia.block4.corpCommercial,
+                  fisico: t.sintonia.block4.corpGeobiology,
                 };
-                const fieldLabel = isCompany ? (corporateLabelMap[field.id] || field.label) : field.label;
+                const humanLabelMap: Record<string, string> = {
+                  mental: t.sintonia.block4.bodyMental,
+                  emocional: t.sintonia.block4.bodyEmotional,
+                  espiritual: t.sintonia.block4.bodyEtheric,
+                  fisico: t.sintonia.block4.bodyPhysical,
+                };
+                const fieldLabel = isCompany ? (corporateLabelMap[field.id] || field.label) : (humanLabelMap[field.id] || field.label);
                 return (
                   <div
                     key={field.id}
@@ -2540,7 +2559,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       <span className="text-xs font-bold text-[#0F172A]">{fieldLabel}</span>
                       <div className="flex items-center gap-1.5">
                         <input
-                          aria-label={`Desequilíbrio % ${field.label}`}
+                          aria-label={`Desequilíbrio % ${fieldLabel}`}
                           type="number"
                           min={0}
                           max={100}
@@ -2561,7 +2580,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     </div>
 
                     <input
-                      aria-label={`Barra de desequilíbrio ${field.label}`}
+                      aria-label={`Barra de desequilíbrio ${fieldLabel}`}
                       type="range"
                       min={0}
                       max={100}
@@ -2581,7 +2600,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
 
                     <div>
                       <p className="text-[11px] font-medium text-[#64748B] mb-1.5">
-                        Chakras afetados:
+                        {t.sintonia.block4.affectedChakras}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {CHAKRA_SHORT_NAMES.map((ch) => {
@@ -2631,7 +2650,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                   style={{ backgroundColor: chakraColor.bg }}
                                 />
                               )}
-                              <span>{ch}</span>
+                              <span>{translateChakraShortName(ch, language)}</span>
                             </button>
                           );
                         })}
@@ -2647,8 +2666,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         {/* Bloco 5: 7 Chakras / Centros Operacionais */}
         <AccordionSection
           number={5}
-          subtitle={isCompany ? t.sintonia.block5Sub : (language === 'pt' ? 'Sistema Endócrino & Sutis' : language === 'en' ? 'Endocrine & Subtle System' : 'Sistema Endocrino y Sutil')}
-          title={isCompany ? t.sintonia.block5Title : (language === 'pt' ? '7 Chakras & Glândulas Endócrinas Correspondentes' : language === 'en' ? '7 Chakras & Corresponding Endocrine Glands' : '7 Chakras y Glándulas Endocrinas Correspondientes')}
+          subtitle={isCompany ? t.sintonia.block5Sub : t.sintonia.block5.systemSub}
+          title={isCompany ? t.sintonia.block5Title : t.sintonia.block5.systemTitle}
           badgeText={getSectionBadge(5)}
           isOpen={accordionOpen[5]}
           onToggle={() => toggleAccordion(5)}
@@ -2658,16 +2677,31 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           <div className="space-y-3">
             {sheet.chakras.map((ch) => {
               const corporateChakraMap: Record<string, { name: string; sanskrit: string; gland: string }> = {
-                coronario: { name: 'Coronário (Missão & Proteção)', sanskrit: 'Missão', gland: 'Governança & Valores' },
-                frontal: { name: 'Frontal (Estratégia & Inovação)', sanskrit: 'Estratégia', gland: 'Visão de Futuro & P&D' },
-                laringeo: { name: 'Laríngeo (Marketing & Comunicação)', sanskrit: 'Comunicação', gland: 'Marca & Posicionamento' },
-                cardiaco: { name: 'Cardíaco (Equipe & Clientes)', sanskrit: 'Cultura', gland: 'Clima Organizacional' },
-                plexo: { name: 'Plexo Solar (Gestão & Liderança)', sanskrit: 'Gestão', gland: 'Tomada de Decisão & Diretoria' },
-                sacro: { name: 'Sacro (Produtividade & Parcerias)', sanskrit: 'Produtividade', gland: 'Fluxo Operacional & Contratos' },
-                basico: { name: 'Base (Caixa & Estrutura)', sanskrit: 'Estrutura', gland: 'Saúde Financeira / Caixa & Imóvel' },
+                coronario: t.sintonia.block5.corpCoronario,
+                frontal: t.sintonia.block5.corpFrontal,
+                laringeo: t.sintonia.block5.corpLaringeo,
+                cardiaco: t.sintonia.block5.corpCardiaco,
+                plexo: t.sintonia.block5.corpPlexo,
+                sacro: t.sintonia.block5.corpSacro,
+                basico: t.sintonia.block5.corpBasico,
               };
-              const chInfo = isCompany ? (corporateChakraMap[ch.id] || { name: ch.name, sanskrit: ch.sanskrit, gland: ch.gland }) : ch;
+              const humanChakraMap: Record<string, { name: string; sanskrit: string; gland: string }> = {
+                coronario: t.sintonia.block5.humCoronario,
+                frontal: t.sintonia.block5.humFrontal,
+                laringeo: t.sintonia.block5.humLaringeo,
+                cardiaco: t.sintonia.block5.humCardiaco,
+                plexo: t.sintonia.block5.humPlexo,
+                sacro: t.sintonia.block5.humSacro,
+                basico: t.sintonia.block5.humBasico,
+              };
+              const chInfo = isCompany ? corporateChakraMap[ch.id] : (humanChakraMap[ch.id] || { name: ch.name, sanskrit: ch.sanskrit, gland: ch.gland });
               const chakraColor = CHAKRA_COLORS[ch.id as keyof typeof CHAKRA_COLORS] ?? getChakraColor(ch.id || ch.name);
+              const stateLabelMap: Record<ChakraPolarityStatus, string> = {
+                Hipo: t.sintonia.block5.stateHypo,
+                Normal: t.sintonia.block5.stateNormal,
+                Hiper: t.sintonia.block5.stateHyper,
+                Nulo: t.sintonia.block5.stateNull,
+              };
               return (
                 <div
                   key={ch.id}
@@ -2697,12 +2731,12 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       </span>
                       {isHighlightedByAnamnesis([chInfo.name, chInfo.sanskrit]) && (
                         <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40 rounded inline-flex items-center gap-1">
-                          Sinalizado na Anamnese
+                          {t.sintonia.block5.signaledInAnamnesis}
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] font-medium text-[#B45309] pl-4">
-                      {isCompany ? 'Setor / Foco: ' : 'Glândula: '} {chInfo.gland}
+                      {isCompany ? (language === 'pt' ? 'Setor / Foco: ' : language === 'en' ? 'Sector / Focus: ' : 'Sector / Enfoque: ') : (language === 'pt' ? 'Glândula: ' : language === 'en' ? 'Gland: ' : 'Glándula: ')} {chInfo.gland}
                     </p>
                   </div>
 
@@ -2734,7 +2768,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               : 'bg-white text-[#45464D] border-[#CBD5E1] hover:border-[#94A3B8]'
                           }`}
                         >
-                          {st}
+                          {stateLabelMap[st]}
                         </button>
                       );
                     })}
@@ -2743,7 +2777,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   {/* 3. Controle de % de Desequilíbrio */}
                   <div className="flex items-center gap-2 shrink-0">
                     <input
-                      aria-label={`Desequilíbrio % ${ch.name}`}
+                      aria-label={`Desequilíbrio % ${chInfo.name}`}
                       type="range"
                       min={0}
                       max={100}
@@ -2766,7 +2800,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     />
                     <div className="flex items-center gap-1 shrink-0">
                       <input
-                        aria-label={`Número % desequilíbrio ${ch.name}`}
+                        aria-label={`Número % desequilíbrio ${chInfo.name}`}
                         type="number"
                         min={0}
                         max={100}
@@ -2807,7 +2841,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       }
                       className="w-4 h-4 accent-[#0F172A] cursor-pointer shrink-0"
                     />
-                    <span>Afeta físico</span>
+                    <span>{t.sintonia.block5.affectsPhysical}</span>
                   </label>
                 </div>
               );
@@ -2832,7 +2866,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 {/* Proteção */}
                 <div className="space-y-2.5 p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0]">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0F172A]">Proteção da Aura</span>
+                    <span className="font-semibold text-[#0F172A]">{t.sintonia.block6.auraProtection}</span>
                     <div className="flex items-center gap-1">
                       <input
                         aria-label="Porcentagem de proteção áurica"
@@ -2862,6 +2896,11 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     {(['Aberta 0%', 'Média 50%', 'Fechada 100%'] as AuraProtectionLevel[]).map(
                       (lvl) => {
                         const selected = sheet.auricField.protectionLabel === lvl;
+                        const pLabelMap: Record<AuraProtectionLevel, string> = {
+                          'Aberta 0%': t.sintonia.block6.open0,
+                          'Média 50%': t.sintonia.block6.medium50,
+                          'Fechada 100%': t.sintonia.block6.closed100,
+                        };
                         return (
                           <button
                             key={lvl}
@@ -2874,7 +2913,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                 : NEUTRAL_AURIC_BUTTON_CLASSES
                             }`}
                           >
-                            {lvl}
+                            {pLabelMap[lvl]}
                           </button>
                         );
                       }
@@ -2906,7 +2945,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 {/* Tamanho */}
                 <div className="space-y-2.5 p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0]">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0F172A]">Tamanho do Campo Áurico</span>
+                    <span className="font-semibold text-[#0F172A]">{t.sintonia.block6.auraSize}</span>
                     <div className="flex items-center gap-1">
                       <input
                         aria-label="Porcentagem do tamanho da aura"
@@ -2934,6 +2973,11 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   <div className="grid grid-cols-3 gap-1.5">
                     {(['Encolhida', 'Regular', 'Expandida'] as AuraSizeLevel[]).map((sz) => {
                       const selected = sheet.auricField.sizeLabel === sz;
+                      const sLabelMap: Record<AuraSizeLevel, string> = {
+                        Encolhida: t.sintonia.block6.shrunken,
+                        Regular: t.sintonia.block6.regular,
+                        Expandida: t.sintonia.block6.expanded,
+                      };
                       return (
                         <button
                           key={sz}
@@ -2946,7 +2990,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               : NEUTRAL_AURIC_BUTTON_CLASSES
                           }`}
                         >
-                          {sz}
+                          {sLabelMap[sz]}
                         </button>
                       );
                     })}
@@ -2975,11 +3019,11 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </div>
               </div>
 
-              {/* Cores em Falta & Cores em Excesso */}
+                            {/* Cores em Falta & Cores em Excesso */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0F172A]">Cores em Falta (mín. 3)</span>
+                    <span className="font-semibold text-[#0F172A]">{t.sintonia.block6.missingColorsTitle}</span>
                     <span
                       className={`font-mono font-semibold ${
                         sheet.auricField.missingColors.length < 3 &&
@@ -2989,7 +3033,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       }`}
                     >
                       {sheet.auricField.missingColors.includes('Nenhuma cor em falta')
-                        ? '✓ Pleno'
+                        ? t.sintonia.block6.noneMissingBadge
                         : `${sheet.auricField.missingColors.length}/3 mín.`}
                     </span>
                   </div>
@@ -3004,7 +3048,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                           : 'bg-emerald-50/70 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/60'
                       }`}
                     >
-                      <span>✓ Nenhuma cor em falta</span>
+                      <span>{t.sintonia.block6.noMissingColors}</span>
                     </button>
                   </div>
 
@@ -3016,13 +3060,13 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                           key={`missing-${c.name}`}
                           type="button"
                           aria-pressed={selected}
-                          title={`${c.name} — ${c.chakraLabel}`}
+                          title={`${translateAuricColor(c.name, language)} — ${c.chakraLabel}`}
                           onClick={() => toggleColorTag('missingColors', c.name)}
                           className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all duration-150 cursor-pointer ${
                             selected ? c.activeClasses : NEUTRAL_AURIC_BUTTON_CLASSES
                           }`}
                         >
-                          {c.name}
+                          {translateAuricColor(c.name, language)}
                         </button>
                       );
                     })}
@@ -3037,13 +3081,13 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             key={`missing-extra-${c.name}`}
                             type="button"
                             aria-pressed={selected}
-                            title={`${c.name} — ${c.chakraLabel}`}
+                            title={`${translateAuricColor(c.name, language)} — ${c.chakraLabel}`}
                             onClick={() => toggleColorTag('missingColors', c.name)}
                             className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all duration-150 cursor-pointer ${
                               selected ? c.activeClasses : NEUTRAL_AURIC_BUTTON_CLASSES
                             }`}
                           >
-                            {c.name}
+                            {translateAuricColor(c.name, language)}
                           </button>
                         );
                       })}
@@ -3056,14 +3100,14 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     className="text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] underline-offset-2 hover:underline cursor-pointer"
                   >
                     {showExtraMissingColors
-                      ? '− Ocultar Tonalidades Extras'
-                      : '+ Tonalidades Extras (Rosa, Dourado, Branco, Cinza, Marrom, Preto)'}
+                      ? t.sintonia.block6.hideExtraColors
+                      : t.sintonia.block6.showExtraColors}
                   </button>
                 </div>
 
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0F172A]">Cores em Excesso (mín. 3)</span>
+                    <span className="font-semibold text-[#0F172A]">{t.sintonia.block6.excessColorsTitle}</span>
                     <span
                       className={`font-mono font-semibold ${
                         sheet.auricField.excessColors.length < 3 &&
@@ -3073,7 +3117,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       }`}
                     >
                       {sheet.auricField.excessColors.includes('Nenhuma cor em excesso')
-                        ? '✓ Pleno'
+                        ? t.sintonia.block6.noneExcessBadge
                         : `${sheet.auricField.excessColors.length}/3 mín.`}
                     </span>
                   </div>
@@ -3088,7 +3132,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                           : 'bg-emerald-50/70 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/60'
                       }`}
                     >
-                      <span>✓ Nenhuma cor em excesso</span>
+                      <span>{t.sintonia.block6.noExcessColors}</span>
                     </button>
                   </div>
 
@@ -3100,13 +3144,13 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                           key={`excess-${c.name}`}
                           type="button"
                           aria-pressed={selected}
-                          title={`${c.name} — ${c.chakraLabel}`}
+                          title={`${translateAuricColor(c.name, language)} — ${c.chakraLabel}`}
                           onClick={() => toggleColorTag('excessColors', c.name)}
                           className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all duration-150 cursor-pointer ${
                             selected ? c.activeClasses : NEUTRAL_AURIC_BUTTON_CLASSES
                           }`}
                         >
-                          {c.name}
+                          {translateAuricColor(c.name, language)}
                         </button>
                       );
                     })}
@@ -3121,13 +3165,13 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             key={`excess-extra-${c.name}`}
                             type="button"
                             aria-pressed={selected}
-                            title={`${c.name} — ${c.chakraLabel}`}
+                            title={`${translateAuricColor(c.name, language)} — ${c.chakraLabel}`}
                             onClick={() => toggleColorTag('excessColors', c.name)}
                             className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all duration-150 cursor-pointer ${
                               selected ? c.activeClasses : NEUTRAL_AURIC_BUTTON_CLASSES
                             }`}
                           >
-                            {c.name}
+                            {translateAuricColor(c.name, language)}
                           </button>
                         );
                       })}
@@ -3140,8 +3184,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     className="text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] underline-offset-2 hover:underline cursor-pointer"
                   >
                     {showExtraExcessColors
-                      ? '− Ocultar Tonalidades Extras'
-                      : '+ Tonalidades Extras (Rosa, Dourado, Branco, Cinza, Marrom, Preto)'}
+                      ? t.sintonia.block6.hideExtraColors
+                      : t.sintonia.block6.showExtraColors}
                   </button>
                 </div>
               </div>
@@ -3152,27 +3196,75 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   sheet.auricField.missingColors,
                   sheet.auricField.excessColors
                 );
+                const translateMappingList = (mappings: string[]) =>
+                  mappings.map((item) => {
+                    const match = item.match(/^(.+?)\s*\((.+?)\)$/);
+                    if (match) {
+                      const col = translateAuricColor(match[1].trim(), language);
+                      const chk = translateChakraShortName(match[2].trim(), language);
+                      return `${col} (${chk})`;
+                    }
+                    return translateAuricColor(item, language);
+                  });
+
+                const translatedMissingMappings = translateMappingList(correlation.missingMappings);
+                const translatedExcessMappings = translateMappingList(correlation.excessMappings);
+
+                const getTranslatedSummary = (text: string) => {
+                  if (language === 'pt') return text;
+                  if (/harmonia cromática plena/i.test(text)) {
+                    return language === 'en'
+                      ? 'Full chromatic harmony (no missing or excess colors).'
+                      : 'Armonía cromática plena (ningún color faltante o en exceso).';
+                  }
+                  if (/nenhuma cor em falta/i.test(text)) {
+                    return language === 'en'
+                      ? 'No missing colors (spectrum supplied).'
+                      : 'Ningún color faltante (espectro abastecido).';
+                  }
+                  if (/nenhuma cor em excesso/i.test(text)) {
+                    return language === 'en'
+                      ? 'No excess colors (no chromatic overloads).'
+                      : 'Ningún color en exceso (sin sobrecargas cromáticas).';
+                  }
+                  if (/sobrecarga nos chakras inferiores/i.test(text)) {
+                    const mStr = translatedMissingMappings.join(', ');
+                    const eStr = translatedExcessMappings.join(', ');
+                    return language === 'en'
+                      ? `Overload in lower/middle chakras (${eStr}) associated with deficiency in upper chakras (${mStr}).`
+                      : `Sobrecarga en los chakras inferiores/medios (${eStr}) asociada con deficiencia en los chakras superiores (${mStr}).`;
+                  }
+                  if (/excesso de atividade mental/i.test(text)) {
+                    const mStr = translatedMissingMappings.join(', ');
+                    const eStr = translatedExcessMappings.join(', ');
+                    return language === 'en'
+                      ? `Excess superior mental/spiritual activity (${eStr}) with grounding deficiency in lower/middle chakras (${mStr}).`
+                      : `Exceso de actividad mental/espiritual superior (${eStr}) con deficiencia de arraigo en los chakras inferiores/medios (${mStr}).`;
+                  }
+                  return text;
+                };
+
                 return (
                   <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0] space-y-1.5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
-                      Leitura Cruzada: Cores da Aura × Chakras Correspondentes
+                      {t.sintonia.block6.crossReading}
                     </p>
                     <p className="text-xs text-[#0F172A] leading-relaxed">
-                      {correlation.summaryText}
+                      {getTranslatedSummary(correlation.summaryText)}
                     </p>
-                    {(correlation.missingMappings.length > 0 ||
-                      correlation.excessMappings.length > 0) && (
+                    {(translatedMissingMappings.length > 0 ||
+                      translatedExcessMappings.length > 0) && (
                       <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[11px] text-[#45464D]">
-                        {correlation.missingMappings.length > 0 && (
+                        {translatedMissingMappings.length > 0 && (
                           <span>
-                            <strong className="text-[#0F172A]">Em Falta:</strong>{' '}
-                            {correlation.missingMappings.join(' · ')}
+                            <strong className="text-[#0F172A]">{t.sintonia.block6.missingColorsLabel}</strong>{' '}
+                            {translatedMissingMappings.join(' · ')}
                           </span>
                         )}
-                        {correlation.excessMappings.length > 0 && (
+                        {translatedExcessMappings.length > 0 && (
                           <span>
-                            <strong className="text-[#0F172A]">Em Excesso:</strong>{' '}
-                            {correlation.excessMappings.join(' · ')}
+                            <strong className="text-[#0F172A]">{t.sintonia.block6.excessColorsLabel}</strong>{' '}
+                            {translatedExcessMappings.join(' · ')}
                           </span>
                         )}
                       </div>
@@ -3200,7 +3292,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               {/* Distúrbios Espirituais */}
               <div className="space-y-2">
                 <p className="text-xs font-semibold text-[#0F172A]">
-                  Distúrbios Espirituais & Interferências Sutis
+                  {t.sintonia.block7.spiritualDisturbancesTitle}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {Array.from(
@@ -3222,7 +3314,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                           onChange={() => toggleListValue('spiritualDisturbances', opt)}
                           className="w-4 h-4 accent-[#0F172A]"
                         />
-                        <span>{opt}</span>
+                        <span>{translateInterference(opt, language)}</span>
                       </label>
                     );
                   })}
@@ -3232,7 +3324,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     type="text"
                     value={customDisturbance}
                     onChange={(e) => setCustomDisturbance(e.target.value)}
-                    placeholder="Adicionar outro distúrbio espiritual..."
+                    placeholder={language === 'pt' ? 'Adicionar outro distúrbio espiritual...' : language === 'en' ? 'Add another spiritual disturbance...' : 'Agregar otro disturbio espiritual...'}
                     className="flex-1 px-3 py-1.5 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg"
                   />
                   <button
@@ -3245,7 +3337,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#0F172A] text-white rounded-lg cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Incluir
+                    <span>{t.sintonia.block7.addBtn}</span>
                   </button>
                 </div>
               </div>
@@ -3253,7 +3345,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               {/* Implantes & Comprometimentos Cármicos */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-[#E2E8F0]">
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold text-[#0F172A]">Implantes Detectados</p>
+                  <p className="text-xs font-semibold text-[#0F172A]">{t.sintonia.block7.implantsTitle}</p>
                   <div className="space-y-1.5">
                     {Array.from(
                       new Set([...IMPLANT_OPTIONS, ...sheet.spiritualPsycho.implantsDetected])
@@ -3270,7 +3362,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             onChange={() => toggleListValue('implantsDetected', imp)}
                             className="w-3.5 h-3.5 accent-[#0F172A]"
                           />
-                          <span>{imp}</span>
+                          <span>{translateImplant(imp, language)}</span>
                         </label>
                       );
                     })}
@@ -3280,7 +3372,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       type="text"
                       value={customImplant}
                       onChange={(e) => setCustomImplant(e.target.value)}
-                      placeholder="Outro implante..."
+                      placeholder={language === 'pt' ? 'Outro implante...' : language === 'en' ? 'Other implant...' : 'Otro implante...'}
                       className="flex-1 px-2.5 py-1 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded"
                     />
                     <button
@@ -3298,7 +3390,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold text-[#0F172A]">Comprometimentos Cármicos</p>
+                  <p className="text-xs font-semibold text-[#0F172A]">{t.sintonia.block7.karmicTitle}</p>
                   <div className="space-y-1.5">
                     {Array.from(
                       new Set([...KARMIC_OPTIONS, ...sheet.spiritualPsycho.karmicCommitments])
@@ -3315,7 +3407,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             onChange={() => toggleListValue('karmicCommitments', k)}
                             className="w-3.5 h-3.5 accent-[#0F172A]"
                           />
-                          <span>{k}</span>
+                          <span>{translateKarmic(k, language)}</span>
                         </label>
                       );
                     })}
@@ -3325,7 +3417,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       type="text"
                       value={customKarmic}
                       onChange={(e) => setCustomKarmic(e.target.value)}
-                      placeholder="Outro registro cármico..."
+                      placeholder={language === 'pt' ? 'Outro registro cármico...' : language === 'en' ? 'Other karmic record...' : 'Otro registro kármico...'}
                       className="flex-1 px-2.5 py-1 text-xs bg-[#FAF8F5] border border-[#CBD5E1] rounded"
                     />
                     <button
@@ -3346,14 +3438,14 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               {/* Virtudes & Aspectos a Aprimorar */}
               <div className="space-y-4 pt-4 border-t border-[#E2E8F0]">
                 <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
-                  Virtudes &amp; Aspectos a Aprimorar
+                  {t.sintonia.block7.virtuesTitle}
                 </h4>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Subgrupo A — Virtudes Ativas do Consultado */}
                   <div className="space-y-2 p-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0]">
                     <p className="text-xs font-semibold text-[#0F172A]">
-                      Virtudes Ativas do Consultado (Forças a Utilizar a seu Favor)
+                      {t.sintonia.block7.activeVirtuesSubtitle}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {Array.from(
@@ -3371,7 +3463,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                 : 'bg-white text-[#45464D] border-[#E2E8F0]'
                             }`}
                           >
-                            {v}
+                            {translateVirtue(v, language)}
                           </button>
                         );
                       })}
@@ -3381,7 +3473,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         type="text"
                         value={customActiveVirtue}
                         onChange={(e) => setCustomActiveVirtue(e.target.value)}
-                        placeholder="Outra virtude ativa do consultado..."
+                        placeholder={language === 'pt' ? 'Outra virtude ativa do consultado...' : language === 'en' ? 'Other client active virtue...' : 'Otra virtud activa del consultante...'}
                         className="flex-1 px-2.5 py-1 text-xs bg-white border border-[#CBD5E1] rounded"
                       />
                       <button
@@ -3393,7 +3485,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         }}
                         className="px-2.5 py-1 text-xs font-semibold bg-[#0F172A] text-white rounded cursor-pointer"
                       >
-                        + Incluir
+                        {t.sintonia.block7.addBtn}
                       </button>
                     </div>
                   </div>
@@ -3401,7 +3493,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   {/* Subgrupo B — Virtudes & Aspectos a Aprimorar */}
                   <div className="space-y-2 p-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0]">
                     <p className="text-xs font-semibold text-[#0F172A]">
-                      Virtudes &amp; Aspectos a Aprimorar (Ancoragem na Sessão)
+                      {t.sintonia.block7.anchorVirtuesSubtitle}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {Array.from(
@@ -3419,7 +3511,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                 : 'bg-white text-[#45464D] border-[#E2E8F0]'
                             }`}
                           >
-                            {v}
+                            {translateVirtue(v, language)}
                           </button>
                         );
                       })}
@@ -3429,7 +3521,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         type="text"
                         value={customAnchorVirtue}
                         onChange={(e) => setCustomAnchorVirtue(e.target.value)}
-                        placeholder="Outra virtude ou aspecto a aprimorar..."
+                        placeholder={language === 'pt' ? 'Outra virtude ou aspecto a aprimorar...' : language === 'en' ? 'Other virtue or aspect to improve...' : 'Otra virtud o aspecto a mejorar...'}
                         className="flex-1 px-2.5 py-1 text-xs bg-white border border-[#CBD5E1] rounded"
                       />
                       <button
@@ -3441,7 +3533,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         }}
                         className="px-2.5 py-1 text-xs font-semibold bg-[#0F172A] text-white rounded cursor-pointer"
                       >
-                        + Incluir
+                        {t.sintonia.block7.addBtn}
                       </button>
                     </div>
                   </div>
@@ -3469,7 +3561,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   <Activity className="w-5 h-5 text-[#B45309]" />
                   <div>
                     <p className="text-xs text-[#64748B]">
-                      Informe o % de Desequilíbrio e a Energia de Saúde em Ångströms (0 a 18.000 Å, passo 500). Valores &lt; 6.500 Å acionam o Protocolo Anti-Catarse automaticamente.
+                      {t.sintonia.block8.instructionNote}
                     </p>
                   </div>
                 </div>
@@ -3481,7 +3573,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#166534] bg-[#DCFCE7] border border-[#16A34A]/40 rounded-lg hover:bg-[#BBF7D0] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    Preencher Padrão Saudável (9.500 Å)
+                    {t.sintonia.block8.fillHealthyDefaults}
                   </button>
                   <span
                     className={`font-mono tabular-nums text-xs font-semibold ${
@@ -3490,22 +3582,22 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         : 'text-[#0F172A]'
                     }`}
                   >
-                    {imbalancedOrgansCount} órgão(s) · {affectedSystemsCount} sistema(s) em atenção
+                    {t.sintonia.block8.organsSystemsAttention.replace('{organsCount}', String(imbalancedOrgansCount)).replace('{systemsCount}', String(affectedSystemsCount))}
                   </span>
                 </div>
               </div>
 
               {/* Legenda Faixas de Bovis */}
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="font-semibold text-[#64748B]">Indicador Bovis (Å):</span>
+                <span className="font-semibold text-[#64748B]">{t.sintonia.block8.bovisIndicatorLabel}</span>
                 <span className="px-2 py-0.5 rounded border bg-[#BA1A1A]/10 text-[#93000A] border-[#BA1A1A]/40 font-medium">
-                  &lt; 6.500 Å · Alerta Crítico
+                  {t.sintonia.block8.criticalAlert}
                 </span>
                 <span className="px-2 py-0.5 rounded border bg-[#FEF3C7] text-[#92400E] border-[#D97706]/50 font-medium">
-                  6.500 Å · Limiar Mínimo
+                  {t.sintonia.block8.minThreshold}
                 </span>
                 <span className="px-2 py-0.5 rounded border bg-[#DCFCE7] text-[#166534] border-[#16A34A]/40 font-medium">
-                  ≥ 7.000 Å · Equilíbrio
+                  {t.sintonia.block8.balance}
                 </span>
               </div>
 
@@ -3520,7 +3612,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0]'
                   }`}
                 >
-                  Todos os 15 Sistemas (38)
+                  {t.sintonia.block8.systemsTabAll}
                 </button>
                 {SYSTEM_CODES_ORDER.map((code) => {
                   const countInSys = sheet.organs.filter(
@@ -3540,7 +3632,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       key={code}
                       type="button"
                       onClick={() => setActiveSystemTab(code)}
-                      title={ANSAE_SYSTEMS_META[code]}
+                      title={t.systemsMap[code] || ANSAE_SYSTEMS_META[code]}
                       className={`px-2.5 py-1.5 text-xs font-mono font-semibold rounded-lg border cursor-pointer ${
                         active
                           ? 'bg-[#0F172A] text-white border-[#0F172A]'
@@ -3560,10 +3652,10 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
-                    Bloco A · 15 Sistemas Orgânicos (Aferição Sistêmica ANSAE)
+                    {t.sintonia.block8.blockASystems}
                   </h3>
                   <span className="text-[11px] text-[#64748B]">
-                    Registro direto de % Desequilíbrio e Energia de Saúde (Å)
+                    {t.sintonia.block8.blockASub}
                   </span>
                 </div>
 
@@ -3630,7 +3722,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                 </p>
                                 {isHighlightedByAnamnesis([sys.systemName, sys.systemCode]) && (
                                   <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40 rounded inline-flex items-center gap-1">
-                                    Sinalizado na Anamnese
+                                    {t.sintonia.block8.signaledAnamnesis}
                                   </span>
                                 )}
                               </div>
@@ -3658,7 +3750,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#E2E8F0]/80">
                           <div>
                             <label className="block text-[10px] text-[#64748B] mb-0.5">
-                              % Desequilíbrio
+                              {t.sintonia.block8.imbalancePercentHeader}
                             </label>
                             <input
                               type="number"
@@ -3690,7 +3782,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
 
                           <div>
                             <label className="block text-[10px] font-semibold text-[#0F172A] mb-0.5">
-                              Energia (Å)
+                              {t.sintonia.block8.energyHeader}
                             </label>
                             <input
                               type="number"
@@ -3731,7 +3823,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         {sys.isImbalanced ? (
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <label className="block text-[10px] text-[#64748B] mb-0.5">Tempo</label>
+                              <label className="block text-[10px] text-[#64748B] mb-0.5">{t.sintonia.block8.timeLabel}</label>
                               <input
                                 type="number"
                                 min={0}
@@ -3756,7 +3848,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] text-[#64748B] mb-0.5">Unidade</label>
+                              <label className="block text-[10px] text-[#64748B] mb-0.5">{t.sintonia.block8.unitLabel}</label>
                               <select
                                 value={sys.durationUnit}
                                 onChange={(e) => {
@@ -3776,9 +3868,9 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                 }}
                                 className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
                               >
-                                <option value="h">horas</option>
-                                <option value="d">dias</option>
-                                <option value="m">meses</option>
+                                <option value="h">{t.sintonia.block8.hoursUnit}</option>
+                                <option value="d">{t.sintonia.block8.daysUnit}</option>
+                                <option value="m">{t.sintonia.block8.monthsUnit}</option>
                               </select>
                             </div>
                           </div>
@@ -3802,7 +3894,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               }
                               className="text-[10px] font-semibold text-[#166534] hover:underline cursor-pointer"
                             >
-                              Preencher Padrão Saudável (9.500 Å)
+                              {t.sintonia.block8.fillHealthyDefaults}
                             </button>
                           </div>
                         )}
@@ -3816,10 +3908,10 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               <div className="space-y-3 pt-2 border-t border-[#E2E8F0]">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#B45309]">
-                    Bloco B · 38 Órgãos e Glândulas (Detalhamento Anatômico ANSAE)
+                    {t.sintonia.block8.blockBOrgans}
                   </h3>
                   <span className="text-[11px] text-[#64748B]">
-                    Energia (Å) ao lado de % Desequilíbrio
+                    {t.sintonia.block8.blockBSub}
                   </span>
                 </div>
 
@@ -3881,15 +3973,15 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             />
                             <div>
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <p className="text-xs font-bold text-[#0F172A]">{organ.organName}</p>
+                                <p className="text-xs font-bold text-[#0F172A]">{translateOrgan(organ.organName, language)}</p>
                                 {isHighlightedByAnamnesis([organ.organName, organ.systemName, organ.systemCode]) && (
                                   <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/40 rounded inline-flex items-center gap-1">
-                                    Sinalizado na Anamnese
+                                    {t.sintonia.block8.signaledAnamnesis}
                                   </span>
                                 )}
                               </div>
                               <p className="text-[11px] font-mono text-[#64748B]">
-                                {organ.systemCode} · {organ.systemName}
+                                {organ.systemCode} · {t.systemsMap[organ.systemCode] || organ.systemName}
                               </p>
                               <div className="mt-1 flex flex-wrap items-center gap-1.5">
                                 <span
@@ -3915,7 +4007,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#E2E8F0]/80">
                           <div>
                             <label className="block text-[10px] text-[#64748B] mb-0.5">
-                              % Desequilíbrio
+                              {t.sintonia.block8.imbalancePercentHeader}
                             </label>
                             <input
                               type="number"
@@ -3947,7 +4039,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
 
                           <div>
                             <label className="block text-[10px] font-semibold text-[#0F172A] mb-0.5">
-                              Energia (Å)
+                              {t.sintonia.block8.energyHeader}
                             </label>
                             <input
                               type="number"
@@ -3988,7 +4080,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         {organ.isImbalanced ? (
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <label className="block text-[10px] text-[#64748B] mb-0.5">Tempo</label>
+                              <label className="block text-[10px] text-[#64748B] mb-0.5">{t.sintonia.block8.timeLabel}</label>
                               <input
                                 type="number"
                                 min={0}
@@ -4011,7 +4103,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] text-[#64748B] mb-0.5">Unidade</label>
+                              <label className="block text-[10px] text-[#64748B] mb-0.5">{t.sintonia.block8.unitLabel}</label>
                               <select
                                 value={organ.durationUnit}
                                 onChange={(e) => {
@@ -4029,9 +4121,9 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                 }}
                                 className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
                               >
-                                <option value="h">horas</option>
-                                <option value="d">dias</option>
-                                <option value="m">meses</option>
+                                <option value="h">{t.sintonia.block8.hoursUnit}</option>
+                                <option value="d">{t.sintonia.block8.daysUnit}</option>
+                                <option value="m">{t.sintonia.block8.monthsUnit}</option>
                               </select>
                             </div>
                           </div>
@@ -4053,7 +4145,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               }
                               className="text-[10px] font-semibold text-[#166534] hover:underline cursor-pointer"
                             >
-                              Preencher Padrão Saudável (9.500 Å)
+                              {t.sintonia.block8.fillHealthyDefaults}
                             </button>
                           </div>
                         )}

@@ -385,6 +385,23 @@ export interface Translations {
       stateHyper: string;
       stateNull: string;
       affectsPhysical: string;
+      systemSub: string;
+      systemTitle: string;
+      signaledInAnamnesis: string;
+      corpCoronario: { name: string; sanskrit: string; gland: string };
+      corpFrontal: { name: string; sanskrit: string; gland: string };
+      corpLaringeo: { name: string; sanskrit: string; gland: string };
+      corpCardiaco: { name: string; sanskrit: string; gland: string };
+      corpPlexo: { name: string; sanskrit: string; gland: string };
+      corpSacro: { name: string; sanskrit: string; gland: string };
+      corpBasico: { name: string; sanskrit: string; gland: string };
+      humCoronario: { name: string; sanskrit: string; gland: string };
+      humFrontal: { name: string; sanskrit: string; gland: string };
+      humLaringeo: { name: string; sanskrit: string; gland: string };
+      humCardiaco: { name: string; sanskrit: string; gland: string };
+      humPlexo: { name: string; sanskrit: string; gland: string };
+      humSacro: { name: string; sanskrit: string; gland: string };
+      humBasico: { name: string; sanskrit: string; gland: string };
     };
     block6: {
       auraProtection: string;
@@ -398,13 +415,29 @@ export interface Translations {
       crossReading: string;
       missingColors: string;
       excessColors: string;
+      missingColorsLabel: string;
+      excessColorsLabel: string;
+      missingColorsTitle: string;
+      excessColorsTitle: string;
+      noMissingColors: string;
+      noExcessColors: string;
+      hideExtraColors: string;
+      showExtraColors: string;
+      noneMissingBadge: string;
+      noneExcessBadge: string;
     };
     block7: {
       spiritualDisturbancesTitle: string;
       implantsTitle: string;
       karmicTitle: string;
       virtuesTitle: string;
+      activeVirtuesSubtitle: string;
+      anchorVirtuesSubtitle: string;
       customPlaceholder: string;
+      customImplantPlaceholder: string;
+      customKarmicPlaceholder: string;
+      customActiveVirtuePlaceholder: string;
+      customAnchorVirtuePlaceholder: string;
       addBtn: string;
     };
     block8: {
@@ -414,6 +447,26 @@ export interface Translations {
       tableEnergy: string;
       tableStatus: string;
       tableActions: string;
+      fillHealthyDefaults: string;
+      bovisIndicatorLabel: string;
+      criticalAlert: string;
+      minThreshold: string;
+      balance: string;
+      blockASystems: string;
+      blockASub: string;
+      blockBOrgans: string;
+      blockBSub: string;
+      timeLabel: string;
+      unitLabel: string;
+      hoursUnit: string;
+      daysUnit: string;
+      monthsUnit: string;
+      imbalancePercentHeader: string;
+      energyHeader: string;
+      organsSystemsAttention: string;
+      signaledAnamnesis: string;
+      subjectiveNoteLabel: string;
+      subjectiveNotePlaceholder: string;
     };
   };
   mesa: {
@@ -843,6 +896,23 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         stateHyper: 'Hiper',
         stateNull: 'Nulo',
         affectsPhysical: 'Afeta físico',
+        systemSub: 'Sistema Endócrino & Sutis',
+        systemTitle: '7 Chakras & Glândulas Endócrinas Correspondentes',
+        signaledInAnamnesis: 'Sinalizado na Anamnese',
+        corpCoronario: { name: 'Coronário (Missão & Proteção)', sanskrit: 'Missão', gland: 'Governança & Valores' },
+        corpFrontal: { name: 'Frontal (Estratégia & Inovação)', sanskrit: 'Estratégia', gland: 'Visão de Futuro & P&D' },
+        corpLaringeo: { name: 'Laríngeo (Marketing & Comunicação)', sanskrit: 'Comunicação', gland: 'Marca & Posicionamento' },
+        corpCardiaco: { name: 'Cardíaco (Equipe & Clientes)', sanskrit: 'Cultura', gland: 'Clima Organizacional' },
+        corpPlexo: { name: 'Plexo Solar (Gestão & Liderança)', sanskrit: 'Gestão', gland: 'Tomada de Decisão & Diretoria' },
+        corpSacro: { name: 'Sacro (Produtividade & Parcerias)', sanskrit: 'Produtividade', gland: 'Fluxo Operacional & Contratos' },
+        corpBasico: { name: 'Base (Caixa & Estrutura)', sanskrit: 'Estrutura', gland: 'Saúde Financeira / Caixa & Imóvel' },
+        humCoronario: { name: 'Coronário', sanskrit: 'Sahasrara', gland: 'Pineal' },
+        humFrontal: { name: 'Frontal', sanskrit: 'Ajna', gland: 'Hipófise' },
+        humLaringeo: { name: 'Laríngeo', sanskrit: 'Vishuddha', gland: 'Tireoide' },
+        humCardiaco: { name: 'Cardíaco', sanskrit: 'Anahata', gland: 'Timo' },
+        humPlexo: { name: 'Plexo Solar', sanskrit: 'Manipura', gland: 'Pâncreas / Adrenais' },
+        humSacro: { name: 'Sacro', sanskrit: 'Svadhisthana', gland: 'Gônadas' },
+        humBasico: { name: 'Base', sanskrit: 'Muladhara', gland: 'Suprarrenais' },
       },
       block6: {
         auraProtection: 'Proteção da Aura',
@@ -856,22 +926,58 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         crossReading: 'LEITURA CRUZADA: CORES DA AURA × CHAKRAS CORRESPONDENTES',
         missingColors: 'Em Falta:',
         excessColors: 'Em Excesso:',
+        missingColorsLabel: 'Em Falta:',
+        excessColorsLabel: 'Em Excesso:',
+        missingColorsTitle: 'Cores em Falta (mín. 3)',
+        excessColorsTitle: 'Cores em Excesso (mín. 3)',
+        noMissingColors: '✓ Nenhuma cor em falta',
+        noExcessColors: '✓ Nenhuma cor em excesso',
+        hideExtraColors: '− Ocultar Tonalidades Extras',
+        showExtraColors: '+ Tonalidades Extras (Rosa, Dourado, Branco, Cinza, Marrom, Preto)',
+        noneMissingBadge: '✓ Pleno',
+        noneExcessBadge: '✓ Pleno',
       },
       block7: {
         spiritualDisturbancesTitle: 'Distúrbios Espirituais & Interferências Sutis',
-        implantsTitle: 'Implantes & Selos Astrais',
-        karmicTitle: 'Pactos, Votos & Carma',
-        virtuesTitle: 'Virtudes Ativas & Âncoras',
+        implantsTitle: 'Implantes Detectados',
+        karmicTitle: 'Comprometimentos Cármicos',
+        virtuesTitle: 'VIRTUDES & ASPECTOS A APRIMORAR',
+        activeVirtuesSubtitle: 'Virtudes Ativas do Consultado (Forças a Utilizar a seu Favor)',
+        anchorVirtuesSubtitle: 'Virtudes & Aspectos a Aprimorar (Ancoragem na Sessão)',
         customPlaceholder: 'Adicionar outro distúrbio espiritual...',
+        customImplantPlaceholder: 'Outro implante...',
+        customKarmicPlaceholder: 'Outro registro cármico...',
+        customActiveVirtuePlaceholder: 'Outra virtude ativa do consultado...',
+        customAnchorVirtuePlaceholder: 'Outra virtude ou aspecto a aprimorar...',
         addBtn: '+ Incluir',
       },
       block8: {
         instructionNote: 'Informe o % de Desequilíbrio e a Energia de Saúde em Ångströms (0 a 18.000 Å, passo 500). Valores < 6.500 Å acionam o Protocolo Anti-Catarse automaticamente.',
-        systemsTabAll: 'Todos os Sistemas',
+        systemsTabAll: 'Todos os 15 Sistemas (38)',
         tableSystem: 'Sistema / Órgão',
         tableEnergy: 'Energia (Å)',
         tableStatus: 'Status / Tônus',
         tableActions: 'Ações',
+        fillHealthyDefaults: 'Preencher Padrão Saudável (9.500 Å)',
+        bovisIndicatorLabel: 'Indicador Bovis (Å):',
+        criticalAlert: '< 6.500 Å · Alerta Crítico',
+        minThreshold: '6.500 Å · Limiar Mínimo',
+        balance: '≥ 7.000 Å · Equilíbrio',
+        blockASystems: 'Bloco A · 15 Sistemas Orgânicos (Aferição Sistêmica ANSAE)',
+        blockASub: 'Registro direto de % Desequilíbrio e Energia de Saúde (Å)',
+        blockBOrgans: 'Bloco B · 38 Órgãos e Glândulas (Detalhamento Anatômico ANSAE)',
+        blockBSub: 'Energia (Å) ao lado de % Desequilíbrio',
+        timeLabel: 'Tempo',
+        unitLabel: 'Unidade',
+        hoursUnit: 'horas',
+        daysUnit: 'dias',
+        monthsUnit: 'meses',
+        imbalancePercentHeader: '% Desequilíbrio',
+        energyHeader: 'Energia (Å)',
+        organsSystemsAttention: '{organsCount} órgão(s) · {systemsCount} sistema(s) em atenção',
+        signaledAnamnesis: 'Sinalizado na Anamnese',
+        subjectiveNoteLabel: 'Breve relato subjetivo do consulente (opcional)',
+        subjectiveNotePlaceholder: 'Ex.: Dormiu melhor após a desimpregnação, redução da pressão no peito, mais disposição...',
       },
     },
     mesa: {
@@ -912,21 +1018,21 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       chapter6: 'Glossário Maestro (A–Z)',
     },
     systemsMap: {
-      'SC': 'Sistema Circulatório',
-      'SD': 'Sistema Digestivo',
-      'SEnd': 'Sistema Endócrino',
-      'SExc': 'Sistema Excretor / Urinário',
-      'SI': 'Sistema Imunológico / Linfático',
-      'SL': 'Sistema Locomotor / Esquelético',
-      'SNC': 'Sistema Nervoso Central',
-      'SNP': 'Sistema Nervoso Periférico',
-      'SRep': 'Sistema Reprodutor',
-      'SResp': 'Sistema Respiratório',
-      'SS': 'Sistema Sensorial',
-      'SU': 'Sistema Tegumentar / Pele',
-      'SEsq': 'Sistema Esquelético',
-      'SM': 'Sistema Muscular',
-      'ST': 'Sistema Termorregulador',
+      'SC': '[SC] Sistema Cardiovascular',
+      'SD': '[SD] Sistema Digestório',
+      'SEnd': '[SEnd] Sistema Endócrino',
+      'SExc': '[SExc] Sistema Excretor',
+      'SI': '[SI] Sistema Imunológico',
+      'SL': '[SL] Sistema Linfático',
+      'SNC': '[SNC] Sistema Nervoso Central',
+      'SNP': '[SNP] Sistema Nervoso Periférico',
+      'SRep': '[SRep] Sistema Reprodutor',
+      'SResp': '[SResp] Sistema Respiratório',
+      'SS': '[SS] Sistema Sensorial',
+      'SU': '[SU] Sistema Urinário',
+      'SEsq': '[SEsq] Sistema Esquelético',
+      'SM': '[SM] Sistema Muscular',
+      'ST': '[ST] Sistema Tegumentar',
     },
     pyramidMap: {
       'nenhum': 'Nenhum (Apenas Placa / Cristal)',
@@ -1272,7 +1378,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       badges: {
         fields: 'field(s)',
         alerts: 'alert(s)',
-        colors: 'color(es)',
+        colors: 'color(s)',
         domains: 'domain(s)',
         organsCount: 'organ(s)',
       },
@@ -1320,6 +1426,23 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         stateHyper: 'Hyper',
         stateNull: 'Null',
         affectsPhysical: 'Affects physical',
+        systemSub: 'Endocrine & Subtle System',
+        systemTitle: '7 Chakras & Corresponding Endocrine Glands',
+        signaledInAnamnesis: 'Signaled in Anamnesis',
+        corpCoronario: { name: 'Crown (Mission & Protection)', sanskrit: 'Mission', gland: 'Governance & Values' },
+        corpFrontal: { name: 'Third Eye (Strategy & Innovation)', sanskrit: 'Strategy', gland: 'Future Vision & R&D' },
+        corpLaringeo: { name: 'Throat (Marketing & Communication)', sanskrit: 'Communication', gland: 'Brand & Positioning' },
+        corpCardiaco: { name: 'Heart (Team & Clients)', sanskrit: 'Culture', gland: 'Organizational Climate' },
+        corpPlexo: { name: 'Solar Plexus (Management & Leadership)', sanskrit: 'Management', gland: 'Decision Making & Board' },
+        corpSacro: { name: 'Sacral (Productivity & Partnerships)', sanskrit: 'Productivity', gland: 'Operational Flow & Contracts' },
+        corpBasico: { name: 'Root (Cash & Structure)', sanskrit: 'Structure', gland: 'Financial Health / Cash & Real Estate' },
+        humCoronario: { name: 'Crown', sanskrit: 'Sahasrara', gland: 'Pineal' },
+        humFrontal: { name: 'Third Eye', sanskrit: 'Ajna', gland: 'Pituitary' },
+        humLaringeo: { name: 'Throat', sanskrit: 'Vishuddha', gland: 'Thyroid' },
+        humCardiaco: { name: 'Heart', sanskrit: 'Anahata', gland: 'Thymus' },
+        humPlexo: { name: 'Solar Plexus', sanskrit: 'Manipura', gland: 'Pancreas / Adrenals' },
+        humSacro: { name: 'Sacral', sanskrit: 'Svadhisthana', gland: 'Gonads' },
+        humBasico: { name: 'Root', sanskrit: 'Muladhara', gland: 'Adrenals' },
       },
       block6: {
         auraProtection: 'Aura Protection',
@@ -1333,22 +1456,58 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         crossReading: 'CROSS READING: AURA COLORS × CORRESPONDING CHAKRAS',
         missingColors: 'Missing:',
         excessColors: 'In Excess:',
+        missingColorsLabel: 'Missing:',
+        excessColorsLabel: 'In Excess:',
+        missingColorsTitle: 'Missing Colors (min. 3)',
+        excessColorsTitle: 'Excess Colors (min. 3)',
+        noMissingColors: '✓ No missing colors',
+        noExcessColors: '✓ No excess colors',
+        hideExtraColors: '− Hide Extra Shades',
+        showExtraColors: '+ Extra Shades (Pink, Gold, White, Gray, Brown, Black)',
+        noneMissingBadge: '✓ Full',
+        noneExcessBadge: '✓ Full',
       },
       block7: {
         spiritualDisturbancesTitle: 'Spiritual Disturbances & Subtle Interferences',
-        implantsTitle: 'Implants & Astral Seals',
-        karmicTitle: 'Pacts, Vows & Karma',
-        virtuesTitle: 'Active Virtues & Anchors',
+        implantsTitle: 'Detected Implants',
+        karmicTitle: 'Karmic Commitments',
+        virtuesTitle: 'VIRTUES & ASPECTS TO ENHANCE',
+        activeVirtuesSubtitle: 'Client Active Virtues (Strengths to Use in Your Favor)',
+        anchorVirtuesSubtitle: 'Virtues & Aspects to Improve (Session Anchoring)',
         customPlaceholder: 'Add another spiritual disturbance...',
-        addBtn: '+ Include',
+        customImplantPlaceholder: 'Other implant...',
+        customKarmicPlaceholder: 'Other karmic record...',
+        customActiveVirtuePlaceholder: 'Other client active virtue...',
+        customAnchorVirtuePlaceholder: 'Other virtue or aspect to improve...',
+        addBtn: '+ Add',
       },
       block8: {
-        instructionNote: 'Enter the Imbalance % and Health Energy in Ångströms (0 to 18,000 Å, step 500). Values < 6,500 Å automatically trigger the Anti-Catharsis Protocol.',
-        systemsTabAll: 'All Systems',
+        instructionNote: 'Enter the % Imbalance and Health Energy in Ångströms (0 to 18,000 Å, step 500). Values < 6,500 Å automatically trigger the Anti-Catharsis Protocol.',
+        systemsTabAll: 'All 15 Systems (38)',
         tableSystem: 'System / Organ',
         tableEnergy: 'Energy (Å)',
         tableStatus: 'Status / Tone',
         tableActions: 'Actions',
+        fillHealthyDefaults: 'Fill Healthy Standard (9,500 Å)',
+        bovisIndicatorLabel: 'Bovis Indicator (Å):',
+        criticalAlert: '< 6.500 Å · Critical Alert',
+        minThreshold: '6.500 Å · Minimum Threshold',
+        balance: '≥ 7.000 Å · Balance',
+        blockASystems: 'Block A · 15 Organic Systems (ANSAE Systemic Assessment)',
+        blockASub: 'Direct record of % Imbalance and Health Energy (Å)',
+        blockBOrgans: 'Block B · 38 Organs and Glands (ANSAE Anatomical Detail)',
+        blockBSub: 'Energy (Å) next to % Imbalance',
+        timeLabel: 'Time',
+        unitLabel: 'Unit',
+        hoursUnit: 'hours',
+        daysUnit: 'days',
+        monthsUnit: 'months',
+        imbalancePercentHeader: '% Imbalance',
+        energyHeader: 'Energy (Å)',
+        organsSystemsAttention: '{organsCount} organ(s) · {systemsCount} system(s) in attention',
+        signaledAnamnesis: 'Signaled in Anamnesis',
+        subjectiveNoteLabel: 'Brief subjective client report (optional)',
+        subjectiveNotePlaceholder: 'Ex.: Slept better after clearing, chest pressure reduction, more energy...',
       },
     },
     mesa: {
@@ -1389,21 +1548,21 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       chapter6: 'Maestro Glossary (A–Z)',
     },
     systemsMap: {
-      'SC': 'Circulatory System',
-      'SD': 'Digestive System',
-      'SEnd': 'Endocrine System',
-      'SExc': 'Excretory / Urinary System',
-      'SI': 'Immunological / Lymphatic System',
-      'SL': 'Locomotor / Skeletal System',
-      'SNC': 'Central Nervous System',
-      'SNP': 'Peripheral Nervous System',
-      'SRep': 'Reproductive System',
-      'SResp': 'Respiratory System',
-      'SS': 'Sensory System',
-      'SU': 'Tegumentary / Skin System',
-      'SEsq': 'Skeletal System',
-      'SM': 'Muscular System',
-      'ST': 'Thermoregulatory System',
+      'SC': '[SC] Cardiovascular System',
+      'SD': '[SD] Digestive System',
+      'SEnd': '[SEnd] Endocrine System',
+      'SExc': '[SExc] Excretory System',
+      'SI': '[SI] Immune System',
+      'SL': '[SL] Lymphatic System',
+      'SNC': '[SNC] Central Nervous System',
+      'SNP': '[SNP] Peripheral Nervous System',
+      'SRep': '[SRep] Reproductive System',
+      'SResp': '[SResp] Respiratory System',
+      'SS': '[SS] Sensory System',
+      'SU': '[SU] Urinary System',
+      'SEsq': '[SEsq] Skeletal System',
+      'SM': '[SM] Muscular System',
+      'ST': '[ST] Integumentary System',
     },
     pyramidMap: {
       'nenhum': 'None (Plate / Crystal Only)',
@@ -1797,6 +1956,23 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         stateHyper: 'Hiper',
         stateNull: 'Nulo',
         affectsPhysical: 'Afecta físico',
+        systemSub: 'Sistema Endocrino y Sutil',
+        systemTitle: '7 Chakras y Glándulas Endocrinas Correspondientes',
+        signaledInAnamnesis: 'Señalado en la Anamnesis',
+        corpCoronario: { name: 'Coronario (Misión y Protección)', sanskrit: 'Misión', gland: 'Gobernanza y Valores' },
+        corpFrontal: { name: 'Frontal (Estrategia e Innovación)', sanskrit: 'Estrategia', gland: 'Visión de Futuro y I+D' },
+        corpLaringeo: { name: 'Laríngeo (Marketing y Comunicación)', sanskrit: 'Comunicación', gland: 'Marca y Posicionamiento' },
+        corpCardiaco: { name: 'Cardíaco (Equipo y Clientes)', sanskrit: 'Cultura', gland: 'Clima Organizacional' },
+        corpPlexo: { name: 'Plexo Solar (Gestión y Liderazgo)', sanskrit: 'Gestión', gland: 'Toma de Decisiones y Directorio' },
+        corpSacro: { name: 'Sacro (Productividad y Alianzas)', sanskrit: 'Productividad', gland: 'Flujo Operacional y Contratos' },
+        corpBasico: { name: 'Base (Caja y Estructura)', sanskrit: 'Estructura', gland: 'Salud Financiera / Caja e Inmueble' },
+        humCoronario: { name: 'Coronario', sanskrit: 'Sahasrara', gland: 'Pineal' },
+        humFrontal: { name: 'Frontal', sanskrit: 'Ajna', gland: 'Pituitaria' },
+        humLaringeo: { name: 'Laríngeo', sanskrit: 'Vishuddha', gland: 'Tiroides' },
+        humCardiaco: { name: 'Cardíaco', sanskrit: 'Anahata', gland: 'Timo' },
+        humPlexo: { name: 'Plexo Solar', sanskrit: 'Manipura', gland: 'Páncreas / Adrenales' },
+        humSacro: { name: 'Sacro', sanskrit: 'Svadhisthana', gland: 'Gónadas' },
+        humBasico: { name: 'Base', sanskrit: 'Muladhara', gland: 'Suprarrenales' },
       },
       block6: {
         auraProtection: 'Protección del Aura',
@@ -1810,22 +1986,58 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         crossReading: 'LECTURA CRUZADA: COLORES DEL AURA × CHAKRAS CORRESPONDIENTES',
         missingColors: 'Faltantes:',
         excessColors: 'En Exceso:',
+        missingColorsLabel: 'En Falta:',
+        excessColorsLabel: 'En Exceso:',
+        missingColorsTitle: 'Colores Faltantes (mín. 3)',
+        excessColorsTitle: 'Colores en Exceso (mín. 3)',
+        noMissingColors: '✓ Ningún color faltante',
+        noExcessColors: '✓ Ningún color en exceso',
+        hideExtraColors: '− Ocultar Tonalidades Extras',
+        showExtraColors: '+ Tonalidades Extras (Rosa, Dorado, Blanco, Gris, Marrón, Negro)',
+        noneMissingBadge: '✓ Pleno',
+        noneExcessBadge: '✓ Pleno',
       },
       block7: {
-        spiritualDisturbancesTitle: 'Trastornos Espirituales e Interferencias Sutiles',
-        implantsTitle: 'Implantes y Sellos Astrales',
-        karmicTitle: 'Pactos, Votos y Karma',
-        virtuesTitle: 'Virtudes Activas y Anclajes',
+        spiritualDisturbancesTitle: 'Disturbios Espirituales e Interferencias Sutiles',
+        implantsTitle: 'Implantes Detectados',
+        karmicTitle: 'Compromisos Kármicos',
+        virtuesTitle: 'VIRTUDES Y ASPECTOS A MEJORAR',
+        activeVirtuesSubtitle: 'Virtudes Activas del Consulente (Fuerzas a Utilizar a su Favor)',
+        anchorVirtuesSubtitle: 'Virtudes y Aspectos a Mejorar (Anclaje en la Sesión)',
         customPlaceholder: 'Añadir otro trastorno espiritual...',
+        customImplantPlaceholder: 'Otro implante...',
+        customKarmicPlaceholder: 'Otro registro kármico...',
+        customActiveVirtuePlaceholder: 'Otra virtud activa del consultante...',
+        customAnchorVirtuePlaceholder: 'Otra virtud o aspecto a mejorar...',
         addBtn: '+ Incluir',
       },
       block8: {
         instructionNote: 'Informe el % de Desequilibrio y la Energía de Salud en Ångströms (0 a 18.000 Å, paso 500). Valores < 6.500 Å activan automáticamente el Protocolo Anti-Catarsis.',
-        systemsTabAll: 'Todos los Sistemas',
+        systemsTabAll: 'Todos los 15 Sistemas (38)',
         tableSystem: 'Sistema / Órgano',
         tableEnergy: 'Energía (Å)',
         tableStatus: 'Estado / Tono',
         tableActions: 'Acciones',
+        fillHealthyDefaults: 'Rellenar Estándar Saludable (9.500 Å)',
+        bovisIndicatorLabel: 'Indicador Bovis (Å):',
+        criticalAlert: '< 6.500 Å · Alerta Crítico',
+        minThreshold: '6.500 Å · Umbral Mínimo',
+        balance: '≥ 7.000 Å · Equilibrio',
+        blockASystems: 'Bloque A · 15 Sistemas Orgánicos (Evaluación Sistémica ANSAE)',
+        blockASub: 'Registro directo de % Desequilibrio y Energía de Salud (Å)',
+        blockBOrgans: 'Bloque B · 38 Órganos y Glándulas (Detalle Anatómico ANSAE)',
+        blockBSub: 'Energía (Å) junto al % Desequilibrio',
+        timeLabel: 'Tiempo',
+        unitLabel: 'Unidad',
+        hoursUnit: 'horas',
+        daysUnit: 'días',
+        monthsUnit: 'meses',
+        imbalancePercentHeader: '% Desequilibrio',
+        energyHeader: 'Energía (Å)',
+        organsSystemsAttention: '{organsCount} órgano(s) · {systemsCount} sistema(s) en atención',
+        signaledAnamnesis: 'Señalado en la Anamnese',
+        subjectiveNoteLabel: 'Breve reporte subjetivo del consulente (opcional)',
+        subjectiveNotePlaceholder: 'Ej.: Durmió mejor tras la desimpregnación, reducción de la presión en el pecho, más energía...',
       },
     },
     mesa: {
@@ -1866,21 +2078,21 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       chapter6: 'Glosario Maestro (A–Z)',
     },
     systemsMap: {
-      'SC': 'Sistema Circulatorio',
-      'SD': 'Sistema Digestivo',
-      'SEnd': 'Sistema Endocrino',
-      'SExc': 'Sistema Excretor / Urinario',
-      'SI': 'Sistema Inmunológico / Linfático',
-      'SL': 'Locomotor / Esquelético',
-      'SNC': 'Sistema Nervioso Central',
-      'SNP': 'Sistema Nervioso Periférico',
-      'SRep': 'Sistema Reproductor',
-      'SResp': 'Sistema Respiratorio',
-      'SS': 'Sistema Sensorial',
-      'SU': 'Sistema Tegumentario / Piel',
-      'SEsq': 'Sistema Esquelético',
-      'SM': 'Sistema Muscular',
-      'ST': 'Sistema Termorregulador',
+      'SC': '[SC] Sistema Cardiovascular',
+      'SD': '[SD] Sistema Digestivo',
+      'SEnd': '[SEnd] Sistema Endocrino',
+      'SExc': '[SExc] Sistema Excretor',
+      'SI': '[SI] Sistema Inmunológico',
+      'SL': '[SL] Sistema Linfático',
+      'SNC': '[SNC] Sistema Nervioso Central',
+      'SNP': '[SNP] Sistema Nervioso Periférico',
+      'SRep': '[SRep] Sistema Reproductor',
+      'SResp': '[SResp] Sistema Respiratorio',
+      'SS': '[SS] Sistema Sensorial',
+      'SU': '[SU] Sistema Urinario',
+      'SEsq': '[SEsq] Sistema Esquelético',
+      'SM': '[SM] Sistema Muscular',
+      'ST': '[ST] Sistema Tegumentario',
     },
     pyramidMap: {
       'nenhum': 'Ninguno (Solo Placa / Cristal)',
@@ -2117,4 +2329,142 @@ export function translateHawkinsEntry(entry: { hz: number; shortLabel: string; l
     },
   };
   return map[entry.hz] || entry;
+}
+
+export function translateAuricColor(name: string, language: LanguageCode): string {
+  if (language === 'pt') return name;
+  const map: Record<string, Record<'en' | 'es', string>> = {
+    'Vermelho': { en: 'Red', es: 'Rojo' },
+    'Laranja': { en: 'Orange', es: 'Naranja' },
+    'Amarelo': { en: 'Yellow', es: 'Amarillo' },
+    'Verde': { en: 'Green', es: 'Verde' },
+    'Azul Claro': { en: 'Light Blue', es: 'Azul Claro' },
+    'Índigo': { en: 'Indigo', es: 'Índigo' },
+    'Violeta': { en: 'Violet', es: 'Violeta' },
+    'Rosa': { en: 'Pink', es: 'Rosa' },
+    'Dourado': { en: 'Gold', es: 'Dorado' },
+    'Branco': { en: 'White', es: 'Blanco' },
+    'Cinza': { en: 'Gray', es: 'Gris' },
+    'Marrom': { en: 'Brown', es: 'Marrón' },
+    'Preto': { en: 'Black', es: 'Negro' },
+    'Nenhuma cor em falta': { en: 'No missing colors', es: 'Ningún color faltante' },
+    'Nenhuma cor em excesso': { en: 'No excess colors', es: 'Ningún color en exceso' },
+  };
+  return map[name]?.[language === 'en' ? 'en' : 'es'] || name;
+}
+
+export function translateInterference(item: string, language: LanguageCode): string {
+  if (language === 'pt') return item;
+  const map: Record<string, Record<'en' | 'es', string>> = {
+    'Miasmas & Impregnações Densas': { en: 'Miasms & Dense Impregnations', es: 'Miasmas e Impregnaciones Densas' },
+    'Formas-Pensamento Autogeradas': { en: 'Self-Generated Thought-Forms', es: 'Formas-Pensamiento Autogeneradas' },
+    'Inveja / Carga Eletromagnética Externa': { en: 'Envy / External Electromagnetic Charge', es: 'Envidia / Carga Electromagnética Externa' },
+    'Geobiologia / Rede Hartmann': { en: 'Geobiology / Hartmann Grid', es: 'Geobiología / Red Hartmann' },
+    'Cordões Energéticos Parasitas': { en: 'Parasitic Energy Cords', es: 'Cordones Energéticos Parásitos' },
+  };
+  return map[item]?.[language === 'en' ? 'en' : 'es'] || item;
+}
+
+export function translateImplant(item: string, language: LanguageCode): string {
+  if (language === 'pt') return item;
+  const map: Record<string, Record<'en' | 'es', string>> = {
+    'Chip / Dispositivo Astral': { en: 'Chip / Astral Device', es: 'Chip / Dispositivo Astral' },
+    'Selo de Limitação Mental': { en: 'Mental Limitation Seal', es: 'Sello de Limitación Mental' },
+    'Implante Emocional no Plexo': { en: 'Emotional Implant in Plexus', es: 'Implante Emocional en el Plexo' },
+    'Bloqueio Vocal / Laríngeo': { en: 'Vocal / Laryngeal Block', es: 'Bloqueo Vocal / Laríngeo' },
+  };
+  return map[item]?.[language === 'en' ? 'en' : 'es'] || item;
+}
+
+export function translateKarmic(item: string, language: LanguageCode): string {
+  if (language === 'pt') return item;
+  const map: Record<string, Record<'en' | 'es', string>> = {
+    'Voto de Escassez / Pobreza': { en: 'Vow of Scarcity / Poverty', es: 'Voto de Escasez / Pobreza' },
+    'Contrato de Autossacrifício': { en: 'Self-Sacrifice Contract', es: 'Contrato de Autosacrificio' },
+    'Pendência Ancestral Familiar': { en: 'Family Ancestral Pendency', es: 'Pendencia Ancestral Familiar' },
+    'Pacto de Culpa / Expiação': { en: 'Guilt / Expiation Pact', es: 'Pacto de Culpa / Expiación' },
+  };
+  return map[item]?.[language === 'en' ? 'en' : 'es'] || item;
+}
+
+export function translateVirtue(item: string, language: LanguageCode): string {
+  if (language === 'pt') return item;
+  const map: Record<string, Record<'en' | 'es', string>> = {
+    'Coragem': { en: 'Courage', es: 'Coraje' },
+    'Discernimento': { en: 'Discernment', es: 'Discernimiento' },
+    'Fé & Entrega': { en: 'Faith & Surrender', es: 'Fe y Entrega' },
+    'Empatia': { en: 'Empathy', es: 'Empatía' },
+    'Resiliência': { en: 'Resilience', es: 'Resiliencia' },
+    'Criatividade': { en: 'Creativity', es: 'Creatividad' },
+    'Honestidade': { en: 'Honesty', es: 'Honestidad' },
+    'Generosidade': { en: 'Generosity', es: 'Generosidad' },
+    'Serenidade': { en: 'Serenity', es: 'Serenidad' },
+    'Perdão': { en: 'Forgiveness', es: 'Perdón' },
+    'Vitalidade': { en: 'Vitality', es: 'Vitalidad' },
+    'Prosperidade Ética': { en: 'Ethical Prosperity', es: 'Prosperidad Ética' },
+    'Amor Incondicional': { en: 'Unconditional Love', es: 'Amor Incondicional' },
+    'Paciência': { en: 'Patience', es: 'Paciencia' },
+    'Autoconfiança': { en: 'Self-Confidence', es: 'Autoconfianza' },
+    'Limites Saudáveis': { en: 'Healthy Boundaries', es: 'Límites Saludables' },
+  };
+  return map[item]?.[language === 'en' ? 'en' : 'es'] || item;
+}
+
+export function translateOrgan(name: string, language: LanguageCode): string {
+  if (language === 'pt') return name;
+  const map: Record<string, Record<'en' | 'es', string>> = {
+    'Coração': { en: 'Heart', es: 'Corazón' },
+    'Vasos Sanguíneos & Microcirculação': { en: 'Blood Vessels & Microcirculation', es: 'Vasos Sanguíneos y Microcirculación' },
+    'Estômago': { en: 'Stomach', es: 'Estómago' },
+    'Fígado': { en: 'Liver', es: 'Hígado' },
+    'Vesícula Biliar': { en: 'Gallbladder', es: 'Vesícula Biliar' },
+    'Intestino Delgado': { en: 'Small Intestine', es: 'Intestino Delgado' },
+    'Intestino Grosso': { en: 'Large Intestine', es: 'Intestino Grueso' },
+    'Glândula Pineal': { en: 'Pineal Gland', es: 'Glándula Pineal' },
+    'Hipófise (Pituitária)': { en: 'Pituitary Gland', es: 'Hipófisis (Pituitaria)' },
+    'Tireoide': { en: 'Thyroid', es: 'Tiroides' },
+    'Paratireoides': { en: 'Parathyroids', es: 'Paratiroides' },
+    'Timo': { en: 'Thymus', es: 'Timo' },
+    'Pâncreas Endócrino': { en: 'Endocrine Pancreas', es: 'Páncreas Endocrino' },
+    'Glândulas Suprarrenais': { en: 'Adrenal Glands', es: 'Glándulas Suprarrenales' },
+    'Glândulas Sudoríparas': { en: 'Sweat Glands', es: 'Glándulas Sudoríparas' },
+    'Reto & Excreção Intestinal': { en: 'Rectum & Intestinal Excretion', es: 'Recto y Excreción Intestinal' },
+    'Medula Óssea': { en: 'Bone Marrow', es: 'Médula Ósea' },
+    'Baço': { en: 'Spleen', es: 'Bazo' },
+    'Linfonodos': { en: 'Lymph Nodes', es: 'Ganglios Linfáticos' },
+    'Vasos Linfáticos': { en: 'Lymphatic Vessels', es: 'Vasos Linfáticos' },
+    'Tonsilas (Amígdalas)': { en: 'Tonsils', es: 'Amígdalas' },
+    'Cérebro (Córtex & Límbico)': { en: 'Brain (Cortex & Limbic)', es: 'Cerebro (Córtex y Límbico)' },
+    'Cerebelo': { en: 'Cerebellum', es: 'Cerebelo' },
+    'Medula Espinhal': { en: 'Spinal Cord', es: 'Médula Espinal' },
+    'Nervos Cranianos': { en: 'Cranial Nerves', es: 'Nervios Craneales' },
+    'Sistema Autônomo / Nervo Vago': { en: 'Autonomic System / Vagus Nerve', es: 'Sistema Autónomo / Nervio Vago' },
+    'Gônadas (Ovários / Testículos)': { en: 'Gonads (Ovaries / Testicles)', es: 'Gónadas (Ovarios / Testículos)' },
+    'Útero / Próstata': { en: 'Uterus / Prostate', es: 'Útero / Próstata' },
+    'Pulmões': { en: 'Lungs', es: 'Pulmones' },
+    'Brônquios': { en: 'Bronchi', es: 'Bronquios' },
+    'Laringe & Traqueia': { en: 'Larynx & Trachea', es: 'Laringe y Tráquea' },
+    'Olhos (Visão)': { en: 'Eyes (Vision)', es: 'Ojos (Visión)' },
+    'Ouvidos (Audição & Labirinto)': { en: 'Ears (Hearing & Labyrinth)', es: 'Oídos (Audición y Laberinto)' },
+    'Rins': { en: 'Kidneys', es: 'Riñones' },
+    'Bexiga & Ureteres': { en: 'Bladder & Ureters', es: 'Vejiga y Uréteres' },
+    'Coluna Vertebral & Articulações': { en: 'Spine & Joints', es: 'Columna Vertebral y Articulaciones' },
+    'Fibras Musculares & Fáscias': { en: 'Muscle Fibers & Fascia', es: 'Fibras Musculares y Fascias' },
+    'Pele & Anexos Cutâneos': { en: 'Skin & Cutaneous Appendages', es: 'Piel y Anexos Cutáneos' },
+  };
+  return map[name]?.[language === 'en' ? 'en' : 'es'] || name;
+}
+
+export function translateChakraShortName(ch: string, language: LanguageCode): string {
+  if (language === 'pt') return ch;
+  const map: Record<string, Record<'en' | 'es', string>> = {
+    'Coronário': { en: 'Crown', es: 'Coronario' },
+    'Frontal': { en: 'Third Eye', es: 'Frontal' },
+    'Laríngeo': { en: 'Throat', es: 'Laríngeo' },
+    'Cardíaco': { en: 'Heart', es: 'Cardíaco' },
+    'Plexo Solar': { en: 'Solar Plexus', es: 'Plexo Solar' },
+    'Sacro': { en: 'Sacral', es: 'Sacro' },
+    'Básico': { en: 'Root', es: 'Básico' },
+  };
+  return map[ch]?.[language === 'en' ? 'en' : 'es'] || ch;
 }
