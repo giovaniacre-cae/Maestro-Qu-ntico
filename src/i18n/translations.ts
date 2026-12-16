@@ -44,6 +44,7 @@ export interface Translations {
     stageAnamnesis: string;
     stageSensitivity: string;
     stageTable: string;
+    help: string;
   };
   dashboard: {
     title: string;
@@ -495,6 +496,8 @@ export interface Translations {
     printBench: string;
     vibrationalResonators: string;
     grabovoiCodes: string;
+    sumKitToBoard: string;
+    sumSelectedKits: string;
   };
   documentos: {
     title: string;
@@ -564,6 +567,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       stageAnamnesis: 'Anamnese',
       stageSensitivity: 'Sintonia',
       stageTable: 'Mesa Radiônica',
+      help: 'Ajuda',
     },
     dashboard: {
       title: 'Maestro Quântico · Sistema Integrado',
@@ -1015,6 +1019,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       printBench: '🖨️ Imprimir Testemunhos & Comandos (Mesa Física)',
       vibrationalResonators: 'Ressonadores Frequenciais (Hz) & Cromoterapia',
       grabovoiCodes: 'Sequências Numéricas de Grabovoi Penduladas',
+      sumKitToBoard: '+ Somar Kit à Mesa',
+      sumSelectedKits: '✨ Somar Kits Selecionados na Mesa',
     },
     documentos: {
       title: 'Central Documental Padrão Maestro v2.0',
@@ -1103,6 +1109,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       stageAnamnesis: 'Anamnesis',
       stageSensitivity: 'Tuning',
       stageTable: 'Radionic Board',
+      help: 'Help',
     },
     dashboard: {
       title: 'Quantum Maestro · Integrated System',
@@ -1554,6 +1561,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       printBench: '🖨️ Print Testimonies & Commands (Physical Board)',
       vibrationalResonators: 'Vibrational Resonators (Hz) & Chromotherapy',
       grabovoiCodes: 'Pendulated Grabovoi Number Sequences',
+      sumKitToBoard: '+ Add Kit to Board',
+      sumSelectedKits: '✨ Add Selected Kits to Board',
     },
     documentos: {
       title: 'Maestro Document Central v2.0',
@@ -1642,6 +1651,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       stageAnamnesis: 'Anamnesis',
       stageSensitivity: 'Sintonía',
       stageTable: 'Mesa Radiónica',
+      help: 'Ayuda',
     },
     dashboard: {
       title: 'Maestro Cuántico · Sistema Integrado',
@@ -2093,6 +2103,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       printBench: '🖨️ Imprimir Testimonios y Comandos (Mesa Física)',
       vibrationalResonators: 'Resonadores Frecuenciales (Hz) y Cromoterapia',
       grabovoiCodes: 'Secuencias Numéricas de Grabovoi Penduladas',
+      sumKitToBoard: '+ Sumar Kit a la Mesa',
+      sumSelectedKits: '✨ Sumar Kits Seleccionados a la Mesa',
     },
     documentos: {
       title: 'Central Documental Estándar Maestro v2.0',

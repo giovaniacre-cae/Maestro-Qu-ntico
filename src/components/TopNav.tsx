@@ -267,6 +267,16 @@ export const TopNav: React.FC<TopNavProps> = ({
 
               <button
                 type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('OPEN_MAESTRO_HELP', { detail: { filter: activeScreen, search: '' } }))}
+                title={language === 'en' ? 'Contextual Help Center' : language === 'es' ? 'Central de Ayuda Contextual' : 'Central de Ajuda Contextual'}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border bg-white/90 text-[#0F172A] border-[#CBD5E1] hover:border-[#D97706] hover:bg-amber-50/50 transition-colors cursor-pointer shrink-0 shadow-xs"
+              >
+                <span className="text-[#B45309]">❓</span>
+                <span>{t.common.help || 'Ajuda'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setIsPlansModalOpen(true)}
                 title="Planos & Assinaturas Maestro Quântico"
                 className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 sm:py-2 text-xs font-semibold rounded-lg border bg-[#FEF3C7] text-[#92400E] border-[#D97706]/50 hover:bg-[#FDE68A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"

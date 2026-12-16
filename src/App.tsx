@@ -11,6 +11,7 @@ import { MesaQuantica, SelectedTherapeutics } from './components/MesaQuantica';
 import { AddPendulatedChartPayload } from './components/AddPendulatedChartPanel';
 import { SintoniaSensitiva } from './components/SintoniaSensitiva';
 import { TopNav } from './components/TopNav';
+import { HelpCenterModal } from './components/HelpCenterModal';
 import { loadSessions, resetToDemoSeeds, saveSessions } from './data/seedSessions';
 import {
   ClinicalAnsaeRhenSheet,
@@ -173,6 +174,21 @@ export default function App() {
       window.removeEventListener(PROFESSIONAL_PROFILE_UPDATED_EVENT, syncProfile);
       window.removeEventListener(BACKUP_RESTORED_EVENT, syncProfile);
     };
+  }, []);
+
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [helpInitialFilter, setHelpInitialFilter] = useState('all');
+  const [helpInitialSearch, setHelpInitialSearch] = useState('');
+
+  useEffect(() => {
+    const handleOpenHelpEvent = (e: Event) => {
+      const ce = e as CustomEvent<{ filter?: string; search?: string }>;
+      setHelpInitialFilter(ce.detail?.filter || 'all');
+      setHelpInitialSearch(ce.detail?.search || '');
+      setIsHelpOpen(true);
+    };
+    window.addEventListener('OPEN_MAESTRO_HELP', handleOpenHelpEvent);
+    return () => window.removeEventListener('OPEN_MAESTRO_HELP', handleOpenHelpEvent);
   }, []);
 
   useEffect(() => {
@@ -1967,6 +1983,14 @@ export default function App() {
           </span>
         </div>
       </footer>
+
+      <HelpCenterModal
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+        currentScreen={activeScreen}
+        initialFilter={helpInitialFilter}
+        initialSearch={helpInitialSearch}
+      />
     </div>
   );
 }

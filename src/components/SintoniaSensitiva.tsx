@@ -21,6 +21,7 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
+import { HelpButton } from './HelpButton';
 import {
   AnsaeChakraReading,
   AnsaeOrganReading,

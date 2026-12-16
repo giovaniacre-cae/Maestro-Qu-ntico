@@ -42,6 +42,7 @@ import {
   buildKitFromCurrentProtocol,
 } from '../data/therapeuticKits';
 import { useLanguage } from '../i18n/LanguageContext';
+import { HelpButton } from './HelpButton';
 import {
   BiometerDefinition,
   ClinicalAnsaeRhenSheet,
@@ -1804,8 +1805,9 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             <div className="flex items-start gap-2.5">
               <Layers className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-serif text-sm sm:text-base font-bold text-[#0F172A]">
+                <h3 className="font-serif text-sm sm:text-base font-bold text-[#0F172A] flex items-center">
                   Kits Terapêuticos Prontos (1 Clique)
+                  <HelpButton filter="quantum-table" search="Kits Terapêuticos" />
                 </h3>
                 <p className="text-xs text-[#64748B]">
                   Carregue combinações clínicas validadas diretamente na mesa, com roteamento
@@ -1894,7 +1896,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-[#B45309] hover:bg-[#92400E] rounded-lg shadow-sm cursor-pointer whitespace-nowrap"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#FEF3C7]" />
-                    <span>✨ Aplicar Kits Selecionados na Mesa ({selectedKitIdsForMulti.length})</span>
+                    <span>{t.mesa.sumSelectedKits || '✨ Somar Kits Selecionados na Mesa'} ({selectedKitIdsForMulti.length})</span>
                   </button>
                 </div>
               )}
@@ -2006,7 +2008,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                         }}
                         className="w-full py-1.5 px-3 text-[11px] font-semibold text-[#0F172A] bg-[#FAF8F5] border border-[#CBD5E1] rounded hover:border-[#D97706] hover:bg-[#FEFCE8] transition-colors cursor-pointer"
                       >
-                        Aplicar em 1 Clique
+                        {t.mesa.sumKitToBoard || '+ Somar Kit à Mesa'}
                       </button>
                     </div>
                   );
@@ -2233,8 +2235,9 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
             <div className="space-y-2">
-              <h2 className="font-serif text-lg font-bold text-[#0F172A]">
+              <h2 className="font-serif text-lg font-bold text-[#0F172A] flex items-center">
                 Protocolo Anti-Catarse Ativado — Modo Escalonado Obrigatório em 2 Etapas
+                <HelpButton filter="quantum-table" search="Anti-Catarse" />
               </h2>
               <p className="text-sm text-[#45464D] leading-relaxed">
                 Para proteger o paciente contra crises de eliminação (catarse fisiológica/emocional),
