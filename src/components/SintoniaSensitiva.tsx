@@ -2111,9 +2111,24 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               {sheet.biometerReadings.map((r, i) => (
                 <span
                   key={`${r.biometerId}-${i}`}
-                  className="text-xs bg-[#FAF8F5] border border-[#E2E8F0] rounded-lg px-3 py-1.5 text-[#0F172A]"
+                  className="inline-flex items-center gap-1.5 text-xs bg-[#FAF8F5] border border-[#E2E8F0] rounded-lg px-3 py-1.5 text-[#0F172A]"
                 >
-                  <strong className="text-[#B45309]">{translateDynamicLabel(r.biometerName, language)}:</strong> {translateDynamicLabel(r.selectedItem, language)}
+                  <span>
+                    <strong className="text-[#B45309]">{translateDynamicLabel(r.biometerName, language)}:</strong> {translateDynamicLabel(r.selectedItem, language)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateSheetAndSync((prev) => ({
+                        ...prev,
+                        biometerReadings: prev.biometerReadings.filter((_, idx) => idx !== i),
+                      }));
+                    }}
+                    title="Remover leitura"
+                    className="text-slate-400 hover:text-red-600 font-bold ml-1 cursor-pointer"
+                  >
+                    ×
+                  </button>
                 </span>
               ))}
             </div>
@@ -4290,7 +4305,23 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
       <div className="flex justify-end pt-2">
         <button
           type="button"
-          onClick={onProcessProtocol}
+          onClick={() => {
+            if (dockSelectedSectorIndices.length > 0 && activeDockBiometer) {
+              const ov = biometerOverrides[activeDockBiometer.id];
+              const items = ov?.items && ov.items.length > 0 ? ov.items : activeDockBiometer.items;
+              const names = dockSelectedSectorIndices.map((i) => items[i]).filter(Boolean);
+              let combined = names.join(', ');
+              if (dockCustomComplement.trim()) {
+                combined = combined ? `${combined} | Obs: ${dockCustomComplement.trim()}` : dockCustomComplement.trim();
+              }
+              if (combined) {
+                handleRecordBiometerReading(activeDockBiometer, combined);
+                setDockSelectedSectorIndices([]);
+                setDockCustomComplement('');
+              }
+            }
+            onProcessProtocol();
+          }}
           className="inline-flex items-center gap-2 px-6 py-3 text-sm font-bold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-xl shadow-md transition-all cursor-pointer border border-white/10"
         >
           <span>{t.sintonia.saveAndAdvanceBtn}</span>
@@ -4814,7 +4845,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <Check className="w-3.5 h-3.5 text-[#F59E0B]" />
-                    ✓ Registrar Leitura na Ficha
+                    {t.sintonia.registerReadingInRecord || '✅ Registrar Leitura no Prontuário'} ({dockSelectedSectorIndices.length})
                   </button>
                 </div>
               </div>

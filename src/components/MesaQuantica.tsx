@@ -1633,18 +1633,24 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               </p>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0] space-y-1">
+            <div className="p-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2E8F0] space-y-1.5">
               <p className="font-semibold text-[#0F172A]">
                 Biômetros Virtuais Consultados ({ansaeSheet.biometerReadings.length})
               </p>
-              <p className="text-[#45464D]">
-                {ansaeSheet.biometerReadings.length > 0
-                  ? ansaeSheet.biometerReadings
-                      .slice(0, 4)
-                      .map((b) => `${b.biometerName}: ${b.selectedItem}`)
-                      .join(' · ')
-                  : 'Nenhuma leitura extra registrada nos 22 biômetros.'}
-              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {ansaeSheet.biometerReadings.length > 0 ? (
+                  ansaeSheet.biometerReadings.map((b, i) => (
+                    <span
+                      key={`mesa-bio-${i}`}
+                      className="inline-flex items-center gap-1 text-xs bg-white border border-[#CBD5E1] rounded-md px-2.5 py-1 text-[#0F172A]"
+                    >
+                      <strong className="text-[#B45309]">{b.biometerName}:</strong> {b.selectedItem}
+                    </span>
+                  ))
+                ) : (
+                  <p className="text-xs text-[#64748B]">Nenhuma leitura registrada nos biômetros virtuais.</p>
+                )}
+              </div>
             </div>
           </div>
 

@@ -38,6 +38,7 @@ export interface Translations {
     activeEmissions: string;
     pendingTransition: string;
     plans: string;
+    autoSaved: string;
   };
   dashboard: {
     title: string;
@@ -310,6 +311,8 @@ export interface Translations {
     scaleDesc: string;
     notAssessedStatus: string;
     saveAndAdvanceBtn: string;
+    registerReadingInRecord: string;
+    consultedVirtualBiometers: string;
     dockTitle: string;
     activeLabel: string;
     readingAmpliation: string;
@@ -507,7 +510,7 @@ export interface Translations {
     chapter6: string;
   };
   systemsMap: Record<string, string>;
-  pyramidMap: Record<string, string>;
+    pyramidMap: Record<string, string>;
 }
 
 export const TRANSLATIONS: Record<LanguageCode, Translations> = {
@@ -549,6 +552,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       activeEmissions: 'Emissões Ativas',
       pendingTransition: 'Transição Pendente',
       plans: '💎 Planos',
+      autoSaved: '☁️ Salvo automaticamente',
     },
     dashboard: {
       title: 'Maestro Quântico · Sistema Integrado',
@@ -852,6 +856,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         domains: 'domínio(s)',
         organsCount: 'órgão(s)',
       },
+      registerReadingInRecord: '✅ Registrar Leitura no Prontuário',
+      consultedVirtualBiometers: 'Biômetros Virtuais Consultados',
       block2: {
         bovisTitle: 'Biômetro de Bovis',
         bovisAlert: 'Abaixo de 6.500 Å — Campo vulnerável (Modo Escalonado será ativado)',
@@ -1079,6 +1085,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       activeEmissions: 'Active Emissions',
       pendingTransition: 'Pending Transition',
       plans: '💎 Plans',
+      autoSaved: '☁️ Auto-saved',
     },
     dashboard: {
       title: 'Quantum Maestro · Integrated System',
@@ -1382,6 +1389,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         domains: 'domain(s)',
         organsCount: 'organ(s)',
       },
+      registerReadingInRecord: '✅ Register Reading in Record',
+      consultedVirtualBiometers: 'Consulted Virtual Biometers',
       block2: {
         bovisTitle: 'Bovis Biometer',
         bovisAlert: 'Below 6,500 Å — Vulnerable field (Staged Mode will be activated)',
@@ -1548,21 +1557,21 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       chapter6: 'Maestro Glossary (A–Z)',
     },
     systemsMap: {
-      'SC': '[SC] Cardiovascular System',
-      'SD': '[SD] Digestive System',
-      'SEnd': '[SEnd] Endocrine System',
-      'SExc': '[SExc] Excretory System',
-      'SI': '[SI] Immune System',
-      'SL': '[SL] Lymphatic System',
-      'SNC': '[SNC] Central Nervous System',
-      'SNP': '[SNP] Peripheral Nervous System',
-      'SRep': '[SRep] Reproductive System',
-      'SResp': '[SResp] Respiratory System',
-      'SS': '[SS] Sensory System',
-      'SU': '[SU] Urinary System',
-      'SEsq': '[SEsq] Skeletal System',
-      'SM': '[SM] Muscular System',
-      'ST': '[ST] Integumentary System',
+      'SC': '[CS] Cardiovascular System',
+      'SD': '[DS] Digestive System',
+      'SEnd': '[EndS] Endocrine System',
+      'SExc': '[ExcS] Excretory System',
+      'SI': '[IS] Immune System',
+      'SL': '[LS] Lymphatic System',
+      'SNC': '[CNS] Central Nervous System',
+      'SNP': '[PNS] Peripheral Nervous System',
+      'SRep': '[RepS] Reproductive System',
+      'SResp': '[RespS] Respiratory System',
+      'SS': '[SensS] Sensory System',
+      'SU': '[US] Urinary System',
+      'SEsq': '[SkelS] Skeletal System',
+      'SM': '[MS] Muscular System',
+      'ST': '[IntS] Integumentary System',
     },
     pyramidMap: {
       'nenhum': 'None (Plate / Crystal Only)',
@@ -1609,6 +1618,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       activeEmissions: 'Emisiones Activas',
       pendingTransition: 'Transición Pendiente',
       plans: '💎 Planes',
+      autoSaved: '☁️ Guardado automáticamente',
     },
     dashboard: {
       title: 'Maestro Cuántico · Sistema Integrado',
@@ -1912,6 +1922,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
         domains: 'dominio(s)',
         organsCount: 'órgano(s)',
       },
+      registerReadingInRecord: '✅ Registrar Lectura en el Historial',
+      consultedVirtualBiometers: 'Biómetros Virtuales Consultados',
       block2: {
         bovisTitle: 'Biómetro de Bovis',
         bovisAlert: 'Por debajo de 6.500 Å — Campo vulnerable (Se activará el Modo Escalonado)',

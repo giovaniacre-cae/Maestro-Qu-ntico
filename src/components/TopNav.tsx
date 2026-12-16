@@ -208,6 +208,10 @@ export const TopNav: React.FC<TopNavProps> = ({
             </button>
 
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none shrink-0 flex-nowrap lg:flex-wrap">
+              <span className="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#64748B] bg-slate-100 border border-slate-200 shrink-0">
+                {t.common.autoSaved}
+              </span>
+
               {activeEmissions.length > 0 && (
                 <button
                   type="button"
