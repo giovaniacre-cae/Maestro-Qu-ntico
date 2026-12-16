@@ -41,6 +41,7 @@ import {
   TherapeuticKit,
   buildKitFromCurrentProtocol,
 } from '../data/therapeuticKits';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   BiometerDefinition,
   ClinicalAnsaeRhenSheet,
@@ -215,6 +216,11 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   onUpdateFrequencies,
   onUpdateGrabovoiCodes,
 }) => {
+  const { language } = useLanguage();
+  const [selectedKitIdsForMulti, setSelectedKitIdsForMulti] = useState<string[]>([]);
+  const [appliedKitIds, setAppliedKitIds] = useState<string[]>([]);
+  const [kitAddedMessage, setKitAddedMessage] = useState<string | null>(null);
+
   const [activeStageTab, setActiveStageTab] = useState<'stage1' | 'rest' | 'stage2'>(
     protocol.mode === 'escalonado' ? 'stage1' : 'stage2'
   );
@@ -700,31 +706,57 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
     [allKits, selectedKitId]
   );
 
-  const handleApplyKitClick = (kit: TherapeuticKit) => {
+  const getKitSuccessMessage = (names: string, lang: string) => {
+    if (lang === 'en') {
+      return `✓ ${names} applied to the board with Anti-Catharsis routing and kinetic commands generated!`;
+    }
+    if (lang === 'es') {
+      return `✓ ${names} aplicado(s) a la mesa con enrutamiento Anti-Catarsis y comandos cuánticos generados!`;
+    }
+    return `✓ ${names} aplicado(s) à mesa com roteamento Anti-Catarse e comandos cinéticos gerados!`;
+  };
+
+  const handleApplySingleKit = (kit: TherapeuticKit) => {
     if (!onApplyTherapeuticKit) return;
     const summary = onApplyTherapeuticKit(kit);
-    if (protocol.mode === 'escalonado') {
-      const parts: string[] = [];
-      if (summary.stage1Added.length > 0) {
-        parts.push(`${summary.stage1Added.length} em Etapa 1 (Assepsia/Proteção)`);
-      }
-      if (summary.stage2Added.length > 0) {
-        parts.push(
-          `${summary.stage2Added.length} protegidos para Etapa 2 (Regeneração/Harmonia pós-12h)`
-        );
-      }
-      setKitFeedback(
-        `${kit.name} aplicado com proteção Anti-Catarse: ${parts.join(' · ')}.`
-      );
-      if (summary.stage1Added.length > 0) {
-        setActiveStageTab('stage1');
-      }
-    } else {
-      setKitFeedback(
-        `${kit.name} carregado na mesa (${summary.singleAdded.length} gráfico(s) em Etapa Única).`
-      );
+    setAppliedKitIds((prev) => (prev.includes(kit.id) ? prev : [...prev, kit.id]));
+
+    if (protocol.mode === 'escalonado' && summary.stage1Added.length > 0) {
+      setActiveStageTab('stage1');
     }
-    setTimeout(() => setKitFeedback(null), 6500);
+
+    const msg = getKitSuccessMessage(kit.name, language);
+    setKitAddedMessage(msg);
+    setTimeout(() => setKitAddedMessage(null), 7000);
+  };
+
+  const handleApplySelectedKits = () => {
+    if (!onApplyTherapeuticKit || selectedKitIdsForMulti.length === 0) return;
+    const kitsToApply = allKits.filter((k) => selectedKitIdsForMulti.includes(k.id));
+    if (kitsToApply.length === 0) return;
+
+    const appliedNames: string[] = [];
+    let hasStage1 = false;
+    for (const kit of kitsToApply) {
+      const summary = onApplyTherapeuticKit(kit);
+      appliedNames.push(kit.name);
+      setAppliedKitIds((prev) => (prev.includes(kit.id) ? prev : [...prev, kit.id]));
+      if (summary.stage1Added.length > 0) hasStage1 = true;
+    }
+
+    if (protocol.mode === 'escalonado' && hasStage1) {
+      setActiveStageTab('stage1');
+    }
+
+    const joinedNames = appliedNames.join(' + ');
+    const msg = getKitSuccessMessage(joinedNames, language);
+    setKitAddedMessage(msg);
+    setSelectedKitIdsForMulti([]);
+    setTimeout(() => setKitAddedMessage(null), 7000);
+  };
+
+  const handleApplyKitClick = (kit: TherapeuticKit) => {
+    handleApplySingleKit(kit);
   };
 
   const handleSaveCurrentProtocolAsKit = (e: React.FormEvent) => {
@@ -1851,6 +1883,22 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
 
           {isKitsOpen && (
             <div className="space-y-3">
+              {selectedKitIdsForMulti.length > 0 && (
+                <div className="flex items-center justify-between p-3 rounded-lg bg-[#FEFCE8] border border-[#D97706]/50">
+                  <span className="text-xs font-semibold text-[#0F172A]">
+                    {selectedKitIdsForMulti.length} kit(s) selecionado(s) para combinação
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleApplySelectedKits}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-[#B45309] hover:bg-[#92400E] rounded-lg shadow-sm cursor-pointer whitespace-nowrap"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#FEF3C7]" />
+                    <span>✨ Aplicar Kits Selecionados na Mesa ({selectedKitIdsForMulti.length})</span>
+                  </button>
+                </div>
+              )}
+
               {/* Quick 1-click dropdown selector */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-white p-3 rounded-lg border border-[#E2E8F0] w-full overflow-hidden">
                 <label
@@ -1873,7 +1921,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                 </select>
                 <button
                   type="button"
-                  onClick={() => handleApplyKitClick(selectedKit)}
+                  onClick={() => handleApplySingleKit(selectedKit)}
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] cursor-pointer whitespace-nowrap"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
@@ -1881,18 +1929,51 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                 </button>
               </div>
 
+              {kitAddedMessage && (
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-semibold flex items-center gap-2 animate-[pulse_2.2s_ease-in-out_infinite] shadow-sm">
+                  <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{kitAddedMessage}</span>
+                </div>
+              )}
+
               {/* Compact Kit Cards Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {allKits.map((kit) => {
                   const isSelected = kit.id === selectedKit.id;
+                  const isApplied = appliedKitIds.includes(kit.id);
+                  const isCheckedForMulti = selectedKitIdsForMulti.includes(kit.id);
                   return (
                     <div
                       key={kit.id}
                       className={`p-3.5 rounded-lg bg-white border flex flex-col justify-between gap-2.5 transition-colors ${
-                        isSelected ? 'border-[#D97706]' : 'border-[#E2E8F0]'
+                        isApplied || isSelected ? 'border-[#D97706] shadow-sm' : 'border-[#E2E8F0]'
                       }`}
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-[#0F172A] min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={isCheckedForMulti}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedKitIdsForMulti((prev) => [...prev, kit.id]);
+                                } else {
+                                  setSelectedKitIdsForMulti((prev) => prev.filter((id) => id !== kit.id));
+                                }
+                              }}
+                              className="w-3.5 h-3.5 rounded border-[#CBD5E1] text-[#B45309] focus:ring-[#D97706]"
+                            />
+                            <span className="text-[11px] text-[#64748B]">Combinar</span>
+                          </label>
+                          {isApplied && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-300 text-[10px] font-bold text-emerald-800">
+                              <Check className="w-3 h-3 text-emerald-600" />
+                              ✓ Ativo na Mesa
+                            </span>
+                          )}
+                        </div>
+
                         <div className="flex items-start justify-between gap-2">
                           <h4 className="font-serif text-xs font-bold text-[#0F172A] leading-snug">
                             {kit.name}
@@ -1921,7 +2002,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                         type="button"
                         onClick={() => {
                           setSelectedKitId(kit.id);
-                          handleApplyKitClick(kit);
+                          handleApplySingleKit(kit);
                         }}
                         className="w-full py-1.5 px-3 text-[11px] font-semibold text-[#0F172A] bg-[#FAF8F5] border border-[#CBD5E1] rounded hover:border-[#D97706] hover:bg-[#FEFCE8] transition-colors cursor-pointer"
                       >

@@ -888,6 +888,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
+          {sessions.length > 0 && (
+            <select
+              aria-label="Carregar paciente salvo"
+              value=""
+              onChange={(e) => {
+                if (e.target.value) {
+                  onOpenTable(e.target.value);
+                }
+              }}
+              className="px-3.5 py-2.5 text-xs font-semibold bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] cursor-pointer"
+            >
+              <option value="">{t.common.loadSavedPatientBtn}</option>
+              {sessions.map((s) => {
+                const label = s.anamnesis.fullName || 'Paciente';
+                const dateStr = new Date(s.activatedAt || s.updatedAt || Date.now()).toLocaleDateString('pt-BR');
+                const phaseLabel = s.phase === 'completed' ? 'Concluído' : s.phase === 'stage2' ? 'Etapa 2' : s.isAnchored ? 'Mesa Radiônica' : 'Sintonia';
+                return (
+                  <option key={s.id} value={s.id}>
+                    📂 {label} — {dateStr} [{phaseLabel}]
+                  </option>
+                );
+              })}
+            </select>
+          )}
           <button
             type="button"
             onClick={onResetDemos}

@@ -7,6 +7,7 @@ import {
   findRadionicGraphic,
 } from '../data/graphicsCatalog';
 import { ChartDurationUnit, QuantumGeometry } from '../types/quantum';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export interface AddPendulatedChartPayload {
   geometry: QuantumGeometry;
@@ -40,6 +41,11 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
   protocolMode,
   onAddChart,
 }) => {
+  const { language } = useLanguage();
+  const [customChartAddedMessage, setCustomChartAddedMessage] = useState<{
+    chartName: string;
+    stage: string;
+  } | null>(null);
   const [selectedGraphicName, setSelectedGraphicName] = useState<string>(
     RADIONIC_GRAPHICS_CATALOG[0].name
   );
@@ -66,6 +72,40 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
   const graphicSearchRef = useRef<HTMLInputElement | null>(null);
   const crystalRef = useRef<HTMLDivElement | null>(null);
   const crystalSearchRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!customChartAddedMessage) return;
+    const timer = setTimeout(() => {
+      setCustomChartAddedMessage(null);
+    }, 7000);
+    return () => clearTimeout(timer);
+  }, [customChartAddedMessage]);
+
+  const getStageLabel = (st: 'stage1' | 'stage2' | 'single', lang: string) => {
+    if (lang === 'en') {
+      if (st === 'stage1') return 'Stage 1';
+      if (st === 'stage2') return 'Stage 2';
+      return 'Single Stage';
+    }
+    if (lang === 'es') {
+      if (st === 'stage1') return 'Etapa 1';
+      if (st === 'stage2') return 'Etapa 2';
+      return 'Etapa Única';
+    }
+    if (st === 'stage1') return 'Etapa 1';
+    if (st === 'stage2') return 'Etapa 2';
+    return 'Etapa Única';
+  };
+
+  const getSuccessMessage = (chartName: string, stageLabel: string, lang: string) => {
+    if (lang === 'en') {
+      return `✓ Chart ${chartName} added to protocol (${stageLabel}) and kinetic command generated!`;
+    }
+    if (lang === 'es') {
+      return `✓ Gráfico ${chartName} añadido al protocolo (${stageLabel}) y comando cinético generado!`;
+    }
+    return `✓ Gráfico ${chartName} adicionado ao protocolo (${stageLabel}) e comando cinético gerado!`;
+  };
 
   useEffect(() => {
     setStageTag(protocolMode === 'escalonado' ? 'stage1' : 'single');
@@ -151,6 +191,7 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
     setIsCustomMode(false);
     setSelectedGraphicName(entry.name);
     setGraphicOpen(false);
+    setCustomChartAddedMessage(null);
     if (protocolMode === 'escalonado') {
       setStageTag(
         entry.protocolCategory === 'assepsia' || entry.protocolCategory === 'protecao'
@@ -208,6 +249,11 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
       crystalName: cleanCrystal,
       amplificadorName: cleanAmplificador,
     } as any);
+
+    setCustomChartAddedMessage({
+      chartName: geometry.name,
+      stage: getStageLabel(stageTag, language),
+    });
 
     setAddedFeedback(
       `${geometry.name}${cleanCrystal ? ` + ${cleanCrystal}` : ''}${
@@ -310,6 +356,7 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
                   onClick={() => {
                     setIsCustomMode(true);
                     setGraphicOpen(false);
+                    setCustomChartAddedMessage(null);
                   }}
                   className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 hover:bg-[#FEFCE8] cursor-pointer ${
                     isCustomMode ? 'bg-[#FEFCE8]' : 'bg-white'
@@ -362,6 +409,7 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
                         setIsCustomMode(true);
                         setCustomGraphicName(graphicSearch.trim());
                         setGraphicOpen(false);
+                        setCustomChartAddedMessage(null);
                       }}
                       className="px-2.5 py-1 text-[11px] font-semibold text-[#B45309] bg-[#FEFCE8] border border-[#D97706]/40 rounded cursor-pointer"
                     >
@@ -377,7 +425,10 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
             <input
               type="text"
               value={customGraphicName}
-              onChange={(e) => setCustomGraphicName(e.target.value)}
+              onChange={(e) => {
+                setCustomGraphicName(e.target.value);
+                setCustomChartAddedMessage(null);
+              }}
               placeholder="Digite o nome do gráfico pendulado..."
               className="mt-1.5 w-full px-3 py-2 text-xs bg-white border border-[#B45309]/60 rounded-lg text-[#0F172A] focus:outline-none focus:border-[#B45309]"
             />
@@ -568,7 +619,7 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 pt-1">
         {/* Campo 4 — Foco Específico (Opcional) */}
         <div className="w-full space-y-1.5">
           <label
@@ -587,15 +638,29 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-[#0F172A] hover:bg-[#1E293B] disabled:opacity-50 rounded-lg border border-[#B45309]/40 shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <Plus className="w-4 h-4 text-[#F59E0B]" />
-          <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
-          <span>Adicionar ao Protocolo e Gerar Comando</span>
-        </button>
+        <div className="flex flex-col items-end shrink-0 w-full md:w-auto">
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-[#0F172A] hover:bg-[#1E293B] disabled:opacity-50 rounded-lg border border-[#B45309]/40 shadow-sm transition-all cursor-pointer whitespace-nowrap w-full md:w-auto"
+          >
+            <Plus className="w-4 h-4 text-[#F59E0B]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
+            <span>Adicionar ao Protocolo e Gerar Comando</span>
+          </button>
+          {customChartAddedMessage && (
+            <div className="mt-2 w-full md:w-80 p-2.5 rounded-lg bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs flex items-center gap-2 animate-slow-blink shadow-sm">
+              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                {getSuccessMessage(
+                  customChartAddedMessage.chartName,
+                  customChartAddedMessage.stage,
+                  language
+                )}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
     </form>
   );

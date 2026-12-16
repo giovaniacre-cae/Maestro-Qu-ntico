@@ -930,12 +930,17 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 }}
                 className="px-3 py-2 text-xs font-medium bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
               >
-                <option value="">{t.anamnese.loadSavedPatient}</option>
-                {existingSessions.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {formatInteragentDisplayLabel(s.anamnesis)}
-                  </option>
-                ))}
+                <option value="">{t.common.loadSavedPatientBtn}</option>
+                {existingSessions.map((s) => {
+                  const label = formatInteragentDisplayLabel(s.anamnesis);
+                  const dateStr = new Date(s.activatedAt || s.updatedAt || Date.now()).toLocaleDateString('pt-BR');
+                  const phaseLabel = s.phase === 'completed' ? 'Concluído' : s.phase === 'stage2' ? 'Etapa 2' : s.isAnchored ? 'Mesa Radiônica' : 'Sintonia';
+                  return (
+                    <option key={s.id} value={s.id}>
+                      📂 {label} — {dateStr} [{phaseLabel}]
+                    </option>
+                  );
+                })}
               </select>
             </div>
           )}
@@ -953,8 +958,8 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* BLOCO 1 (Topo da Tela): Identificação e Foco do Atendimento */}
-        <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+        <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-5 overflow-hidden max-w-full">
+          <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0F172A] text-[#F59E0B] text-xs font-bold">
@@ -982,49 +987,49 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
             <div
               role="radiogroup"
               aria-label="Perfil do Interagente"
-              className="inline-flex items-center gap-1.5 p-1 bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg self-start md:self-auto shrink-0"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full xl:w-auto p-1 bg-[#FAF8F5] border border-[#CBD5E1] rounded-lg shrink-0"
             >
               <button
                 type="button"
                 role="radio"
                 aria-checked={isHuman}
                 onClick={() => handleInteragentTypeChange('humano')}
-                className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer ${
                   isHuman
                     ? 'bg-[#0F172A] text-white shadow-sm'
-                    : 'text-[#475569] hover:text-[#0F172A]'
+                    : 'text-[#475569] hover:text-[#0F172A] bg-white/60'
                 }`}
               >
-                <User className={`w-3.5 h-3.5 ${isHuman ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
-                {t.anamnese.humanButton}
+                <User className={`w-4 h-4 shrink-0 ${isHuman ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
+                <span className="truncate">{t.anamnese.humanButton}</span>
               </button>
               <button
                 type="button"
                 role="radio"
                 aria-checked={isPet}
                 onClick={() => handleInteragentTypeChange('pet')}
-                className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer ${
                   isPet
                     ? 'bg-[#0F172A] text-white shadow-sm'
-                    : 'text-[#475569] hover:text-[#0F172A]'
+                    : 'text-[#475569] hover:text-[#0F172A] bg-white/60'
                 }`}
               >
-                <PawPrint className={`w-3.5 h-3.5 ${isPet ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
-                {t.anamnese.petButton}
+                <PawPrint className={`w-4 h-4 shrink-0 ${isPet ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
+                <span className="truncate">{t.anamnese.petButton}</span>
               </button>
               <button
                 type="button"
                 role="radio"
                 aria-checked={isCompany}
                 onClick={() => handleInteragentTypeChange('empresa')}
-                className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer ${
                   isCompany
                     ? 'bg-[#0F172A] text-white shadow-sm'
-                    : 'text-[#475569] hover:text-[#0F172A]'
+                    : 'text-[#475569] hover:text-[#0F172A] bg-white/60'
                 }`}
               >
-                <Building2 className={`w-3.5 h-3.5 ${isCompany ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
-                🏢 Empresa / Negócio
+                <Building2 className={`w-4 h-4 shrink-0 ${isCompany ? 'text-[#F59E0B]' : 'text-[#64748B]'}`} />
+                <span className="truncate">{t.anamnese.companyButton}</span>
               </button>
             </div>
           </div>

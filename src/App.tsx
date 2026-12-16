@@ -1724,7 +1724,42 @@ export default function App() {
               if (found) loadSessionIntoDraft(found);
             }}
             onResetForm={handleNewConsultation}
-            onProceedToSensitivity={() => setActiveScreen('sensitivity')}
+            onProceedToSensitivity={() => {
+              const nowIso = new Date().toISOString();
+              const existing = sessions.find((s) => s.id === draftSessionId);
+              const roomRecord: QuantumRoomSession = existing
+                ? {
+                    ...existing,
+                    sessionType: draftSessionType,
+                    anamnesis: draftAnamnesis,
+                    sensitivity: draftSensitivity,
+                    protocol: draftProtocol,
+                    aiResult: draftAiResult,
+                    updatedAt: nowIso,
+                  }
+                : {
+                    id: draftSessionId,
+                    sessionType: draftSessionType,
+                    anamnesis: draftAnamnesis,
+                    sensitivity: draftSensitivity,
+                    protocol: draftProtocol,
+                    aiResult: draftAiResult,
+                    phase: 'stage1',
+                    isAnchored: false,
+                    activatedAt: nowIso,
+                    selectedSolfeggioHz: draftSelectedHz,
+                    chartCrystals: {},
+                    energeticRemedies: [],
+                    updatedAt: nowIso,
+                  };
+              setSessions((prev) => {
+                const exists = prev.some((s) => s.id === draftSessionId);
+                const next = exists ? prev.map((s) => (s.id === draftSessionId ? roomRecord : s)) : [roomRecord, ...prev];
+                saveSessions(next);
+                return next;
+              });
+              setActiveScreen('sensitivity');
+            }}
           />
         )}
 

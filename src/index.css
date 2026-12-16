@@ -62,8 +62,19 @@
   animation: resonancePulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-.animate-slow-orbit {
-  animation: slowOrbit 28s linear infinite;
+.animate-slow-orbit {  animation: slowOrbit 28s linear infinite;}
+
+@keyframes slowBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-slow-blink {
+  animation: slowBlink 2.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

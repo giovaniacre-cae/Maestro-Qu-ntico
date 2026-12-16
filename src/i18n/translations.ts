@@ -39,6 +39,11 @@ export interface Translations {
     pendingTransition: string;
     plans: string;
     autoSaved: string;
+    loadSavedPatientBtn: string;
+    resumeInterruptedConsultation: string;
+    stageAnamnesis: string;
+    stageSensitivity: string;
+    stageTable: string;
   };
   dashboard: {
     title: string;
@@ -200,6 +205,7 @@ export interface Translations {
     block1SubtitlePet: string;
     humanButton: string;
     petButton: string;
+    companyButton: string;
     petDataTitle: string;
     petNameLabel: string;
     speciesLabel: string;
@@ -553,6 +559,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pendingTransition: 'Transição Pendente',
       plans: '💎 Planos',
       autoSaved: '☁️ Salvo automaticamente',
+      loadSavedPatientBtn: '📂 Carregar Paciente Salvo...',
+      resumeInterruptedConsultation: '🔄 Retomar Atendimento Interrompido',
+      stageAnamnesis: 'Anamnese',
+      stageSensitivity: 'Sintonia',
+      stageTable: 'Mesa Radiônica',
     },
     dashboard: {
       title: 'Maestro Quântico · Sistema Integrado',
@@ -714,6 +725,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       block1SubtitlePet: 'Modo Veterinário Integrativo ativo: preencha os dados do animal, tutor e foco para contextualizar a escuta e a Sintonia.',
       humanButton: 'Pessoa (Humano)',
       petButton: 'Animal (PET)',
+      companyButton: 'Empresa / Negócio',
       petDataTitle: 'Dados do Pet',
       petNameLabel: 'Nome do Animal *',
       speciesLabel: 'Espécie *',
@@ -1086,6 +1098,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pendingTransition: 'Pending Transition',
       plans: '💎 Plans',
       autoSaved: '☁️ Auto-saved',
+      loadSavedPatientBtn: '📂 Load Saved Patient...',
+      resumeInterruptedConsultation: '🔄 Resume Interrupted Consultation',
+      stageAnamnesis: 'Anamnesis',
+      stageSensitivity: 'Tuning',
+      stageTable: 'Radionic Board',
     },
     dashboard: {
       title: 'Quantum Maestro · Integrated System',
@@ -1247,6 +1264,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       block1SubtitlePet: 'Active Integrative Veterinary mode: fill in animal, tutor and focus data to contextualize listening and Tuning.',
       humanButton: 'Person (Human)',
       petButton: 'Animal (PET)',
+      companyButton: 'Company / Business',
       petDataTitle: 'Pet Data',
       petNameLabel: 'Pet Name *',
       speciesLabel: 'Species *',
@@ -1619,6 +1637,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pendingTransition: 'Transición Pendiente',
       plans: '💎 Planes',
       autoSaved: '☁️ Guardado automáticamente',
+      loadSavedPatientBtn: '📂 Cargar Paciente Guardado...',
+      resumeInterruptedConsultation: '🔄 Retomar Consulta Interrumpida',
+      stageAnamnesis: 'Anamnesis',
+      stageSensitivity: 'Sintonía',
+      stageTable: 'Mesa Radiónica',
     },
     dashboard: {
       title: 'Maestro Cuántico · Sistema Integrado',
@@ -1780,6 +1803,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       block1SubtitlePet: 'Modo Veterinario Integrativo activo: complete los datos del animal, tutor y enfoque para contextualizar la escucha y la Sintonía.',
       humanButton: 'Persona (Humano)',
       petButton: 'Animal (Mascota)',
+      companyButton: 'Empresa / Negocio',
       petDataTitle: 'Datos de la Mascota',
       petNameLabel: 'Nombre de la Mascota *',
       speciesLabel: 'Especie *',
