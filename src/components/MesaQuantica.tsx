@@ -219,6 +219,9 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   selectedGrabovoiCodes = [],
   onUpdateFrequencies,
   onUpdateGrabovoiCodes,
+  sessionStatus,
+  onActivateSession,
+  onMoveToDraft,
 }) => {
   const { language, t } = useLanguage();
   const [selectedKitIdsForMulti, setSelectedKitIdsForMulti] = useState<string[]>([]);
@@ -1127,6 +1130,38 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
 
   return (
     <div className={`space-y-8 ${isDockMinimized ? 'pb-24' : 'pb-96'}`}>
+      {sessionStatus === 'draft' ? (
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-amber-900 shadow-sm">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+            <div className="text-xs sm:text-sm font-medium">
+              {t.dashboard.draftBannerMessage}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onActivateSession}
+            className="px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] shadow transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-2"
+          >
+            {t.dashboard.confirmActivation}
+          </button>
+        </div>
+      ) : (
+        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-3 text-emerald-900 text-xs font-medium">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span>Atendimento ativo na Sala Quântica com ressonância em andamento.</span>
+          </div>
+          <button
+            type="button"
+            onClick={onMoveToDraft}
+            className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+          >
+            {t.dashboard.moveToDraft}
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
         <div>

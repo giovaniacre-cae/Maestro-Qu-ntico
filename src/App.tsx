@@ -53,6 +53,7 @@ import {
   PROFESSIONAL_PROFILE_UPDATED_EVENT,
   ProfessionalProfile,
   createDefaultAnsaeRhenSheet,
+  createEmptyClinicalState,
   getAnsaeDraftForSession,
   getPreviousSessionForPatient,
   getProfessionalProfile,
@@ -105,6 +106,7 @@ export default function App() {
   const { language } = useLanguage();
   const [sessions, setSessions] = useState<QuantumRoomSession[]>(() => loadSessions());
   const [activeScreen, setActiveScreen] = useState<ScreenId>('dashboard');
+  const [isExistingRecord, setIsExistingRecord] = useState<boolean>(true);
 
   // Active working draft state
   const [draftSessionId, setDraftSessionId] = useState<string>(
@@ -121,7 +123,7 @@ export default function App() {
   );
   const [draftAnsaeSheet, setDraftAnsaeSheet] = useState<ClinicalAnsaeRhenSheet>(() => {
     const first = loadSessions()[0];
-    return first ? getAnsaeDraftForSession(first) : createDefaultAnsaeRhenSheet();
+    return first ? getAnsaeDraftForSession(first) : createEmptyClinicalState();
   });
   const [draftPreviousSession, setDraftPreviousSession] =
     useState<ClinicalSessionRecord | null>(() => {
@@ -199,6 +201,7 @@ export default function App() {
   const loadSessionIntoDraft = useCallback((session: QuantumRoomSession) => {
     console.log('[LOAD_SAVED_PATIENT]', session);
     const normAnamnesis = normalizePatientAnamnesis(session.anamnesis);
+    setIsExistingRecord(true);
     setDraftSessionId(session.id);
     setDraftSessionType(session.sessionType || 'Avaliação Inicial');
     setDraftAnamnesis(normAnamnesis);
@@ -221,9 +224,10 @@ export default function App() {
   }, []);
 
   const handleNewConsultation = useCallback(() => {
+    setIsExistingRecord(false);
     const emptyA = createEmptyAnamnesis();
     const defaultS = createDefaultSensitivity();
-    const defaultSheet = createDefaultAnsaeRhenSheet();
+    const defaultSheet = createEmptyClinicalState(emptyA);
     setDraftSessionId(`room-${Date.now()}`);
     setDraftSessionType('Avaliação Inicial');
     setDraftAnamnesis(emptyA);
@@ -239,6 +243,49 @@ export default function App() {
     setDraftSelectedHz(432);
     setGenerationError(null);
     setActiveScreen('anamnesis');
+  }, []);
+
+  const handleActivateSession = useCallback((sessionId: string) => {
+    const nowIso = new Date().toISOString();
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === sessionId
+          ? { ...s, sessionStatus: 'active' as const, activatedAt: nowIso, updatedAt: nowIso }
+          : s
+      )
+    );
+    const db = loadClinicalDatabase();
+    const idx = db.sessions.findIndex((s) => s.id === sessionId);
+    if (idx >= 0) {
+      db.sessions[idx] = {
+        ...db.sessions[idx],
+        sessionStatus: 'active',
+        activatedAt: nowIso,
+        updatedAt: nowIso,
+      };
+      saveClinicalDatabase(db);
+    }
+  }, []);
+
+  const handleMoveToDraft = useCallback((sessionId: string) => {
+    const nowIso = new Date().toISOString();
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === sessionId
+          ? { ...s, sessionStatus: 'draft' as const, updatedAt: nowIso }
+          : s
+      )
+    );
+    const db = loadClinicalDatabase();
+    const idx = db.sessions.findIndex((s) => s.id === sessionId);
+    if (idx >= 0) {
+      db.sessions[idx] = {
+        ...db.sessions[idx],
+        sessionStatus: 'draft',
+        updatedAt: nowIso,
+      };
+      saveClinicalDatabase(db);
+    }
   }, []);
 
   const handleReevaluateSession = useCallback(
@@ -1069,6 +1116,7 @@ export default function App() {
 
         const createdRoom: QuantumRoomSession = {
           id: draftSessionId,
+          sessionStatus: 'draft' as const,
           sessionType: draftSessionType,
           anamnesis: draftAnamnesis,
           sensitivity: draftSensitivity,
@@ -1076,8 +1124,8 @@ export default function App() {
           aiResult: draftAiResult,
           phase: initialPhase,
           isAnchored: true,
-          activatedAt: nowIso,
-          stage1StartedAt: initialPhase === 'stage1' ? nowIso : undefined,
+          activatedAt: undefined,
+          stage1StartedAt: undefined,
           selectedSolfeggioHz: draftSelectedHz,
           chartCrystals: draftChartCrystals,
           energeticRemedies: draftEnergeticRemedies,
@@ -1091,17 +1139,21 @@ export default function App() {
       const patientId = draftAnamnesis.id || `patient-${draftSessionId}`;
       if (draftAnamnesis.fullName.trim()) {
         const existingPatientIdx = db.patients.findIndex((p) => p.id === patientId);
+        const isPetType = draftAnamnesis.interagentType === 'pet';
+        const isCompanyType = draftAnamnesis.interagentType === 'empresa';
         const patientRecord: MasterPatient = {
           id: patientId,
           interagentType: draftAnamnesis.interagentType,
           fullName: draftAnamnesis.fullName,
           birthDate: draftAnamnesis.birthDate,
           phone: draftAnamnesis.phone,
-          petSpecies: draftAnamnesis.petSpecies,
-          petBreed: draftAnamnesis.petBreed,
-          petAge: draftAnamnesis.petAge,
-          petEnvironment: draftAnamnesis.petEnvironment,
-          tutorName: draftAnamnesis.tutorName,
+          petSpecies: isPetType ? draftAnamnesis.petSpecies : undefined,
+          petBreed: isPetType ? draftAnamnesis.petBreed : undefined,
+          petAge: isPetType ? draftAnamnesis.petAge : undefined,
+          petEnvironment: isPetType ? draftAnamnesis.petEnvironment : undefined,
+          tutorName: isPetType ? draftAnamnesis.tutorName : undefined,
+          companyName: isCompanyType ? draftAnamnesis.companyName : undefined,
+          companyCnpj: isCompanyType ? draftAnamnesis.companyCnpj : undefined,
           createdAt:
             existingPatientIdx >= 0 ? db.patients[existingPatientIdx].createdAt : nowIso,
           notes: draftAnamnesis.clinicalNotes,
@@ -1476,17 +1528,21 @@ export default function App() {
     const patientId = draftAnamnesis.id || `patient-${draftSessionId}`;
     if (draftAnamnesis.fullName.trim()) {
       const existingPatientIdx = db.patients.findIndex((p) => p.id === patientId);
+      const isPetType = draftAnamnesis.interagentType === 'pet';
+      const isCompanyType = draftAnamnesis.interagentType === 'empresa';
       const patientRecord: MasterPatient = {
         id: patientId,
         interagentType: draftAnamnesis.interagentType,
         fullName: draftAnamnesis.fullName,
         birthDate: draftAnamnesis.birthDate,
         phone: draftAnamnesis.phone,
-        petSpecies: draftAnamnesis.petSpecies,
-        petBreed: draftAnamnesis.petBreed,
-        petAge: draftAnamnesis.petAge,
-        petEnvironment: draftAnamnesis.petEnvironment,
-        tutorName: draftAnamnesis.tutorName,
+        petSpecies: isPetType ? draftAnamnesis.petSpecies : undefined,
+        petBreed: isPetType ? draftAnamnesis.petBreed : undefined,
+        petAge: isPetType ? draftAnamnesis.petAge : undefined,
+        petEnvironment: isPetType ? draftAnamnesis.petEnvironment : undefined,
+        tutorName: isPetType ? draftAnamnesis.tutorName : undefined,
+        companyName: isCompanyType ? draftAnamnesis.companyName : undefined,
+        companyCnpj: isCompanyType ? draftAnamnesis.companyCnpj : undefined,
         createdAt:
           existingPatientIdx >= 0 ? db.patients[existingPatientIdx].createdAt : nowIso,
         notes: draftAnamnesis.clinicalNotes,
@@ -1501,6 +1557,7 @@ export default function App() {
     const existingRec = existingRecIdx >= 0 ? db.sessions[existingRecIdx] : undefined;
     const recordV2: ClinicalSessionRecord = {
       id: draftSessionId,
+      sessionStatus: existingRec?.sessionStatus === 'active' ? 'active' : 'draft',
       patientId,
       sessionType: draftSessionType,
       therapeuticFocus: draftAnamnesis.therapeuticFocus,
@@ -1682,7 +1739,7 @@ export default function App() {
         onBackupRestored={handleBackupRestored}
       />
 
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-8">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full overflow-x-hidden py-8">
         {activeScreen === 'dashboard' && (
           <Dashboard
             sessions={sessions}
@@ -1711,6 +1768,8 @@ export default function App() {
                 loadSessionIntoDraft(restoredRooms[0]);
               }
             }}
+            onActivateSession={handleActivateSession}
+            onMoveToDraft={handleMoveToDraft}
           />
         )}
 
@@ -1718,6 +1777,7 @@ export default function App() {
           <AnamneseForm
             anamnesis={draftAnamnesis}
             existingSessions={sessions}
+            isExistingRecord={isExistingRecord}
             onChange={(updated) => {
               setDraftAnamnesis(updated);
               setDraftProtocol(
@@ -1941,6 +2001,9 @@ export default function App() {
             }}
             onGoToDocuments={() => setActiveScreen('documents')}
             onBackToSensitivity={() => setActiveScreen('sensitivity')}
+            sessionStatus={sessions.find((s) => s.id === draftSessionId)?.sessionStatus || 'active'}
+            onActivateSession={() => handleActivateSession(draftSessionId)}
+            onMoveToDraft={() => handleMoveToDraft(draftSessionId)}
           />
         )}
 
@@ -1960,6 +2023,9 @@ export default function App() {
               if (found) loadSessionIntoDraft(found);
             }}
             onGoToTable={() => setActiveScreen('quantum-table')}
+            sessionStatus={activeDocSession.sessionStatus || 'active'}
+            onActivateSession={() => handleActivateSession(activeDocSession.id)}
+            onMoveToDraft={() => handleMoveToDraft(activeDocSession.id)}
           />
         )}
       </main>

@@ -790,6 +790,8 @@ export interface MasterPatient {
   guardianAuthorized?: boolean;
   createdAt: string;
   notes?: string;
+  companyName?: string;
+  companyCnpj?: string;
 }
 
 export interface ClinicalSessionRecord {

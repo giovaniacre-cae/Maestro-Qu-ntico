@@ -34,8 +34,6 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
   });
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   const categories = [
     { id: 'all', label: language === 'en' ? 'All Topics' : language === 'es' ? 'Todos' : 'Todas' },
     { id: 'dashboard', label: language === 'en' ? 'Active Rooms & Flow' : language === 'es' ? 'Salas Activas' : 'Salas Ativas' },
@@ -75,6 +73,8 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
     const rest = filteredTopics.filter((t) => t.category !== mappedCat);
     return [...priority, ...rest];
   }, [filteredTopics, selectedCategory, currentScreen]);
+
+  if (!isOpen) return null;
 
   const searchPlaceholder =
     language === 'en'

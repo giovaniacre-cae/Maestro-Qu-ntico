@@ -207,7 +207,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               </span>
             </button>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none shrink-0 flex-nowrap lg:flex-wrap">
+            <div className="flex flex-wrap items-center gap-2 max-w-full">
               <span className="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#64748B] bg-slate-100 border border-slate-200 shrink-0">
                 {t.common.autoSaved}
               </span>
@@ -461,7 +461,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           {/* Linha Inferior: Barra Dedicada com as 6 Abas (Grade 3x2 no mobile, linha única no desktop) */}
           <nav
             aria-label="Navegação Clínica"
-            className="grid grid-cols-3 gap-1.5 sm:gap-2 md:flex md:items-center md:justify-start w-full pt-2 mt-2 pb-1.5 border-t border-slate-200/80"
+            className="flex overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 items-center justify-start w-full pt-2 mt-2 pb-1.5 border-t border-slate-200/80"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeScreen === item.id;
@@ -471,13 +471,13 @@ export const TopNav: React.FC<TopNavProps> = ({
                   type="button"
                   onClick={() => onNavigate(item.id)}
                   title={item.label}
-                  className={`flex items-center justify-center text-center text-xs sm:text-sm py-2 px-2 md:px-3.5 rounded-lg font-medium transition-colors min-w-0 md:shrink-0 border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] cursor-pointer ${
+                  className={`flex items-center justify-center text-center text-xs sm:text-sm py-2 px-3 sm:px-3.5 rounded-lg font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] cursor-pointer ${
                     isActive
                       ? 'bg-amber-50/80 text-amber-900 border-amber-600 font-semibold'
                       : 'border-transparent text-[#64748B] hover:text-[#0F172A] hover:bg-white/70'
                   }`}
                 >
-                  <span className="truncate">{item.label}</span>
+                  <span>{item.label}</span>
                 </button>
               );
             })}

@@ -63,6 +63,7 @@ import {
   ANSAE_SYSTEMS_META,
   BACKUP_RESTORED_EVENT,
   createDefaultAnsaeRhenSheet,
+  createEmptyClinicalState,
   getAnsaeDraftForSession,
   loadBiometerOverrides,
   loadClinicalDatabase,
@@ -775,18 +776,7 @@ function loadInitialSheet(
     }, anamnesis);
   }
 
-  const base = createDefaultAnsaeRhenSheet(undefined, anamnesis);
-  base.spiritualPsycho.bovis = sensitivity.bovis;
-  base.spiritualPsycho.hawkinsAgathaHz = sensitivity.hawkins;
-  base.spiritualPsycho.hawkinsHz = sensitivity.hawkins;
-  base.spiritualPsycho.hawkinsLevel = getHawkinsLabelByHz(sensitivity.hawkins);
-  base.spiritualPsycho.stressLevel = sensitivity.stressLevel;
-  base.spiritualPsycho.spiritualDisturbances = sensitivity.interferenceTypes;
-  base.spiritualPsycho.clientPerceptionScore = sensitivity.clientPerceptionScore;
-  base.spiritualPsycho.clientPerceptionMoment = sensitivity.clientPerceptionMoment;
-  base.spiritualPsycho.clientPerceptionNote = sensitivity.clientPerceptionNote;
-  base.auricField.protectionPercent = sensitivity.auricProtection;
-  return base;
+  return createEmptyClinicalState(anamnesis);
 }
 
 interface AccordionSectionProps {

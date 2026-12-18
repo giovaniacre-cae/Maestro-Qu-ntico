@@ -183,6 +183,8 @@ interface DashboardProps {
     }
   ) => void;
   onRestoreBackup?: (rooms: QuantumRoomSession[]) => void;
+  onActivateSession?: (sessionId: string) => void;
+  onMoveToDraft?: (sessionId: string) => void;
 }
 
 function formatDurationClock(ms: number): {
@@ -237,10 +239,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onWithdrawChartEmission,
   onExtendChartEmission,
   onRestoreBackup,
+  onActivateSession,
+  onMoveToDraft,
 }) => {
   const { t, language } = useLanguage();
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
-  const [activeTab, setActiveTab] = useState<'rooms' | 'history'>('rooms');
+  const [activeTab, setActiveTab] = useState<'rooms' | 'drafts' | 'history'>('rooms');
   const [filterMode, setFilterMode] = useState<'all' | 'transition' | 'stage2'>('all');
   const [historySearch, setHistorySearch] = useState<string>('');
   const [clinicalDb, setClinicalDb] = useState<MasterClinicalDatabase>(() =>
@@ -497,14 +501,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
     };
   };
 
-  const roomsWithMetrics = sessions.map((s) => ({
+  const activeSessions = useMemo(
+    () => sessions.filter((s) => s.sessionStatus === 'active' && s.phase !== 'completed'),
+    [sessions]
+  );
+  const draftSessions = useMemo(
+    () => sessions.filter((s) => s.sessionStatus === 'draft' || s.sessionStatus === 'evaluating' || s.sessionStatus === 'ready'),
+    [sessions]
+  );
+
+  const roomsWithMetrics = activeSessions.map((s) => ({
     session: s,
     metrics: getRoomMetrics(s),
   }));
 
   const transitionCount = roomsWithMetrics.filter((r) => Boolean(r.metrics.transitionAlert)).length;
-  const activeCount = sessions.filter((s) => s.phase !== 'completed').length;
-  const stage2Count = sessions.filter((s) => s.phase === 'stage2' || s.phase === 'single').length;
+  const activeCount = activeSessions.filter((s) => s.phase !== 'completed').length;
+  const stage2Count = activeSessions.filter((s) => s.phase === 'stage2' || s.phase === 'single').length;
 
   const filteredRooms = roomsWithMetrics.filter(({ session, metrics }) => {
     if (filterMode === 'transition') return Boolean(metrics.transitionAlert);
@@ -870,7 +883,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <div className="space-y-8">
       {/* Editorial Hero Header */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#E2E8F0] pb-6">
+      <section className="flex flex-col border-b border-[#E2E8F0] pb-6">
         <div>
           <p className="text-xs font-semibold tracking-wider uppercase text-[#B45309]">
             Maestro Terapias Vibracionais · Giovani Caetano
@@ -887,7 +900,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-3 w-full mt-4">
           {sessions.length > 0 && (
             <select
               aria-label="Carregar paciente salvo"
@@ -897,7 +910,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   onOpenTable(e.target.value);
                 }
               }}
-              className="px-3.5 py-2.5 text-xs font-semibold bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] cursor-pointer"
+              className="w-full sm:flex-1 sm:min-w-[260px] max-w-full px-3.5 py-2.5 text-xs font-semibold bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] cursor-pointer"
             >
               <option value="">{t.common.loadSavedPatientBtn}</option>
               {sessions.map((s) => {
@@ -915,7 +928,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             onClick={onResetDemos}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium text-[#64748B] bg-white border border-[#E2E8F0] rounded-lg hover:text-[#0F172A] hover:border-[#CBD5E1] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-medium text-[#64748B] bg-white border border-[#E2E8F0] rounded-lg hover:text-[#0F172A] hover:border-[#CBD5E1] transition-colors cursor-pointer shrink-0 whitespace-nowrap w-full sm:w-auto"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             {t.dashboard.restoreDemoCases}
@@ -923,7 +936,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <button
             type="button"
             onClick={onNewConsultation}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_16px_rgba(217,119,6,0.25)] transition-all cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_16px_rgba(217,119,6,0.25)] transition-all cursor-pointer shrink-0 whitespace-nowrap w-full sm:w-auto"
           >
             {t.dashboard.newQuantumAttendance}
             <ArrowRight className="w-4 h-4 text-[#F59E0B]" />

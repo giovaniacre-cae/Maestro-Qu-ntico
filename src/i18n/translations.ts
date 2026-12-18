@@ -142,6 +142,10 @@ export interface Translations {
     pause12hCompleted: string;
     cycle10DaysCompleted: string;
     directCycle10DaysCompleted: string;
+    confirmActivation: string;
+    moveToDraft: string;
+    inPreparation: string;
+    draftBannerMessage: string;
   };
   topnav: {
     manualAndGuide: string;
@@ -196,6 +200,7 @@ export interface Translations {
     aiCopilot: string;
     saveAnamnesis: string;
     etapa01: string;
+    profileLocked: string;
     sectionTitle: string;
     sectionSubtitle: string;
     loadSavedPatient: string;
@@ -723,6 +728,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       aiCopilot: 'Copilot IA: Sintetizar a partir da Escuta Ativa',
       saveAnamnesis: 'Salvar Cadastro & Iniciar Sintonia',
       etapa01: 'Etapa Clínica 01 · Anamnese, Escuta Ativa & Copiloto IA',
+      profileLocked: '🔒 Perfil vinculado ao cadastro',
       sectionTitle: 'Anamnese e Intenção Central',
       sectionSubtitle: 'Ative a escuta ativa por voz em tempo real ou preencha manualmente o testemunho informacional para calibrar a leitura radiestésica.',
       loadSavedPatient: 'Carregar paciente salvo...',
@@ -1269,6 +1275,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       aiCopilot: 'AI Copilot: Synthesize from Active Listening',
       saveAnamnesis: 'Save Registry & Start Tuning',
       etapa01: 'Clinical Stage 01 · Anamnesis, Active Listening & AI Copilot',
+      profileLocked: '🔒 Profile locked to saved record',
       sectionTitle: 'Anamnesis and Central Intention',
       sectionSubtitle: 'Activate real-time voice active listening or manually fill in the informational testimony to calibrate radionic reading.',
       loadSavedPatient: 'Load saved patient...',
@@ -1815,6 +1822,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       aiCopilot: 'Copilot IA: Sintetizar desde la Escucha Activa',
       saveAnamnesis: 'Guardar Registro e Iniciar Sintonía',
       etapa01: 'Etapa Clínica 01 · Anamnesis, Escucha Activa y Copiloto IA',
+      profileLocked: '🔒 Perfil vinculado al registro guardado',
       sectionTitle: 'Anamnesis e Intención Central',
       sectionSubtitle: 'Active la escucha activa por voz en tiempo real o complete manualmente el testimonio informacional para calibrar la lectura radiónica.',
       loadSavedPatient: 'Cargar paciente guardado...',

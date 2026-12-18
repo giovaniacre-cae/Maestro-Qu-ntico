@@ -46,6 +46,7 @@ interface AnamneseFormProps {
   onSelectExistingSession: (sessionId: string) => void;
   onResetForm: () => void;
   onProceedToSensitivity: () => void;
+  isExistingRecord?: boolean;
 }
 
 const VU_BAR_COUNT = 18;
@@ -114,6 +115,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
   onSelectExistingSession,
   onResetForm,
   onProceedToSensitivity,
+  isExistingRecord = false,
 }) => {
   const { language, t } = useLanguage();
   const [isRecording, setIsRecording] = useState<boolean>(false);
@@ -134,6 +136,11 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
   const [vuBars, setVuBars] = useState<number[]>(IDLE_VU_BARS);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
   const [recordedAudioBlob, setRecordedAudioBlob] = useState<Blob | null>(null);
+  const [overrideUnlocked, setOverrideUnlocked] = useState<boolean>(false);
+
+  useEffect(() => {
+    setOverrideUnlocked(false);
+  }, [anamnesis.id]);
 
   const recognitionRef = useRef<any>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -993,8 +1000,9 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={isHuman}
+                disabled={isExistingRecord && !overrideUnlocked}
                 onClick={() => handleInteragentTypeChange('humano')}
-                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer ${
+                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   isHuman
                     ? 'bg-[#0F172A] text-white shadow-sm'
                     : 'text-[#475569] hover:text-[#0F172A] bg-white/60'
@@ -1007,8 +1015,9 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={isPet}
+                disabled={isExistingRecord && !overrideUnlocked}
                 onClick={() => handleInteragentTypeChange('pet')}
-                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer ${
+                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   isPet
                     ? 'bg-[#0F172A] text-white shadow-sm'
                     : 'text-[#475569] hover:text-[#0F172A] bg-white/60'
@@ -1021,8 +1030,9 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={isCompany}
+                disabled={isExistingRecord && !overrideUnlocked}
                 onClick={() => handleInteragentTypeChange('empresa')}
-                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer ${
+                className={`w-full min-w-0 inline-flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-semibold text-center leading-tight rounded-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   isCompany
                     ? 'bg-[#0F172A] text-white shadow-sm'
                     : 'text-[#475569] hover:text-[#0F172A] bg-white/60'
@@ -1033,6 +1043,31 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
               </button>
             </div>
           </div>
+
+          {isExistingRecord && (
+            <div className="flex items-center gap-3 px-3 py-1 bg-amber-50 border border-amber-200 rounded-lg text-xs font-semibold text-amber-900 w-fit">
+              <span>{t.anamnese.profileLocked}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      language === 'pt'
+                        ? 'Deseja realmente destravar a alteração de perfil para este cadastro? (Atenção: alterar o perfil de um registro existente pode afetar os campos específicos do tipo de interagente).'
+                        : language === 'es'
+                        ? 'Desea realmente desbloquear el cambio de perfil para este registro?'
+                        : 'Do you really want to unlock profile change for this record?'
+                    )
+                  ) {
+                    setOverrideUnlocked(true);
+                  }
+                }}
+                className="text-amber-700 hover:text-amber-900 underline font-bold cursor-pointer ml-1"
+              >
+                {language === 'pt' ? 'Corrigir perfil' : language === 'es' ? 'Corregir perfil' : 'Fix profile'}
+              </button>
+            </div>
+          )}
 
           {/* Foto do Consulente / Pet / Sede da Empresa */}
           <div className="flex items-center gap-4 p-4 rounded-xl bg-[#FAF8F5] border border-[#E2E8F0]">

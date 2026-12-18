@@ -512,6 +512,87 @@ export const DEFAULT_ANSAE_CHAKRAS: AnsaeChakraReading[] = [
   },
 ];
 
+export function createEmptyClinicalState(
+  overrideAnamnesis?: PatientAnamnesis | null
+): ClinicalAnsaeRhenSheet {
+  const catalog = getOrgansCatalogForAnamnesis(overrideAnamnesis);
+  const organs: AnsaeOrganReading[] = catalog.map((item) => ({
+    id: item.id,
+    systemCode: item.systemCode,
+    systemName: ANSAE_SYSTEMS_META[item.systemCode],
+    organName: item.organName,
+    isImbalanced: Boolean(item.isNa),
+    imbalancePercent: 0,
+    durationValue: 0,
+    durationUnit: 'd',
+    healthEnergyAngstroms: undefined,
+  }));
+
+  const systems: AnsaeSystemReading[] = createDefaultAnsaeSystems().map((sys) => ({
+    ...sys,
+    imbalancePercent: 0,
+    isImbalanced: false,
+    durationValue: 0,
+    healthEnergyAngstroms: undefined,
+  }));
+
+  return {
+    rootProblems: [],
+    electromagneticFields: DEFAULT_ELECTROMAGNETIC_FIELDS.map((f) => ({ ...f, imbalancePercent: 0 })),
+    chakras: DEFAULT_ANSAE_CHAKRAS.map((c) => ({
+      ...c,
+      status: 'Normal',
+      imbalancePercent: 0,
+      affectsPhysicalBody: false,
+    })),
+    auricField: {
+      protectionLabel: 'Aberta 0%',
+      protectionPercent: 0,
+      sizeLabel: 'Encolhida',
+      sizePercent: 0,
+      missingColors: [],
+      excessColors: [],
+    },
+    lifeAreas: {
+      familiar: '' as any,
+      relacionamentoAfetivo: '' as any,
+      profissional: '' as any,
+      financeiro: '' as any,
+      missaoDeVida: '' as any,
+    },
+    spiritualPsycho: {
+      bovis: 0,
+      hawkinsAgathaHz: 200,
+      hawkinsHz: 200,
+      hawkinsLevel: '',
+      stressLevel: 0,
+      yinPercent: 50,
+      yangPercent: 50,
+      spiritualDisturbances: [],
+      implantsDetected: [],
+      karmicCommitments: [],
+      activeVirtues: [],
+      virtuesToAnchor: [],
+      recommendedRadionicBoard: 'Mesa Radiônica Quântica',
+      clientPerceptionScore: undefined,
+      clientPerceptionMoment: undefined,
+      clientPerceptionNote: '',
+    },
+    systems,
+    organs,
+    petMirroring: {
+      origin: 'Próprio',
+      percentAbsorbed: 0,
+    },
+    petGeobiology: {
+      hasInfluence: false,
+      waveType: '',
+      bovisAngstroms: 6500,
+    },
+    biometerReadings: [],
+  };
+}
+
 export function createDefaultAnsaeRhenSheet(
   fromRoom?: QuantumRoomSession,
   overrideAnamnesis?: PatientAnamnesis | null
@@ -630,7 +711,7 @@ export function roomToClinicalRecord(room: QuantumRoomSession): ClinicalSessionR
 
   return {
     id: room.id,
-    sessionStatus: room.sessionStatus || 'active',
+    sessionStatus: room.sessionStatus || 'draft',
     patientId: room.anamnesis.id || `patient-${room.id}`,
     sessionType: room.phase === 'stage2' ? 'Pós-Tratamento 1' : 'Avaliação Inicial',
     therapeuticFocus: room.anamnesis.therapeuticFocus,
@@ -668,7 +749,7 @@ export function loadClinicalDatabase(): MasterClinicalDatabase {
           patients: parsed.patients,
           sessions: parsed.sessions.map((s) => ({
             ...s,
-            sessionStatus: s.sessionStatus || 'active',
+            sessionStatus: s.sessionStatus || 'draft',
             ansaeRhen: normalizeAnsaeSheet(s.ansaeRhen),
           })),
           customBiometers,
@@ -1572,7 +1653,7 @@ export function getAnsaeDraftForSession(session: QuantumRoomSession): ClinicalAn
     return normalizeAnsaeSheet(matched.ansaeRhen);
   }
 
-  return createDefaultAnsaeRhenSheet(session);
+  return createEmptyClinicalState(session.anamnesis);
 }
 
 export function saveAnsaeDraftForSession(
@@ -1736,7 +1817,8 @@ export function normalizePatientAnamnesis(raw: any): PatientAnamnesis {
     };
   }
 
-  const nameLower = String(raw.fullName || raw.name || '').trim().toLowerCase();
+  const name = String(raw.fullName || raw.name || '').trim();
+  const nameLower = name.toLowerCase();
   const explicitType = String(
     raw.interagentType ||
       raw.profile ||
@@ -1749,28 +1831,38 @@ export function normalizePatientAnamnesis(raw: any): PatientAnamnesis {
     .toLowerCase();
 
   let interagentType: InteragentType = 'humano';
-  if (explicitType === 'pet' || explicitType === 'animal' || explicitType === 'pet_animal') {
+  if (explicitType === 'humano' || explicitType === 'human' || explicitType === 'pessoa') {
+    interagentType = 'humano';
+  } else if (explicitType === 'pet' || explicitType === 'animal' || explicitType === 'pet_animal') {
     interagentType = 'pet';
   } else if (explicitType === 'empresa' || explicitType === 'business' || explicitType === 'corporate') {
     interagentType = 'empresa';
-  } else if (
-    raw.id === 'patient-rock' ||
-    nameLower === 'rock' ||
-    Boolean(raw.petSpecies) ||
-    Boolean(raw.tutorName) ||
-    Boolean(raw.petBreed) ||
-    Boolean(raw.petAge) ||
-    Boolean(raw.species) ||
-    Boolean(raw.breed) ||
-    Boolean(raw.petSex) ||
-    Boolean(raw.petCastrated)
-  ) {
-    interagentType = 'pet';
-  } else if (Boolean(raw.companyName) || Boolean(raw.companyCnpj) || Boolean(raw.corporateDemand)) {
-    interagentType = 'empresa';
   } else {
-    interagentType = 'humano';
+    if (nameLower.includes('rock') || nameLower === 'rock' || raw.id === 'patient-rock' || String(raw.tutorName || '').toLowerCase().includes('giovani')) {
+      interagentType = 'pet';
+    } else if (nameLower.includes('josé marcos amaral ferreira filho') || nameLower.includes('jose marcos amaral ferreira filho')) {
+      interagentType = 'humano';
+    } else if (nameLower.includes('vilson caetano')) {
+      interagentType = 'humano';
+    } else {
+      const cnpj = String(raw.cnpj || raw.companyCnpj || '').trim();
+      const breed = String(raw.breed || raw.petBreed || '').trim();
+      const tutor = String(raw.tutorName || raw.guardianName || '').trim();
+      const companyName = String(raw.companyName || raw.razaoSocial || '').trim();
+
+      if (Boolean(cnpj)) {
+        interagentType = 'empresa';
+      } else if (Boolean(breed) || Boolean(tutor)) {
+        interagentType = 'pet';
+      } else {
+        interagentType = 'humano';
+      }
+    }
   }
+
+  const isHuman = interagentType === 'humano';
+  const isPet = interagentType === 'pet';
+  const isCompany = interagentType === 'empresa';
 
   return {
     id: raw.id || `patient-${Date.now()}`,
@@ -1778,26 +1870,30 @@ export function normalizePatientAnamnesis(raw: any): PatientAnamnesis {
     fullName: raw.fullName || raw.name || '',
     birthDate: raw.birthDate || raw.birth || '',
     phone: raw.phone || raw.tutorPhone || raw.guardianPhone || '',
-    petSpecies: raw.petSpecies || raw.species || 'Cão',
-    petBreed: raw.petBreed || raw.breed || '',
-    petAge: raw.petAge || raw.age || '',
-    petEnvironment: raw.petEnvironment || raw.environment || '',
-    petSex: raw.petSex || raw.sex || 'Macho',
-    petCastrated: raw.petCastrated || raw.neutered || 'Sim',
-    petVeterinaryMedication: raw.petVeterinaryMedication || raw.vetMedication || raw.vetCare || '',
-    tutorName: raw.tutorName || raw.guardianName || '',
-    hasLegalGuardian: Boolean(raw.hasLegalGuardian),
-    guardianName: raw.guardianName || raw.tutorName || '',
-    guardianRelationship: raw.guardianRelationship || (interagentType === 'pet' ? 'Tutor do Pet' : 'Mãe'),
-    guardianPhone: raw.guardianPhone || raw.phone || '',
-    guardianAuthorized: Boolean(raw.guardianAuthorized),
-    companyName: raw.companyName || '',
-    companyFoundationDate: raw.companyFoundationDate || '',
-    companyCnpj: raw.companyCnpj || '',
-    companyPhone: raw.companyPhone || '',
-    companyAddress: raw.companyAddress || '',
-    companyPartners: raw.companyPartners || '',
-    corporateDemand: raw.corporateDemand || '',
+    
+    petSpecies: isPet ? (raw.petSpecies || raw.species || 'Cão') : undefined,
+    petBreed: isPet ? (raw.petBreed || raw.breed || '') : undefined,
+    petAge: isPet ? (raw.petAge || raw.age || '') : undefined,
+    petEnvironment: isPet ? (raw.petEnvironment || raw.environment || '') : undefined,
+    petSex: isPet ? (raw.petSex || raw.sex || 'Macho') : undefined,
+    petCastrated: isPet ? (raw.petCastrated || raw.neutered || 'Sim') : undefined,
+    petVeterinaryMedication: isPet ? (raw.petVeterinaryMedication || raw.vetMedication || raw.vetCare || '') : undefined,
+    tutorName: isPet ? (raw.tutorName || raw.guardianName || '') : undefined,
+
+    hasLegalGuardian: isHuman ? Boolean(raw.hasLegalGuardian) : false,
+    guardianName: isHuman ? (raw.guardianName || '') : undefined,
+    guardianRelationship: isHuman ? (raw.guardianRelationship || 'Mãe') : undefined,
+    guardianPhone: isHuman ? (raw.guardianPhone || raw.phone || '') : undefined,
+    guardianAuthorized: isHuman ? Boolean(raw.guardianAuthorized) : false,
+
+    companyName: isCompany ? (raw.companyName || raw.razaoSocial || '') : undefined,
+    companyFoundationDate: isCompany ? (raw.companyFoundationDate || '') : undefined,
+    companyCnpj: isCompany ? (raw.companyCnpj || raw.cnpj || '') : undefined,
+    companyPhone: isCompany ? (raw.companyPhone || '') : undefined,
+    companyAddress: isCompany ? (raw.companyAddress || '') : undefined,
+    companyPartners: isCompany ? (raw.companyPartners || '') : undefined,
+    corporateDemand: isCompany ? (raw.corporateDemand || '') : undefined,
+
     therapeuticFocus: raw.therapeuticFocus || raw.focus || '',
     emotionalHistory: raw.emotionalHistory || '',
     physicalSymptoms: raw.physicalSymptoms || '',
