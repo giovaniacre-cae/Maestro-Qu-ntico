@@ -58,6 +58,7 @@ import {
   getProfessionalProfile,
   loadClinicalDatabase,
   normalizeAnsaeSheet,
+  normalizePatientAnamnesis,
   saveAnsaeDraftForSession,
   saveClinicalDatabase,
 } from './utils/storage';
@@ -196,15 +197,17 @@ export default function App() {
   }, [sessions]);
 
   const loadSessionIntoDraft = useCallback((session: QuantumRoomSession) => {
+    console.log('[LOAD_SAVED_PATIENT]', session);
+    const normAnamnesis = normalizePatientAnamnesis(session.anamnesis);
     setDraftSessionId(session.id);
     setDraftSessionType(session.sessionType || 'Avaliação Inicial');
-    setDraftAnamnesis(session.anamnesis);
+    setDraftAnamnesis(normAnamnesis);
     setDraftSensitivity({
       ...session.sensitivity,
       hawkinsLevel: getHawkinsLabelByHz(session.sensitivity.hawkins),
     });
-    setDraftAnsaeSheet(getAnsaeDraftForSession(session));
-    setDraftPreviousSession(getPreviousSessionForPatient(session.anamnesis.id, session.id));
+    setDraftAnsaeSheet(normalizeAnsaeSheet(getAnsaeDraftForSession(session), normAnamnesis));
+    setDraftPreviousSession(getPreviousSessionForPatient(normAnamnesis.id, session.id));
     setDraftProtocol(session.protocol);
     setDraftAiResult(session.aiResult);
     setDraftIsAnchored(session.isAnchored);

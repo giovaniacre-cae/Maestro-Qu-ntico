@@ -164,6 +164,9 @@ interface MesaQuanticaProps {
   selectedGrabovoiCodes?: string[];
   onUpdateFrequencies?: (freqs: number[]) => void;
   onUpdateGrabovoiCodes?: (codes: string[]) => void;
+  sessionStatus?: 'draft' | 'evaluating' | 'ready' | 'active' | 'completed';
+  onActivateSession?: () => void;
+  onMoveToDraft?: () => void;
 }
 
 const SOLFEGGIO_OPTIONS = [
@@ -217,7 +220,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   onUpdateFrequencies,
   onUpdateGrabovoiCodes,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [selectedKitIdsForMulti, setSelectedKitIdsForMulti] = useState<string[]>([]);
   const [appliedKitIds, setAppliedKitIds] = useState<string[]>([]);
   const [kitAddedMessage, setKitAddedMessage] = useState<string | null>(null);
@@ -1152,6 +1155,19 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             <span>Foco: {anamnesis.therapeuticFocus}</span>
           </div>
         </div>
+
+        {isPetInteragent(anamnesis) && (
+          <div className="w-full p-3 rounded-xl bg-[#FFFBEB] border border-[#D97706]/40 text-xs text-[#92400E] flex items-center gap-2 mt-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[#B45309]" />
+            <span>
+              {language === 'pt'
+                ? '⚠️ Aviso de Segurança Pet: Não deixe cristais ou pêndulos soltos ao alcance do animal. Cuidado com óleos essenciais e aromaterapia (especialmente tóxicos para gatos).'
+                : language === 'en'
+                ? '⚠️ Pet Safety Notice: Do not leave loose crystals or pendulums within the animal\'s reach. Exercise caution with essential oils and aromatherapy (especially toxic to cats).'
+                : '⚠️ Aviso de Seguridad Pet: No deje cristales o péndulos sueltos al alcance del animal. Cuidado con aceites esenciales y aromaterapia (especialmente tóxicos para gatos).'}
+            </span>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button

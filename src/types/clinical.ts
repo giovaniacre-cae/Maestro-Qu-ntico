@@ -70,7 +70,8 @@ export type ChakraColorKey =
   | 'cardiaco'
   | 'laringeo'
   | 'frontal'
-  | 'coronario';
+  | 'coronario'
+  | 'braquial';
 
 export interface ChakraColorSpec {
   id: ChakraColorKey;
@@ -154,6 +155,16 @@ export const CHAKRA_COLORS: Record<ChakraColorKey, ChakraColorSpec> = {
     softBg: '#F5F3FF',
     accentText: '#6D28D9',
   },
+  braquial: {
+    id: 'braquial',
+    shortName: 'Braquial',
+    colorName: 'Azul Turquesa',
+    bg: '#0D9488',
+    text: '#FFFFFF',
+    border: '#0F766E',
+    softBg: '#F0FDFA',
+    accentText: '#0F766E',
+  },
 };
 
 export function getChakraColor(identifier: string): ChakraColorSpec {
@@ -163,6 +174,9 @@ export function getChakraColor(identifier: string): ChakraColorSpec {
     .replace(/[\u0300-\u036f]/g, '')
     .trim();
 
+  if (normalized.includes('braquial') || normalized.includes('vinculo')) {
+    return CHAKRA_COLORS.braquial;
+  }
   if (normalized.includes('coron') || normalized.includes('sahasrara')) {
     return CHAKRA_COLORS.coronario;
   }
@@ -723,6 +737,7 @@ export interface AnsaeOrganReading {
   systemCode: AnsaeSystemCode;
   systemName: string;
   organName: string;
+  isNa?: boolean;
   isImbalanced: boolean;
   imbalancePercent: number; // 0 - 100
   durationValue: number;
@@ -739,6 +754,16 @@ export interface ClinicalAnsaeRhenSheet {
   spiritualPsycho: SpiritualPsychoReading;
   systems?: AnsaeSystemReading[];
   organs: AnsaeOrganReading[];
+  petMirroring?: {
+    origin: 'Próprio' | 'Espelhado do Tutor' | 'Misto';
+    percentAbsorbed: number;
+    tutorConnectedName?: string;
+  };
+  petGeobiology?: {
+    hasInfluence: boolean;
+    waveType: string;
+    bovisAngstroms: number;
+  };
   biometerReadings: Array<{
     biometerId: string;
     biometerName: string;
@@ -769,6 +794,7 @@ export interface MasterPatient {
 
 export interface ClinicalSessionRecord {
   id: string;
+  sessionStatus?: 'draft' | 'evaluating' | 'ready' | 'active' | 'completed';
   patientId: string;
   sessionType: SessionMilestoneType;
   therapeuticFocus: string;

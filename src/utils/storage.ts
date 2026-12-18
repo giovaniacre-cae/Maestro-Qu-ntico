@@ -16,7 +16,8 @@ import {
 } from '../types/clinical';
 import type { PrintableGraphic } from '../data/printableGraphicsData';
 import type { TherapeuticKit } from '../data/therapeuticKits';
-import { QuantumRoomSession } from '../types/quantum';
+import { InteragentType, PatientAnamnesis, QuantumRoomSession } from '../types/quantum';
+import { isPetInteragent } from './antiCatharsis';
 import { loadSessions, saveSessions } from '../data/seedSessions';
 
 const CLINICAL_DB_KEY = 'maestro_quantico_clinical_db_v2';
@@ -197,9 +198,120 @@ export function createDefaultAnsaeSystems(): AnsaeSystemReading[] {
   }));
 }
 
-export function normalizeAnsaeSheet(sheet?: Partial<ClinicalAnsaeRhenSheet> | null): ClinicalAnsaeRhenSheet {
+export function getOrgansCatalogForAnamnesis(
+  anamnesis?: PatientAnamnesis | null
+): Array<{ id: string; systemCode: AnsaeSystemCode; organName: string; isNa?: boolean }> {
+  const isPet = isPetInteragent(anamnesis);
+  const species = anamnesis?.petSpecies;
+  const sex = anamnesis?.petSex;
+  const castrated = anamnesis?.petCastrated === 'Sim';
+
+  if (!isPet) {
+    return ANSAE_38_ORGANS_CATALOG;
+  }
+
+  const catalog: Array<{ id: string; systemCode: AnsaeSystemCode; organName: string; isNa?: boolean }> = [];
+
+  catalog.push(
+    { id: 'org-coracao', systemCode: 'SC', organName: 'Coração' },
+    { id: 'org-vasos', systemCode: 'SC', organName: 'Vasos Sanguíneos & Microcirculação' }
+  );
+
+  catalog.push(
+    { id: 'org-estomago', systemCode: 'SD', organName: 'Estômago' },
+    { id: 'org-figado', systemCode: 'SD', organName: 'Fígado' },
+    { id: 'org-vesicula', systemCode: 'SD', organName: 'Vesícula Biliar' },
+    { id: 'org-int-delgado', systemCode: 'SD', organName: 'Intestino Delgado' },
+    { id: 'org-int-grosso', systemCode: 'SD', organName: 'Intestino Grosso' },
+    { id: 'org-dentes-gengivas', systemCode: 'SD', organName: 'Dentes / Gengivas (Cavidade Oral)' }
+  );
+
+  catalog.push(
+    { id: 'org-pineal', systemCode: 'SEnd', organName: 'Glândula Pineal' },
+    { id: 'org-hipofise', systemCode: 'SEnd', organName: 'Hipófise (Pituitária)' },
+    { id: 'org-tireoide', systemCode: 'SEnd', organName: 'Tireoide' },
+    { id: 'org-paratireoides', systemCode: 'SEnd', organName: 'Paratireoides' },
+    { id: 'org-timo', systemCode: 'SEnd', organName: 'Timo' },
+    { id: 'org-pancreas', systemCode: 'SEnd', organName: 'Pâncreas Endócrino' },
+    { id: 'org-suprarrenais', systemCode: 'SEnd', organName: 'Glândulas Suprarrenais' }
+  );
+
+  catalog.push(
+    { id: 'org-sudoriparas', systemCode: 'SExc', organName: 'Glândulas Sudoríparas' },
+    { id: 'org-reto', systemCode: 'SExc', organName: 'Reto & Excreção Intestinal' }
+  );
+
+  catalog.push(
+    { id: 'org-medula-ossea', systemCode: 'SI', organName: 'Medula Óssea' },
+    { id: 'org-baco', systemCode: 'SI', organName: 'Baço' }
+  );
+  if (species !== 'Cão' && species !== 'Gato') {
+    catalog.push({ id: 'org-apendice', systemCode: 'SI', organName: 'Apêndice' });
+  }
+
+  catalog.push(
+    { id: 'org-linfonodos', systemCode: 'SL', organName: 'Linfonodos' },
+    { id: 'org-vasos-linf', systemCode: 'SL', organName: 'Vasos Linfáticos' },
+    { id: 'org-tonsilas', systemCode: 'SL', organName: 'Tonsilas (Amígdalas)' }
+  );
+
+  catalog.push(
+    { id: 'org-cerebro', systemCode: 'SNC', organName: 'Cérebro (Córtex & Límbico)' },
+    { id: 'org-cerebelo', systemCode: 'SNC', organName: 'Cerebelo' },
+    { id: 'org-medula-esp', systemCode: 'SNC', organName: 'Medula Espinhal' }
+  );
+
+  catalog.push(
+    { id: 'org-cranianos', systemCode: 'SNP', organName: 'Nervos Cranianos' },
+    { id: 'org-vago', systemCode: 'SNP', organName: 'Sistema Autônomo / Nervo Vago' }
+  );
+
+  if (sex === 'Macho') {
+    catalog.push(
+      { id: 'org-gonadas', systemCode: 'SRep', organName: castrated ? 'Testículos (N/A - Castrado)' : 'Testículos', isNa: castrated },
+      { id: 'org-prostata', systemCode: 'SRep', organName: castrated ? 'Próstata (N/A - Castrado)' : 'Próstata', isNa: castrated }
+    );
+  } else if (sex === 'Fêmea') {
+    catalog.push(
+      { id: 'org-gonadas', systemCode: 'SRep', organName: castrated ? 'Ovários (N/A - Castrada)' : 'Ovários', isNa: castrated },
+      { id: 'org-utero', systemCode: 'SRep', organName: castrated ? 'Útero (N/A - Castrada)' : 'Útero', isNa: castrated }
+    );
+  } else {
+    catalog.push(
+      { id: 'org-gonadas', systemCode: 'SRep', organName: castrated ? 'Gônadas (N/A - Castrado/a)' : 'Gônadas (Ovários / Testículos)', isNa: castrated },
+      { id: 'org-utero-prostata', systemCode: 'SRep', organName: castrated ? 'Útero / Próstata (N/A - Castrado/a)' : 'Útero / Próstata', isNa: castrated }
+    );
+  }
+
+  catalog.push(
+    { id: 'org-pulmoes', systemCode: 'SResp', organName: 'Pulmões' },
+    { id: 'org-bronquios', systemCode: 'SResp', organName: 'Brônquios' },
+    { id: 'org-traqueia', systemCode: 'SResp', organName: 'Laringe & Traqueia' }
+  );
+
+  catalog.push(
+    { id: 'org-olhos', systemCode: 'SS', organName: 'Olhos (Visão)' },
+    { id: 'org-ouvidos', systemCode: 'SS', organName: 'Ouvidos / Canal Auditivo' }
+  );
+
+  catalog.push(
+    { id: 'org-rins', systemCode: 'SU', organName: 'Rins' },
+    { id: 'org-bexiga', systemCode: 'SU', organName: 'Bexiga & Ureteres' }
+  );
+
+  catalog.push({ id: 'org-esqueleto', systemCode: 'SEsq', organName: 'Ossos, Articulações e Coluna / Quadril' });
+  catalog.push({ id: 'org-musculos', systemCode: 'SM', organName: 'Fibras Musculares & Fáscias' });
+  catalog.push({ id: 'org-pele', systemCode: 'ST', organName: 'Pele, Pelagem, Coxins e Garras' });
+
+  return catalog;
+}
+
+export function normalizeAnsaeSheet(
+  sheet?: Partial<ClinicalAnsaeRhenSheet> | null,
+  anamnesis?: PatientAnamnesis | null
+): ClinicalAnsaeRhenSheet {
   if (!sheet) {
-    return createDefaultAnsaeRhenSheet();
+    return createDefaultAnsaeRhenSheet(undefined, anamnesis);
   }
   const existingSystems = Array.isArray(sheet.systems) ? sheet.systems : [];
   const systemCodes = Object.keys(ANSAE_SYSTEMS_META) as AnsaeSystemCode[];
@@ -218,6 +330,37 @@ export function normalizeAnsaeSheet(sheet?: Partial<ClinicalAnsaeRhenSheet> | nu
       imbalancePercent: 0,
       durationValue: 0,
       durationUnit: 'd',
+    };
+  });
+
+  const existingOrgans = Array.isArray(sheet.organs) ? sheet.organs : [];
+  const catalog = getOrgansCatalogForAnamnesis(anamnesis);
+  const normalizedOrgans: AnsaeOrganReading[] = catalog.map((item) => {
+    const found = existingOrgans.find((o) => o.id === item.id || o.organName === item.organName);
+    if (found) {
+      return {
+        ...found,
+        id: item.id,
+        systemCode: item.systemCode,
+        systemName: ANSAE_SYSTEMS_META[item.systemCode],
+        organName: item.organName,
+        isNa: item.isNa,
+        isImbalanced: item.isNa ? false : found.isImbalanced,
+        imbalancePercent: item.isNa ? 0 : found.imbalancePercent,
+        healthEnergyAngstroms: item.isNa ? undefined : found.healthEnergyAngstroms,
+      };
+    }
+    return {
+      id: item.id,
+      systemCode: item.systemCode,
+      systemName: ANSAE_SYSTEMS_META[item.systemCode],
+      organName: item.organName,
+      isNa: item.isNa,
+      isImbalanced: false,
+      imbalancePercent: 0,
+      durationValue: 0,
+      durationUnit: 'd',
+      healthEnergyAngstroms: undefined,
     };
   });
 
@@ -283,7 +426,7 @@ export function normalizeAnsaeSheet(sheet?: Partial<ClinicalAnsaeRhenSheet> | nu
       clientPerceptionNote: sheet.spiritualPsycho?.clientPerceptionNote,
     },
     systems: normalizedSystems,
-    organs: Array.isArray(sheet.organs) ? sheet.organs : [],
+    organs: normalizedOrgans,
   };
 }
 
@@ -358,22 +501,34 @@ export const DEFAULT_ANSAE_CHAKRAS: AnsaeChakraReading[] = [
     imbalancePercent: 20,
     affectsPhysicalBody: false,
   },
+  {
+    id: 'braquial',
+    name: 'Braquial (Vínculo Tutor-Animal)',
+    sanskrit: 'Brachial',
+    gland: 'Região dos Ombros / Escápulas',
+    status: 'Normal',
+    imbalancePercent: 15,
+    affectsPhysicalBody: false,
+  },
 ];
 
 export function createDefaultAnsaeRhenSheet(
-  fromRoom?: QuantumRoomSession
+  fromRoom?: QuantumRoomSession,
+  overrideAnamnesis?: PatientAnamnesis | null
 ): ClinicalAnsaeRhenSheet {
+  const anamnesis = overrideAnamnesis || fromRoom?.anamnesis;
   const bovis = fromRoom?.sensitivity.bovis ?? 6200;
   const hawkins = fromRoom?.sensitivity.hawkins ?? 200;
   const auraPct = fromRoom?.sensitivity.auricProtection ?? 55;
   const stress = fromRoom?.sensitivity.stressLevel ?? 3;
 
-  const organs: AnsaeOrganReading[] = ANSAE_38_ORGANS_CATALOG.map((item) => ({
+  const catalog = getOrgansCatalogForAnamnesis(anamnesis);
+  const organs: AnsaeOrganReading[] = catalog.map((item) => ({
     id: item.id,
     systemCode: item.systemCode,
     systemName: ANSAE_SYSTEMS_META[item.systemCode],
     organName: item.organName,
-    isImbalanced: false,
+    isImbalanced: Boolean(item.isNa),
     imbalancePercent: 0,
     durationValue: 0,
     durationUnit: 'd',
@@ -475,6 +630,7 @@ export function roomToClinicalRecord(room: QuantumRoomSession): ClinicalSessionR
 
   return {
     id: room.id,
+    sessionStatus: room.sessionStatus || 'active',
     patientId: room.anamnesis.id || `patient-${room.id}`,
     sessionType: room.phase === 'stage2' ? 'Pós-Tratamento 1' : 'Avaliação Inicial',
     therapeuticFocus: room.anamnesis.therapeuticFocus,
@@ -512,6 +668,7 @@ export function loadClinicalDatabase(): MasterClinicalDatabase {
           patients: parsed.patients,
           sessions: parsed.sessions.map((s) => ({
             ...s,
+            sessionStatus: s.sessionStatus || 'active',
             ansaeRhen: normalizeAnsaeSheet(s.ansaeRhen),
           })),
           customBiometers,
@@ -1397,8 +1554,8 @@ export function getAnsaeDraftForSession(session: QuantumRoomSession): ClinicalAn
     const raw = localStorage.getItem(getAnsaeDraftKey(patientId));
     if (raw) {
       const parsed = JSON.parse(raw) as ClinicalAnsaeRhenSheet;
-      if (parsed && Array.isArray(parsed.organs) && parsed.organs.length === 38) {
-        return normalizeAnsaeSheet(parsed);
+      if (parsed && Array.isArray(parsed.organs)) {
+        return normalizeAnsaeSheet(parsed, session.anamnesis);
       }
     }
   } catch {
@@ -1554,3 +1711,102 @@ export function deleteFollowUpLog(entryId: string): FollowUpLogEntry[] {
 }
 
 
+
+export function normalizePatientAnamnesis(raw: any): PatientAnamnesis {
+  if (!raw) {
+    return {
+      id: `patient-${Date.now()}`,
+      interagentType: 'humano',
+      fullName: '',
+      birthDate: '',
+      phone: '',
+      petSpecies: 'Cão',
+      petBreed: '',
+      petAge: '',
+      petEnvironment: '',
+      petSex: 'Macho',
+      petCastrated: 'Sim',
+      petVeterinaryMedication: '',
+      tutorName: '',
+      therapeuticFocus: '',
+      emotionalHistory: '',
+      physicalSymptoms: '',
+      medicalTreatments: '',
+      clinicalNotes: '',
+    };
+  }
+
+  const nameLower = String(raw.fullName || raw.name || '').trim().toLowerCase();
+  const explicitType = String(
+    raw.interagentType ||
+      raw.profile ||
+      raw.perfil ||
+      raw.tipoAtendimento ||
+      raw.patientType ||
+      ''
+  )
+    .trim()
+    .toLowerCase();
+
+  let interagentType: InteragentType = 'humano';
+  if (explicitType === 'pet' || explicitType === 'animal' || explicitType === 'pet_animal') {
+    interagentType = 'pet';
+  } else if (explicitType === 'empresa' || explicitType === 'business' || explicitType === 'corporate') {
+    interagentType = 'empresa';
+  } else if (
+    raw.id === 'patient-rock' ||
+    nameLower === 'rock' ||
+    Boolean(raw.petSpecies) ||
+    Boolean(raw.tutorName) ||
+    Boolean(raw.petBreed) ||
+    Boolean(raw.petAge) ||
+    Boolean(raw.species) ||
+    Boolean(raw.breed) ||
+    Boolean(raw.petSex) ||
+    Boolean(raw.petCastrated)
+  ) {
+    interagentType = 'pet';
+  } else if (Boolean(raw.companyName) || Boolean(raw.companyCnpj) || Boolean(raw.corporateDemand)) {
+    interagentType = 'empresa';
+  } else {
+    interagentType = 'humano';
+  }
+
+  return {
+    id: raw.id || `patient-${Date.now()}`,
+    interagentType,
+    fullName: raw.fullName || raw.name || '',
+    birthDate: raw.birthDate || raw.birth || '',
+    phone: raw.phone || raw.tutorPhone || raw.guardianPhone || '',
+    petSpecies: raw.petSpecies || raw.species || 'Cão',
+    petBreed: raw.petBreed || raw.breed || '',
+    petAge: raw.petAge || raw.age || '',
+    petEnvironment: raw.petEnvironment || raw.environment || '',
+    petSex: raw.petSex || raw.sex || 'Macho',
+    petCastrated: raw.petCastrated || raw.neutered || 'Sim',
+    petVeterinaryMedication: raw.petVeterinaryMedication || raw.vetMedication || raw.vetCare || '',
+    tutorName: raw.tutorName || raw.guardianName || '',
+    hasLegalGuardian: Boolean(raw.hasLegalGuardian),
+    guardianName: raw.guardianName || raw.tutorName || '',
+    guardianRelationship: raw.guardianRelationship || (interagentType === 'pet' ? 'Tutor do Pet' : 'Mãe'),
+    guardianPhone: raw.guardianPhone || raw.phone || '',
+    guardianAuthorized: Boolean(raw.guardianAuthorized),
+    companyName: raw.companyName || '',
+    companyFoundationDate: raw.companyFoundationDate || '',
+    companyCnpj: raw.companyCnpj || '',
+    companyPhone: raw.companyPhone || '',
+    companyAddress: raw.companyAddress || '',
+    companyPartners: raw.companyPartners || '',
+    corporateDemand: raw.corporateDemand || '',
+    therapeuticFocus: raw.therapeuticFocus || raw.focus || '',
+    emotionalHistory: raw.emotionalHistory || '',
+    physicalSymptoms: raw.physicalSymptoms || '',
+    medicalTreatments: raw.medicalTreatments || '',
+    clinicalNotes: raw.clinicalNotes || '',
+    patientPhoto: raw.patientPhoto,
+    sessionTranscript: raw.sessionTranscript,
+    copilotAnalysis: raw.copilotAnalysis || null,
+    lgpdConsent: Boolean(raw.lgpdConsent),
+    lgpdConsentDate: raw.lgpdConsentDate,
+  };
+}

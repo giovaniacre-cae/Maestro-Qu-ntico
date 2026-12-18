@@ -789,7 +789,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
 
   const patientAge = calculateAge(anamnesis.birthDate);
   const isMinor = !isPet && !isCompany && patientAge < 18 && patientAge >= 0;
-  const shouldAutoShowGuardian = isPet || isMinor;
+  const shouldAutoShowGuardian = isMinor;
   const [showGuardianSection, setShowGuardianSection] = useState<boolean>(
     Boolean(shouldAutoShowGuardian || anamnesis.hasLegalGuardian || anamnesis.guardianName)
   );
@@ -1254,6 +1254,51 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/15"
                   />
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="petSex" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                      {language === 'pt' ? 'Sexo' : language === 'en' ? 'Gender' : 'Sexo'}
+                    </label>
+                    <select
+                      id="petSex"
+                      value={anamnesis.petSex || 'Macho'}
+                      onChange={(e) => handleField('petSex', e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                    >
+                      <option value="Macho">{language === 'pt' ? 'Macho' : language === 'en' ? 'Male' : 'Macho'}</option>
+                      <option value="Fêmea">{language === 'pt' ? 'Fêmea' : language === 'en' ? 'Female' : 'Hembra'}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="petCastrated" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                      {language === 'pt' ? 'Castrado(a)?' : language === 'en' ? 'Castrated?' : '¿Castrado(a)?'}
+                    </label>
+                    <select
+                      id="petCastrated"
+                      value={anamnesis.petCastrated || 'Sim'}
+                      onChange={(e) => handleField('petCastrated', e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                    >
+                      <option value="Sim">{language === 'pt' ? 'Sim' : language === 'en' ? 'Yes' : 'Sí'}</option>
+                      <option value="Não">{language === 'pt' ? 'Não' : language === 'en' ? 'No' : 'No'}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="petVeterinaryMedication" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    {language === 'pt' ? 'Acompanhamento / Medicação Veterinária Atual' : language === 'en' ? 'Veterinary Follow-up / Current Medication' : 'Seguimiento / Medicación Veterinaria Actual'}
+                  </label>
+                  <input
+                    id="petVeterinaryMedication"
+                    type="text"
+                    value={anamnesis.petVeterinaryMedication || ''}
+                    onChange={(e) => handleField('petVeterinaryMedication', e.target.value)}
+                    placeholder="Ex.: Consulta regular com Vet, uso de suplemento..."
+                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                  />
+                </div>
               </div>
 
               {/* Dados do Tutor Responsável */}
@@ -1366,116 +1411,115 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
             )}
           </div>
 
-          {/* Seção Condicional de Responsável Legal / Tutor / Curador */}
-          <div className="pt-2">
-            {!shouldAutoShowGuardian && (
-              <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#0F172A] font-semibold mb-3">
-                <input
-                  type="checkbox"
-                  checked={Boolean(anamnesis.hasLegalGuardian || showGuardianSection)}
-                  onChange={(e) => {
-                    const val = e.target.checked;
-                    setShowGuardianSection(val);
-                    onChange({ ...anamnesis, hasLegalGuardian: val });
-                  }}
-                  className="h-4 w-4 rounded border-[#CBD5E1] text-[#0F172A] accent-[#0F172A] focus:ring-[#D97706] cursor-pointer"
-                />
-                {t.anamnese.hasGuardianCheckbox}
-              </label>
-            )}
+          {/* Seção Condicional de Responsável Legal / Tutor / Curador — Exclusiva para Perfil Humano */}
+          {isHuman && (
+            <div className="pt-2">
+              {!shouldAutoShowGuardian && (
+                <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#0F172A] font-semibold mb-3">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(anamnesis.hasLegalGuardian || showGuardianSection)}
+                    onChange={(e) => {
+                      const val = e.target.checked;
+                      setShowGuardianSection(val);
+                      onChange({ ...anamnesis, hasLegalGuardian: val });
+                    }}
+                    className="h-4 w-4 rounded border-[#CBD5E1] text-[#0F172A] accent-[#0F172A] focus:ring-[#D97706] cursor-pointer"
+                  />
+                  {t.anamnese.hasGuardianCheckbox}
+                </label>
+              )}
 
-            {(shouldAutoShowGuardian || anamnesis.hasLegalGuardian || showGuardianSection) && (
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#D97706]/40 space-y-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
-                    {isPet
-                      ? t.anamnese.guardianTitlePet
-                      : isMinor
-                      ? t.anamnese.guardianTitleMinor
-                      : t.anamnese.guardianTitle}
-                  </p>
-                  {isMinor && (
-                    <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-[#FEF3C7] text-[#92400E] border border-[#D97706]/30">
-                      {t.anamnese.minorBadge} ({patientAge} anos)
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                  <div className="md:col-span-2">
-                    <label htmlFor="guardianName" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      {t.anamnese.guardianName} *
-                    </label>
-                    <input
-                      id="guardianName"
-                      type="text"
-                      required={shouldAutoShowGuardian || Boolean(anamnesis.hasLegalGuardian)}
-                      value={anamnesis.guardianName || anamnesis.tutorName || ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        onChange({
-                          ...anamnesis,
-                          guardianName: val,
-                          tutorName: isPet ? val : anamnesis.tutorName,
-                        });
-                      }}
-                      placeholder="Ex.: Carlos Eduardo Santos (Pai / Tutor)"
-                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="guardianRelationship" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      {t.anamnese.guardianRelationship} *
-                    </label>
-                    <select
-                      id="guardianRelationship"
-                      value={anamnesis.guardianRelationship || (isPet ? t.anamnese.relationships.tutor : t.anamnese.relationships.mae)}
-                      onChange={(e) => handleField('guardianRelationship', e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
-                    >
-                      <option value="Mãe">{t.anamnese.relationships.mae}</option>
-                      <option value="Pai">{t.anamnese.relationships.pai}</option>
-                      <option value="Avó/Avô">{t.anamnese.relationships.avó}</option>
-                      <option value="Responsável Legal">{t.anamnese.relationships.legal}</option>
-                      <option value="Tutor do Pet">{t.anamnese.relationships.tutor}</option>
-                      <option value="Outro">{language === 'en' ? 'Other' : language === 'es' ? 'Otro' : 'Outro'}</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-center">
-                  <div>
-                    <label htmlFor="guardianPhone" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                      {t.anamnese.guardianPhone}
-                    </label>
-                    <input
-                      id="guardianPhone"
-                      type="tel"
-                      value={anamnesis.guardianPhone || anamnesis.phone || ''}
-                      onChange={(e) => handleField('guardianPhone', e.target.value)}
-                      placeholder="(11) 99999-9999"
-                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] font-mono focus:outline-none focus:border-[#D97706]"
-                    />
-                  </div>
-
-                  <div className="pt-5">
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(anamnesis.guardianAuthorized)}
-                        onChange={(e) => onChange({ ...anamnesis, guardianAuthorized: e.target.checked })}
-                        className="h-4 w-4 rounded border-[#CBD5E1] text-[#0F172A] accent-[#0F172A] focus:ring-[#D97706] cursor-pointer shrink-0"
-                      />
-                      <span className="text-xs font-semibold text-[#0F172A]">
-                        {t.anamnese.guardianAuthorizedText}
+              {(shouldAutoShowGuardian || anamnesis.hasLegalGuardian || showGuardianSection) && (
+                <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#D97706]/40 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
+                      {isMinor
+                        ? t.anamnese.guardianTitleMinor
+                        : t.anamnese.guardianTitle}
+                    </p>
+                    {isMinor && (
+                      <span className="px-2 py-0.5 text-[10px] font-semibold rounded bg-[#FEF3C7] text-[#92400E] border border-[#D97706]/30">
+                        {t.anamnese.minorBadge} ({patientAge} anos)
                       </span>
-                    </label>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <div className="md:col-span-2">
+                      <label htmlFor="guardianName" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                        {t.anamnese.guardianName} *
+                      </label>
+                      <input
+                        id="guardianName"
+                        type="text"
+                        required={shouldAutoShowGuardian || Boolean(anamnesis.hasLegalGuardian)}
+                        value={anamnesis.guardianName || anamnesis.tutorName || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          onChange({
+                            ...anamnesis,
+                            guardianName: val,
+                            tutorName: anamnesis.tutorName,
+                          });
+                        }}
+                        placeholder="Ex.: Carlos Eduardo Santos (Pai)"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="guardianRelationship" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                        {t.anamnese.guardianRelationship} *
+                      </label>
+                      <select
+                        id="guardianRelationship"
+                        value={anamnesis.guardianRelationship || t.anamnese.relationships.mae}
+                        onChange={(e) => handleField('guardianRelationship', e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                      >
+                        <option value="Mãe">{t.anamnese.relationships.mae}</option>
+                        <option value="Pai">{t.anamnese.relationships.pai}</option>
+                        <option value="Avó/Avô">{t.anamnese.relationships.avó}</option>
+                        <option value="Responsável Legal">{t.anamnese.relationships.legal}</option>
+                        <option value="Outro">{language === 'en' ? 'Other' : language === 'es' ? 'Otro' : 'Outro'}</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-center">
+                    <div>
+                      <label htmlFor="guardianPhone" className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                        {t.anamnese.guardianPhone}
+                      </label>
+                      <input
+                        id="guardianPhone"
+                        type="tel"
+                        value={anamnesis.guardianPhone || anamnesis.phone || ''}
+                        onChange={(e) => handleField('guardianPhone', e.target.value)}
+                        placeholder="(11) 99999-9999"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] font-mono focus:outline-none focus:border-[#D97706]"
+                      />
+                    </div>
+
+                    <div className="pt-5">
+                      <label className="flex items-center gap-2 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(anamnesis.guardianAuthorized)}
+                          onChange={(e) => onChange({ ...anamnesis, guardianAuthorized: e.target.checked })}
+                          className="h-4 w-4 rounded border-[#CBD5E1] text-[#0F172A] accent-[#0F172A] focus:ring-[#D97706] cursor-pointer shrink-0"
+                        />
+                        <span className="text-xs font-semibold text-[#0F172A]">
+                          {t.anamnese.guardianAuthorizedText}
+                        </span>
+                      </label>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </section>
 
         {/* BLOCO 2 (Logo Abaixo da Identificação): Escuta Ativa & Copiloto IA Panel */}

@@ -30,6 +30,9 @@ export interface PatientAnamnesis {
   petBreed?: string;
   petAge?: string;
   petEnvironment?: string;
+  petSex?: 'Macho' | 'Fêmea';
+  petCastrated?: 'Sim' | 'Não';
+  petVeterinaryMedication?: string;
   tutorName?: string;
   hasLegalGuardian?: boolean;
   guardianName?: string;
@@ -243,6 +246,7 @@ export interface GeobiologicalSketchData {
 
 export interface QuantumRoomSession {
   id: string;
+  sessionStatus?: 'draft' | 'evaluating' | 'ready' | 'active' | 'completed';
   sessionType?: 'Avaliação Inicial' | 'Pós-Tratamento 1' | 'Pós-Tratamento 2' | 'Novo Ciclo';
   anamnesis: PatientAnamnesis;
   sensitivity: SensitivityReading;

@@ -4,6 +4,7 @@ import {
   DEFAULT_ORGANIC_SYSTEMS,
   evaluateAntiCatharsis,
 } from '../utils/antiCatharsis';
+import { normalizePatientAnamnesis } from '../utils/storage';
 
 const STORAGE_KEY = 'maestro_quantico_rooms_v1';
 
@@ -105,6 +106,7 @@ export function createSeedSessions(): QuantumRoomSession[] {
   return [
     {
       id: 'room-rossana',
+      sessionStatus: 'active' as const,
       anamnesis: rossanaAnamnesis,
       sensitivity: rossanaSensitivity,
       protocol: rossanaProtocol,
@@ -199,6 +201,7 @@ export function createSeedSessions(): QuantumRoomSession[] {
     },
     {
       id: 'room-jose-marcos',
+      sessionStatus: 'active' as const,
       anamnesis: joseAnamnesis,
       sensitivity: joseSensitivity,
       protocol: joseProtocol,
@@ -301,6 +304,7 @@ export function createSeedSessions(): QuantumRoomSession[] {
     },
     {
       id: 'room-rock',
+      sessionStatus: 'active' as const,
       anamnesis: {
         id: 'patient-rock',
         interagentType: 'pet' as const,
@@ -421,7 +425,11 @@ export function loadSessions(): QuantumRoomSession[] {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(seeds));
       return seeds;
     }
-    return parsed as QuantumRoomSession[];
+    return parsed.map((s: any) => ({
+      ...s,
+      sessionStatus: s.sessionStatus || 'active',
+      anamnesis: normalizePatientAnamnesis(s.anamnesis),
+    })) as QuantumRoomSession[];
   } catch {
     return createSeedSessions();
   }

@@ -708,7 +708,7 @@ function loadInitialSheet(
     const raw = localStorage.getItem(getSheetStorageKey(anamnesis.id));
     if (raw) {
       const parsed = JSON.parse(raw) as ClinicalAnsaeRhenSheet;
-      if (parsed && Array.isArray(parsed.organs) && parsed.organs.length === 38) {
+      if (parsed && Array.isArray(parsed.organs)) {
         return normalizeAnsaeSheet({
           ...parsed,
           spiritualPsycho: {
@@ -733,7 +733,7 @@ function loadInitialSheet(
             ...parsed.auricField,
             protectionPercent: sensitivity.auricProtection,
           },
-        });
+        }, anamnesis);
       }
     }
   } catch {
@@ -772,10 +772,10 @@ function loadInitialSheet(
         ...matched.ansaeRhen.auricField,
         protectionPercent: sensitivity.auricProtection,
       },
-    });
+    }, anamnesis);
   }
 
-  const base = createDefaultAnsaeRhenSheet();
+  const base = createDefaultAnsaeRhenSheet(undefined, anamnesis);
   base.spiritualPsycho.bovis = sensitivity.bovis;
   base.spiritualPsycho.hawkinsAgathaHz = sensitivity.hawkins;
   base.spiritualPsycho.hawkinsHz = sensitivity.hawkins;
@@ -1018,7 +1018,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         activeBiometerCatalog,
         activeContextConfig.primaryHints,
         activeContextConfig.fallbackIds
-      ) || activeBiometerCatalog[0]
+      ) || activeBiometerCatalog[0] || BUILTIN_32_BIOMETERS[0]
     );
   }, [activeBiometerCatalog, activeContextConfig]);
 
@@ -1027,7 +1027,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
       const explicit = activeBiometerCatalog.find((b) => b.id === selectedDockBiometerId);
       if (explicit) return explicit;
     }
-    return defaultContextBiometer;
+    return defaultContextBiometer || activeBiometerCatalog[0] || BUILTIN_32_BIOMETERS[0];
   }, [activeBiometerCatalog, defaultContextBiometer, selectedDockBiometerId]);
 
   const petsBiometers = useMemo(
@@ -1514,7 +1514,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
     syncOrgans = false,
     syncChakras = false
   ) => {
-    const next = normalizeAnsaeSheet(updater(sheet));
+    const next = normalizeAnsaeSheet(updater(sheet), anamnesis);
     const syncedHz = Math.max(20, Math.min(1000, next.spiritualPsycho.hawkinsAgathaHz || 200));
     const syncedLevel = getHawkinsLabelByHz(syncedHz);
     const syncedSheet: ClinicalAnsaeRhenSheet = {
@@ -2460,79 +2460,279 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           </div>
         </AccordionSection>
 
-        {/* Bloco 3: Áreas da Vida */}
+        {/* Bloco 3: Áreas da Vida / 5 Pilares de Bem-Estar Animal */}
         <AccordionSection
           number={3}
-          subtitle={t.sintonia.block3Sub}
-          title={t.sintonia.block3Title}
+          subtitle={isPet ? (language === 'pt' ? '5 PILARES DE BEM-ESTAR ANIMAL (RHEN)' : language === 'en' ? '5 ANIMAL WELFARE PILLARS (RHEN)' : '5 PILARES DE BIENESTAR ANIMAL (RHEN)') : t.sintonia.block3Sub}
+          title={isPet ? (language === 'pt' ? '5 Pilares de Bem-Estar Animal' : language === 'en' ? '5 Animal Welfare Pillars' : '5 Pilares de Bienestar Animal') : t.sintonia.block3Title}
           badgeText={getSectionBadge(3)}
           isOpen={accordionOpen[3]}
           onToggle={() => toggleAccordion(3)}
           activeContextCheck={activeDockContext === 'causes_triage'}
           onActivateContext={() => activateDockContext('causes_triage')}
         >
-          <div className="space-y-3">
-            {[
-              { key: 'familiar' as const, label: t.sintonia.block3.familiar },
-              { key: 'relacionamentoAfetivo' as const, label: t.sintonia.block3.affective },
-              { key: 'profissional' as const, label: t.sintonia.block3.professional },
-              { key: 'financeiro' as const, label: t.sintonia.block3.financial },
-              { key: 'missaoDeVida' as const, label: t.sintonia.block3.lifeMission },
-            ].map((area) => {
-              const current = sheet.lifeAreas[area.key];
-              const getRatingLabel = (rat: LifeAreaRating) => {
-                if (rat === 'Péssimo') return t.sintonia.block3.terrible;
-                if (rat === 'Ruim') return t.sintonia.block3.poor;
-                if (rat === 'Bom') return t.sintonia.block3.good;
-                if (rat === 'Excelente') return t.sintonia.block3.excellent;
-                return rat;
-              };
-              return (
-                <div key={area.key} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0F172A]">{area.label}</span>
-                    <span
-                      className={`font-medium ${
-                        current === 'Péssimo' || current === 'Ruim'
-                          ? 'text-[#BA1A1A]'
-                          : 'text-[#B45309]'
-                      }`}
-                    >
-                      {getRatingLabel(current)}
-                    </span>
+          <div className="space-y-4">
+            <div className="space-y-3">
+              {(isPet ? [
+                { key: 'familiar' as const, label: language === 'pt' ? '1. Território & Segurança' : language === 'en' ? '1. Territory & Safety' : '1. Territorio y Seguridad' },
+                { key: 'relacionamentoAfetivo' as const, label: language === 'pt' ? '2. Vínculo & Convivência' : language === 'en' ? '2. Bond & Coexistence' : '2. Vínculo y Convivencia' },
+                { key: 'profissional' as const, label: language === 'pt' ? '3. Rotina & Alimentação' : language === 'en' ? '3. Routine & Nutrition' : '3. Rutina y Alimentación' },
+                { key: 'financeiro' as const, label: language === 'pt' ? '4. Vigor Físico & Mobilidade' : language === 'en' ? '4. Physical Vigor & Mobility' : '4. Vigor Físico y Movilidad' },
+                { key: 'missaoDeVida' as const, label: language === 'pt' ? '5. Missão / Propósito com a Família' : language === 'en' ? '5. Mission / Purpose with Family' : '5. Misión / Propósito con la Familia' },
+              ] : [
+                { key: 'familiar' as const, label: t.sintonia.block3.familiar },
+                { key: 'relacionamentoAfetivo' as const, label: t.sintonia.block3.affective },
+                { key: 'profissional' as const, label: t.sintonia.block3.professional },
+                { key: 'financeiro' as const, label: t.sintonia.block3.financial },
+                { key: 'missaoDeVida' as const, label: t.sintonia.block3.lifeMission },
+              ]).map((area) => {
+                const current = sheet.lifeAreas[area.key];
+                const getRatingLabel = (rat: LifeAreaRating) => {
+                  if (rat === 'Péssimo') return t.sintonia.block3.terrible;
+                  if (rat === 'Ruim') return t.sintonia.block3.poor;
+                  if (rat === 'Bom') return t.sintonia.block3.good;
+                  if (rat === 'Excelente') return t.sintonia.block3.excellent;
+                  return rat;
+                };
+                return (
+                  <div key={area.key} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#0F172A]">{area.label}</span>
+                      <span
+                        className={`font-medium ${
+                          current === 'Péssimo' || current === 'Ruim'
+                            ? 'text-[#BA1A1A]'
+                            : 'text-[#B45309]'
+                        }`}
+                      >
+                        {getRatingLabel(current)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {(['Péssimo', 'Ruim', 'Bom', 'Excelente'] as LifeAreaRating[]).map((rating) => {
+                        const active = current === rating;
+                        return (
+                          <button
+                            key={rating}
+                            type="button"
+                            onClick={() =>
+                              updateSheetAndSync((prev) => ({
+                                ...prev,
+                                lifeAreas: {
+                                  ...prev.lifeAreas,
+                                  [area.key]: rating,
+                                },
+                              }))
+                            }
+                            className={`py-1.5 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                              active
+                                ? rating === 'Péssimo' || rating === 'Ruim'
+                                  ? 'bg-[#BA1A1A] text-white border-[#BA1A1A]'
+                                  : 'bg-[#0F172A] text-white border-[#0F172A]'
+                                : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0] hover:border-[#CBD5E1]'
+                            }`}
+                          >
+                            {getRatingLabel(rating)}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {(['Péssimo', 'Ruim', 'Bom', 'Excelente'] as LifeAreaRating[]).map((rating) => {
-                      const active = current === rating;
-                      return (
-                        <button
-                          key={rating}
-                          type="button"
-                          onClick={() =>
+                );
+              })}
+            </div>
+
+            {/* Sub-bloco Exclusivo PET: Vínculo com o Tutor & Geobiologia do Local de Descanso */}
+            {isPet && (
+              <div className="pt-4 border-t border-[#E2E8F0] space-y-4">
+                <div className="flex items-center gap-2">
+                  <PawPrint className="w-4 h-4 text-[#B45309]" />
+                  <h4 className="font-serif text-sm font-bold text-[#0F172A]">
+                    {language === 'pt' ? 'Vínculo com o Tutor & Geobiologia do Local de Descanso (PET)' : language === 'en' ? 'Tutor Mirroring & Rest Location Geobiology (PET)' : 'Vínculo con el Tutor y Geobiología del Descanso (PET)'}
+                  </h4>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Espelhamento com o Tutor */}
+                  <div className="p-3.5 bg-[#FAF8F5] border border-[#CBD5E1] rounded-xl space-y-3">
+                    <p className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                      {language === 'pt' ? '1. Espelhamento com o Tutor' : language === 'en' ? '1. Tutor Mirroring & Bond' : '1. Espejado y Vínculo con el Tutor'}
+                    </p>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                        {language === 'pt' ? 'Origem do Desequilíbrio' : language === 'en' ? 'Origin of Imbalance' : 'Origen del Desequilibrio'}
+                      </label>
+                      <select
+                        value={sheet.petMirroring?.origin || 'Próprio'}
+                        onChange={(e) => {
+                          const val = e.target.value as any;
+                          updateSheetAndSync((prev) => ({
+                            ...prev,
+                            petMirroring: {
+                              origin: val,
+                              percentAbsorbed: prev.petMirroring?.percentAbsorbed ?? 0,
+                              tutorConnectedName: prev.petMirroring?.tutorConnectedName || anamnesis.tutorName || '',
+                            },
+                          }));
+                        }}
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                      >
+                        <option value="Próprio">{language === 'pt' ? 'Próprio do Animal' : language === 'en' ? 'Animal\'s Own' : 'Propio del Animal'}</option>
+                        <option value="Espelhado do Tutor">{language === 'pt' ? 'Espelhado do Tutor' : language === 'en' ? 'Mirrored from Tutor' : 'Espejado del Tutor'}</option>
+                        <option value="Misto">{language === 'pt' ? 'Misto (Próprio + Espelhado)' : language === 'en' ? 'Mixed (Own + Mirrored)' : 'Mixto (Propio + Espejado)'}</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                        {language === 'pt' ? '% do Desequilíbrio Absorvido do Campo do Tutor (0%–100%)' : language === 'en' ? '% Absorbed from Guardian\'s Field' : '% Absorbido del Campo del Tutor'}
+                      </label>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={5}
+                          value={sheet.petMirroring?.percentAbsorbed ?? 0}
+                          onChange={(e) => {
+                            const val = Number(e.target.value);
                             updateSheetAndSync((prev) => ({
                               ...prev,
-                              lifeAreas: {
-                                ...prev.lifeAreas,
-                                [area.key]: rating,
+                              petMirroring: {
+                                origin: prev.petMirroring?.origin || 'Próprio',
+                                percentAbsorbed: val,
+                                tutorConnectedName: prev.petMirroring?.tutorConnectedName || anamnesis.tutorName || '',
                               },
-                            }))
-                          }
-                          className={`py-1.5 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
-                            active
-                              ? rating === 'Péssimo' || rating === 'Ruim'
-                                ? 'bg-[#BA1A1A] text-white border-[#BA1A1A]'
-                                : 'bg-[#0F172A] text-white border-[#0F172A]'
-                              : 'bg-[#FAF8F5] text-[#45464D] border-[#E2E8F0] hover:border-[#CBD5E1]'
-                          }`}
-                        >
-                          {getRatingLabel(rating)}
-                        </button>
-                      );
-                    })}
+                            }));
+                          }}
+                          className="flex-1 clinical-slider"
+                        />
+                        <span className="font-mono text-xs font-bold text-[#B45309] w-12 text-right">
+                          {sheet.petMirroring?.percentAbsorbed ?? 0}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                        {language === 'pt' ? 'Tutor / Morador Mais Conectado' : language === 'en' ? 'Connected Guardian / Resident' : 'Tutor / Residente Más Conectado'}
+                      </label>
+                      <input
+                        type="text"
+                        value={sheet.petMirroring?.tutorConnectedName || anamnesis.tutorName || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          updateSheetAndSync((prev) => ({
+                            ...prev,
+                            petMirroring: {
+                              origin: prev.petMirroring?.origin || 'Próprio',
+                              percentAbsorbed: prev.petMirroring?.percentAbsorbed ?? 0,
+                              tutorConnectedName: val,
+                            },
+                          }));
+                        }}
+                        placeholder="Ex.: Ana Paula (Mãe pet)"
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                      />
+                    </div>
+
+                    {((sheet.petMirroring?.origin === 'Espelhado do Tutor' || sheet.petMirroring?.origin === 'Misto') && (sheet.petMirroring?.percentAbsorbed ?? 0) === 0) && (
+                      <div className="p-2.5 rounded-lg bg-[#FEF3C7] border border-[#D97706]/40 text-[11px] text-[#92400E] space-y-1">
+                        <p className="font-semibold">
+                          {language === 'pt' ? 'Aviso de Consistência:' : language === 'en' ? 'Consistency Notice:' : 'Aviso de Consistencia:'} {language === 'pt' ? 'Origem marcada como Espelhado/Misto mas absorção é 0%.' : language === 'en' ? 'Origin is Mirrored/Mixed but absorption is 0%.' : 'Origen marcado como Espejado/Mixto pero absorción es 0%.'}
+                        </p>
+                        <span className="inline-block px-2 py-0.5 rounded bg-white font-bold text-[#B45309] border border-[#D97706]/30">
+                          {language === 'pt' ? 'Vínculo monitorado (0% absorção ativa)' : language === 'en' ? 'Monitored bond (0% active absorption)' : 'Vínculo monitoreado (0% absorción activa)'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Geobiologia Doméstica do Local de Descanso */}
+                  <div className="p-3.5 bg-[#FAF8F5] border border-[#CBD5E1] rounded-xl space-y-3">
+                    <p className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                      {language === 'pt' ? '2. Geobiologia do Local de Descanso' : language === 'en' ? '2. Rest Location Geobiology' : '2. Geobiología del Lugar de Descanso'}
+                    </p>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                        {language === 'pt' ? 'Há influência geobiológica onde o PET dorme/fica?' : language === 'en' ? 'Geobiological influence where PET sleeps/rests?' : '¿Influencia geobiológica donde duerme el PET?'}
+                      </label>
+                      <select
+                        value={sheet.petGeobiology?.hasInfluence ? 'Sim' : 'Não'}
+                        onChange={(e) => {
+                          const val = e.target.value === 'Sim';
+                          updateSheetAndSync((prev) => ({
+                            ...prev,
+                            petGeobiology: {
+                              hasInfluence: val,
+                              waveType: prev.petGeobiology?.waveType || 'Rede Hartmann/Curry',
+                              bovisAngstroms: prev.petGeobiology?.bovisAngstroms ?? 6500,
+                            },
+                          }));
+                        }}
+                        className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                      >
+                        <option value="Não">{language === 'pt' ? 'Não' : language === 'en' ? 'No' : 'No'}</option>
+                        <option value="Sim">{language === 'pt' ? 'Sim' : language === 'en' ? 'Yes' : 'Sí'}</option>
+                      </select>
+                    </div>
+
+                    {sheet.petGeobiology?.hasInfluence && (
+                      <>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                            {language === 'pt' ? 'Tipo de Onda / Origem' : language === 'en' ? 'Wave Type / Origin' : 'Tipo de Onda / Origen'}
+                          </label>
+                          <select
+                            value={sheet.petGeobiology?.waveType || 'Rede Hartmann/Curry'}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              updateSheetAndSync((prev) => ({
+                                ...prev,
+                                petGeobiology: {
+                                  hasInfluence: true,
+                                  waveType: val,
+                                  bovisAngstroms: prev.petGeobiology?.bovisAngstroms ?? 6500,
+                                },
+                              }));
+                            }}
+                            className="w-full px-3 py-2 text-xs bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                          >
+                            <option value="Rede Hartmann/Curry">Rede Hartmann / Curry</option>
+                            <option value="Wi-Fi / Eletromagnetismo">Wi-Fi / Eletromagnetismo</option>
+                            <option value="Veio de Água">Veio de Água Subterrâneo</option>
+                            <option value="Memória de Parede">Memória de Parede / Espacial</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                            {language === 'pt' ? 'Energia Bovis do Local de Descanso (Å)' : language === 'en' ? 'Rest Location Bovis Energy (Å)' : 'Energía Bovis del Lugar de Descanso (Å)'}
+                          </label>
+                          <input
+                            type="number"
+                            step={100}
+                            value={sheet.petGeobiology?.bovisAngstroms ?? 6500}
+                            onChange={(e) => {
+                              const val = Number(e.target.value) || 0;
+                              updateSheetAndSync((prev) => ({
+                                ...prev,
+                                petGeobiology: {
+                                  hasInfluence: true,
+                                  waveType: prev.petGeobiology?.waveType || 'Rede Hartmann/Curry',
+                                  bovisAngstroms: val,
+                                },
+                              }));
+                            }}
+                            className="w-full px-3 py-2 text-xs font-mono bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A]"
+                          />
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            )}
           </div>
         </AccordionSection>
 
@@ -2710,8 +2910,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 sacro: t.sintonia.block5.humSacro,
                 basico: t.sintonia.block5.humBasico,
               };
-              const chInfo = isCompany ? corporateChakraMap[ch.id] : (humanChakraMap[ch.id] || { name: ch.name, sanskrit: ch.sanskrit, gland: ch.gland });
-              const chakraColor = CHAKRA_COLORS[ch.id as keyof typeof CHAKRA_COLORS] ?? getChakraColor(ch.id || ch.name);
+              const chInfo = (isCompany ? corporateChakraMap[ch?.id] : humanChakraMap[ch?.id]) || { name: ch?.name || 'Centro', sanskrit: ch?.sanskrit || '', gland: ch?.gland || '' };
+              const chakraColor = CHAKRA_COLORS[ch?.id as keyof typeof CHAKRA_COLORS] ?? getChakraColor(ch?.id || ch?.name || 'basico');
               const stateLabelMap: Record<ChakraPolarityStatus, string> = {
                 Hipo: t.sintonia.block5.stateHypo,
                 Normal: t.sintonia.block5.stateNormal,
@@ -3312,9 +3512,9 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {Array.from(
-                    new Set([...INTERFERENCE_OPTIONS, ...sheet.spiritualPsycho.spiritualDisturbances])
+                    new Set([...INTERFERENCE_OPTIONS, ...(sheet.spiritualPsycho?.spiritualDisturbances || [])])
                   ).map((opt) => {
-                    const checked = sheet.spiritualPsycho.spiritualDisturbances.includes(opt);
+                    const checked = (sheet.spiritualPsycho?.spiritualDisturbances || []).includes(opt);
                     return (
                       <label
                         key={opt}
@@ -3364,9 +3564,9 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   <p className="text-xs font-semibold text-[#0F172A]">{t.sintonia.block7.implantsTitle}</p>
                   <div className="space-y-1.5">
                     {Array.from(
-                      new Set([...IMPLANT_OPTIONS, ...sheet.spiritualPsycho.implantsDetected])
+                      new Set([...IMPLANT_OPTIONS, ...(sheet.spiritualPsycho?.implantsDetected || [])])
                     ).map((imp) => {
-                      const checked = sheet.spiritualPsycho.implantsDetected.includes(imp);
+                      const checked = (sheet.spiritualPsycho?.implantsDetected || []).includes(imp);
                       return (
                         <label
                           key={imp}
@@ -3409,9 +3609,9 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   <p className="text-xs font-semibold text-[#0F172A]">{t.sintonia.block7.karmicTitle}</p>
                   <div className="space-y-1.5">
                     {Array.from(
-                      new Set([...KARMIC_OPTIONS, ...sheet.spiritualPsycho.karmicCommitments])
+                      new Set([...KARMIC_OPTIONS, ...(sheet.spiritualPsycho?.karmicCommitments || [])])
                     ).map((k) => {
-                      const checked = sheet.spiritualPsycho.karmicCommitments.includes(k);
+                      const checked = (sheet.spiritualPsycho?.karmicCommitments || []).includes(k);
                       return (
                         <label
                           key={k}
@@ -3933,17 +4133,34 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {filteredOrgans.map((organ) => {
-                    const band = getEnergyBandMeta(organ.healthEnergyAngstroms);
+                    const isCastratedNa = Boolean(
+                      organ.isNa ||
+                      organ.organName.includes('N/A') ||
+                      organ.organName.includes('Castrad')
+                    );
+
+                    const band = isCastratedNa
+                      ? {
+                          cardBorderClass: 'bg-[#FAF8F5] border-[#E2E8F0] text-[#64748B]',
+                          badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
+                          label: language === 'pt' ? 'Não aferido' : language === 'en' ? 'Not assessed' : 'No tasado',
+                          inputClass: 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed',
+                        }
+                      : getEnergyBandMeta(organ.healthEnergyAngstroms);
+
                     const isAlert =
-                      organ.isImbalanced ||
-                      (typeof organ.healthEnergyAngstroms === 'number' &&
-                        organ.healthEnergyAngstroms < 6500);
+                      !isCastratedNa &&
+                      (organ.isImbalanced ||
+                        (typeof organ.healthEnergyAngstroms === 'number' &&
+                          organ.healthEnergyAngstroms < 6500));
 
                     return (
                       <div
                         key={organ.id}
                         className={`p-3.5 rounded-xl border transition-colors space-y-2.5 ${
-                          band.cardBorderClass
+                          isCastratedNa
+                            ? 'bg-[#FAF8F5] border-[#E2E8F0]'
+                            : band.cardBorderClass
                             ? band.cardBorderClass
                             : organ.isImbalanced
                             ? 'bg-[#BA1A1A]/5 border-[#BA1A1A]/40'
@@ -3951,11 +4168,13 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <label className="flex items-start gap-2.5 cursor-pointer">
+                          <label className={`flex items-start gap-2.5 ${isCastratedNa ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'}`}>
                             <input
                               type="checkbox"
-                              checked={organ.isImbalanced}
+                              disabled={isCastratedNa}
+                              checked={isCastratedNa ? false : organ.isImbalanced}
                               onChange={(e) => {
+                                if (isCastratedNa) return;
                                 const checked = e.target.checked;
                                 updateSheetAndSync(
                                   (prev) => ({
@@ -4003,9 +4222,9 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                 <span
                                   className={`inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border ${band.badgeClass}`}
                                 >
-                                  {band.label}
+                                  {isCastratedNa ? (language === 'pt' ? 'Não aferido' : language === 'en' ? 'Not assessed' : 'No tasado') : band.label}
                                 </span>
-                                {typeof organ.healthEnergyAngstroms === 'number' && (
+                                {!isCastratedNa && typeof organ.healthEnergyAngstroms === 'number' && (
                                   <span className="text-[10px] font-mono text-[#45464D]">
                                     {formatAngstromsBR(organ.healthEnergyAngstroms)}
                                   </span>
@@ -4013,11 +4232,11 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               </div>
                             </div>
                           </label>
-                          {isAlert ? (
+                          {!isCastratedNa && (isAlert ? (
                             <AlertTriangle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
                           ) : (
                             <CheckCircle2 className="w-4 h-4 text-[#94A3B8] shrink-0" />
-                          )}
+                          ))}
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#E2E8F0]/80">
@@ -4029,8 +4248,10 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               type="number"
                               min={0}
                               max={100}
-                              value={organ.imbalancePercent}
+                              disabled={isCastratedNa}
+                              value={isCastratedNa ? '' : organ.imbalancePercent}
                               onChange={(e) => {
+                                if (isCastratedNa) return;
                                 const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
                                 updateSheetAndSync(
                                   (prev) => ({
@@ -4049,7 +4270,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                                   false
                                 );
                               }}
-                              className="w-full px-2 py-1 text-xs font-mono bg-white border border-[#CBD5E1] rounded"
+                              className={`w-full px-2 py-1 text-xs font-mono border rounded ${isCastratedNa ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white border-[#CBD5E1]'}`}
                             />
                           </div>
 
@@ -4062,9 +4283,11 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               min={0}
                               max={18000}
                               step={500}
-                              placeholder={organ.isImbalanced ? '6500' : '9500'}
-                              value={organ.healthEnergyAngstroms ?? ''}
+                              disabled={isCastratedNa}
+                              placeholder={isCastratedNa ? 'N/A' : (organ.isImbalanced ? '6500' : '9500')}
+                              value={isCastratedNa ? '' : (organ.healthEnergyAngstroms ?? '')}
                               onChange={(e) => {
+                                if (isCastratedNa) return;
                                 const raw = e.target.value;
                                 const parsed =
                                   raw === ''
@@ -4093,7 +4316,13 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                           </div>
                         </div>
 
-                        {organ.isImbalanced ? (
+                        {isCastratedNa ? (
+                          <div className="flex justify-end pt-1">
+                            <span className="text-[10px] font-semibold text-slate-400 italic">
+                              {language === 'pt' ? 'Órgão ausente / castrado (N/A)' : language === 'en' ? 'Absent / castrated organ (N/A)' : 'Órgano ausente / castrado (N/A)'}
+                            </span>
+                          </div>
+                        ) : organ.isImbalanced ? (
                           <div className="grid grid-cols-2 gap-2">
                             <div>
                               <label className="block text-[10px] text-[#64748B] mb-0.5">{t.sintonia.block8.timeLabel}</label>
