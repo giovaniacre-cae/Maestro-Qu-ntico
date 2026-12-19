@@ -12,6 +12,7 @@ import {
   formatAngstromsBR,
   formatInteragentBirthOrAge,
   formatInteragentDisplayLabel,
+  formatRadionicBoardDisplay,
   getHawkinsLevelInfo,
   isPetInteragent,
   resolveCrystalForChart,
@@ -65,7 +66,7 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
   onActivateSession,
   onMoveToDraft,
 }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [profile, setProfile] = useState<ProfessionalProfile>(() => getProfessionalProfile());
   const [docTab, setDocTab] = useState<'therapist' | 'patient'>('therapist');
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -452,7 +453,7 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
                 </p>
                 <p>
                   <strong className="text-[#0F172A]">Mesa Indicada:</strong>{' '}
-                  {resolvedSheet.spiritualPsycho.recommendedRadionicBoard}
+                  {formatRadionicBoardDisplay(resolvedSheet.spiritualPsycho.recommendedRadionicBoard, language)}
                 </p>
                 <p className="sm:col-span-2">
                   <strong className="text-[#0F172A]">Foco Terapêutico:</strong>{' '}
@@ -470,6 +471,13 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
               <h3 className="font-serif text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-1.5">
                 2. Campos Eletromagnéticos & Sete Chakras + Glândulas
               </h3>
+
+              {resolvedSheet.subtleBodiesBalancedConfirmed && (
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{t.sintonia.balancedReportText}</span>
+                </div>
+              )}
 
               <div className="overflow-x-auto">
                 <table className="w-full text-xs border-collapse border border-[#E2E8F0]">
@@ -497,6 +505,13 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
                   </tbody>
                 </table>
               </div>
+
+              {resolvedSheet.chakrasBalancedConfirmed && (
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center gap-2 mb-3">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{t.sintonia.chakrasBalancedReportText}</span>
+                </div>
+              )}
 
               <div className="overflow-x-auto">
                 <table className="w-full text-xs border-collapse border border-[#E2E8F0]">

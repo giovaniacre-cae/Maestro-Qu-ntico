@@ -310,7 +310,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           petAge: room.anamnesis.petAge,
           petEnvironment: room.anamnesis.petEnvironment,
           tutorName: room.anamnesis.tutorName,
-          createdAt: room.activatedAt,
+          createdAt: room.activatedAt || room.updatedAt || new Date().toISOString(),
           notes: room.anamnesis.clinicalNotes,
         });
         changed = true;
@@ -417,7 +417,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   };
 
   const getRoomMetrics = (session: QuantumRoomSession) => {
-    const startMs = new Date(session.activatedAt).getTime();
+    const startMs = new Date(session.activatedAt || session.updatedAt || Date.now()).getTime();
     const elapsedMs = Math.max(0, nowMs - startMs);
     const clock = formatDurationClock(elapsedMs);
     const elapsedHours = elapsedMs / (1000 * 3600);
@@ -949,14 +949,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <div
           role="tablist"
           aria-label="Alternar visão do painel clínico"
-          className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E8F0] rounded-xl"
+          className="flex flex-col sm:flex-row w-full sm:w-auto max-w-full gap-1.5 p-1 bg-white border border-[#E2E8F0] rounded-2xl"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'rooms'}
             onClick={() => setActiveTab('rooms')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+            className={`w-full sm:w-auto justify-center text-center whitespace-normal sm:whitespace-nowrap px-4 py-2 text-sm leading-snug inline-flex items-center gap-2 font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === 'rooms'
                 ? 'bg-[#0F172A] text-white'
                 : 'text-[#64748B] hover:text-[#0F172A]'
@@ -970,7 +970,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             role="tab"
             aria-selected={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+            className={`w-full sm:w-auto justify-center text-center whitespace-normal sm:whitespace-nowrap px-4 py-2 text-sm leading-snug inline-flex items-center gap-2 font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === 'history'
                 ? 'bg-[#0F172A] text-white'
                 : 'text-[#64748B] hover:text-[#0F172A]'
@@ -1296,14 +1296,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div
               role="tablist"
               aria-label="Filtrar Salas Quânticas"
-              className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E8F0] rounded-lg"
+              className="flex flex-wrap items-center gap-1.5 w-full max-w-full p-1.5 rounded-2xl border bg-white border-[#E2E8F0]"
             >
               <button
                 type="button"
                 onClick={() => setFilterMode('all')}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm rounded-xl transition-colors cursor-pointer ${
                   filterMode === 'all'
-                    ? 'bg-[#0F172A] text-white'
+                    ? 'bg-[#0F172A] text-white font-semibold'
                     : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
@@ -1312,9 +1312,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterMode('transition')}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm rounded-xl transition-colors cursor-pointer ${
                   filterMode === 'transition'
-                    ? 'bg-[#0F172A] text-white'
+                    ? 'bg-[#0F172A] text-white font-semibold'
                     : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >
@@ -1323,9 +1323,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterMode('stage2')}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-xs sm:text-sm rounded-xl transition-colors cursor-pointer ${
                   filterMode === 'stage2'
-                    ? 'bg-[#0F172A] text-white'
+                    ? 'bg-[#0F172A] text-white font-semibold'
                     : 'text-[#64748B] hover:text-[#0F172A]'
                 }`}
               >

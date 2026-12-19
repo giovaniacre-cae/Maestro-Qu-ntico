@@ -58,6 +58,7 @@ import {
   getHawkinsLevelInfo,
   isCompanyInteragent,
   isPetInteragent,
+  isRadionicBoardNone,
 } from '../utils/antiCatharsis';
 import {
   ANSAE_SYSTEMS_META,
@@ -211,6 +212,7 @@ const ANCHOR_VIRTUE_OPTIONS = [
 const getRadionicBoardOptions = (language: LanguageCode) => {
   if (language === 'en') {
     return [
+      'None',
       'Asepsis & Anti-Catharsis Shielding Board',
       'High Vitality Quantum Radionic Board',
       'Spiritual & Karmic Radionic Board (RHEN)',
@@ -220,6 +222,7 @@ const getRadionicBoardOptions = (language: LanguageCode) => {
   }
   if (language === 'es') {
     return [
+      'Ninguna',
       'Mesa de Asepsia y Blindaje Anti-Catarsis',
       'Mesa Radiónica Cuántica de Alta Vitalidad',
       'Mesa Radiónica Espiritual y Kármica (RHEN)',
@@ -228,6 +231,7 @@ const getRadionicBoardOptions = (language: LanguageCode) => {
     ];
   }
   return [
+    'Nenhuma',
     'Mesa de Assepsia & Blindagem Anti-Catarse',
     'Mesa Radiônica Quântica de Alta Vitalidade',
     'Mesa Radiônica Espiritual & Cármica (RHEN)',
@@ -831,7 +835,9 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
         <div className="flex items-center gap-3">
           <span
             className={`text-[11px] px-2.5 py-1 rounded-full font-semibold ${
-              badgeText !== 'Pendente'
+              badgeText.startsWith('✓') || badgeText.includes('Equilíbrio') || badgeText.includes('Balance')
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                : badgeText !== 'Pendente'
                 ? 'bg-[#FEF3C7] text-[#92400E] border border-[#D97706]/40'
                 : 'bg-slate-100 text-slate-600'
             }`}
@@ -916,7 +922,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
     if (!sessions || !anamnesis.id) return [];
     return sessions
       .filter((s) => s.anamnesis.id === anamnesis.id)
-      .sort((a, b) => new Date(a.activatedAt).getTime() - new Date(b.activatedAt).getTime());
+      .sort((a, b) => new Date(a.activatedAt || a.updatedAt || 0).getTime() - new Date(b.activatedAt || b.updatedAt || 0).getTime());
   }, [sessions, anamnesis.id]);
 
   const previousSession = useMemo(() => {
@@ -943,7 +949,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         const dSheet = getAnsaeDraftForSession(s);
         return {
           sessionType: s.sessionType || `Ciclo ${idx + 1}`,
-          date: new Date(s.activatedAt).toLocaleDateString('pt-BR'),
+          date: new Date(s.activatedAt || s.updatedAt || Date.now()).toLocaleDateString('pt-BR'),
           bovis: s.sensitivity.bovis,
           hawkinsHz: s.sensitivity.hawkins,
           hawkinsLabel: s.sensitivity.hawkinsLevel || getHawkinsLabelByHz(s.sensitivity.hawkins),
@@ -1290,14 +1296,28 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
         return (sheet.spiritualPsycho.bovis ? 1 : 0) + (sheet.spiritualPsycho.hawkinsAgathaHz ? 1 : 0) > 0 ? t.sintonia.statusAssessed : t.sintonia.statusPending;
       case 3:
         return Object.values(sheet.lifeAreas).filter((v) => v && v !== 'Bom').length > 0 ? t.sintonia.statusAssessed : t.sintonia.statusPending;
-      case 4:
-        return sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length > 0
-          ? `${sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0).length} ${t.sintonia.badges.fields}`
-          : t.sintonia.statusPending;
-      case 5:
-        return (sheet.chakras || []).filter((c) => c.status !== 'Normal').length > 0
-          ? `${sheet.chakras.filter((c) => c.status !== 'Normal').length} alerta(s)`
-          : 'Harmônico';
+      case 4: {
+        const hasImbalances = sheet.electromagneticFields.some((f) => f.imbalancePercent > 0 || f.affectedChakras.length > 0);
+        if (hasImbalances) {
+          const count = sheet.electromagneticFields.filter((f) => f.imbalancePercent > 0 || f.affectedChakras.length > 0).length;
+          return `${count} ${t.sintonia.badges.fields}`;
+        }
+        if (sheet.subtleBodiesBalancedConfirmed) {
+          return t.sintonia.inBalanceStatus;
+        }
+        return t.sintonia.statusPending;
+      }
+      case 5: {
+        const hasImbalances = (sheet.chakras || []).some((c) => c.imbalancePercent > 0 || c.status !== 'Normal');
+        if (hasImbalances) {
+          const count = (sheet.chakras || []).filter((c) => c.imbalancePercent > 0 || c.status !== 'Normal').length;
+          return `${count} alerta(s)`;
+        }
+        if (sheet.chakrasBalancedConfirmed) {
+          return t.sintonia.inBalanceStatus;
+        }
+        return t.sintonia.statusPending;
+      }
       case 6:
         return sheet.auricField.missingColors.length + sheet.auricField.excessColors.length > 0
           ? `${sheet.auricField.missingColors.length + sheet.auricField.excessColors.length} ${t.sintonia.badges.colors}`
@@ -1817,7 +1837,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {patientSessions.map((s, idx) => {
               const active = s.id === currentSessionId;
-              const dateStr = new Date(s.activatedAt).toLocaleDateString('pt-BR');
+              const dateStr = new Date(s.activatedAt || s.updatedAt || Date.now()).toLocaleDateString('pt-BR');
               return (
                 <button
                   key={`cycle-pill-${s.id}`}
@@ -1852,7 +1872,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                   Painel de Análise Comparativa (Antes × Depois)
                 </h2>
                 <p className="text-xs text-[#64748B]">
-                  Evolução longitudinal entre a Avaliação Inicial ({new Date(patientSessions[0].activatedAt).toLocaleDateString('pt-BR')}) e o ciclo atual.
+                  Evolução longitudinal entre a Avaliação Inicial ({new Date(patientSessions[0].activatedAt || patientSessions[0].updatedAt || Date.now()).toLocaleDateString('pt-BR')}) e o ciclo atual.
                 </p>
               </div>
             </div>
@@ -2445,6 +2465,18 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                     </option>
                   ))}
                 </select>
+                {isRadionicBoardNone(sheet.spiritualPsycho.recommendedRadionicBoard) && (
+                  <div className="mt-2 p-2.5 rounded-lg bg-[#FAF8F5] border border-[#CBD5E1] text-[11px] text-[#45464D] italic flex items-center gap-2">
+                    <span className="text-amber-600">ℹ️</span>
+                    <span>
+                      {language === 'pt'
+                        ? 'Nenhuma mesa radiônica indicada para este protocolo (protocolo baseado apenas em gráficos e comandos cinéticos).'
+                        : language === 'en'
+                        ? 'No radionic board indicated for this protocol (protocol based on charts and kinetic commands only).'
+                        : 'Ninguna mesa radiónica indicada para este protocolo (protocolo basado solo en gráficos y comandos cinéticos).'}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -2741,7 +2773,36 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             activeContextCheck={activeDockContext === 'electromagnetic'}
             onActivateContext={() => activateDockContext('electromagnetic')}
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-[#FAF8F5] border border-[#CBD5E1]">
+                <div className="text-xs text-[#45464D]">
+                  {t.sintonia.balancedHint}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateSheetAndSync((prev) => ({
+                      ...prev,
+                      subtleBodiesBalancedConfirmed: true,
+                      electromagneticFields: prev.electromagneticFields.map((f) => ({
+                        ...f,
+                        imbalancePercent: 0,
+                        affectedChakras: [],
+                      })),
+                    }));
+                  }}
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                    sheet.subtleBodiesBalancedConfirmed
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'bg-white text-[#0F172A] border border-[#CBD5E1] hover:bg-slate-100'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+                  {t.sintonia.confirmBalancedBtn}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {sheet.electromagneticFields.map((field) => {
                 const corporateLabelMap: Record<string, string> = {
                   mental: t.sintonia.block4.corpEgregore,
@@ -2774,6 +2835,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
                             updateSheetAndSync((prev) => ({
                               ...prev,
+                              subtleBodiesBalancedConfirmed: false,
                               electromagneticFields: prev.electromagneticFields.map((f) =>
                                 f.id === field.id ? { ...f, imbalancePercent: val } : f
                               ),
@@ -2796,6 +2858,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         const val = Number(e.target.value);
                         updateSheetAndSync((prev) => ({
                           ...prev,
+                          subtleBodiesBalancedConfirmed: false,
                           electromagneticFields: prev.electromagneticFields.map((f) =>
                             f.id === field.id ? { ...f, imbalancePercent: val } : f
                           ),
@@ -2820,6 +2883,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                               onClick={() =>
                                 updateSheetAndSync((prev) => ({
                                   ...prev,
+                                  subtleBodiesBalancedConfirmed: false,
                                   electromagneticFields: prev.electromagneticFields.map((f) => {
                                     if (f.id !== field.id) return f;
                                     const next = f.affectedChakras.includes(ch)
@@ -2866,7 +2930,8 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                 );
               })}
             </div>
-          </AccordionSection>
+          </div>
+        </AccordionSection>
         )}
 
         {/* Bloco 5: 7 Chakras / Centros Operacionais */}
@@ -2880,8 +2945,41 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
           activeContextCheck={activeDockContext === 'chakras'}
           onActivateContext={() => activateDockContext('chakras')}
         >
-          <div className="space-y-3">
-            {sheet.chakras.map((ch) => {
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-[#FAF8F5] border border-[#CBD5E1]">
+              <div className="text-xs text-[#45464D]">
+                {t.sintonia.chakrasBalancedHint}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  updateSheetAndSync(
+                    (prev) => ({
+                      ...prev,
+                      chakrasBalancedConfirmed: true,
+                      chakras: prev.chakras.map((c) => ({
+                        ...c,
+                        status: 'Normal',
+                        imbalancePercent: 0,
+                      })),
+                    }),
+                    false,
+                    true
+                  );
+                }}
+                className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  sheet.chakrasBalancedConfirmed
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-white text-[#0F172A] border border-[#CBD5E1] hover:bg-slate-100'
+                }`}
+              >
+                <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+                {t.sintonia.confirmChakrasBalancedBtn}
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {sheet.chakras.map((ch) => {
               const corporateChakraMap: Record<string, { name: string; sanskrit: string; gland: string }> = {
                 coronario: t.sintonia.block5.corpCoronario,
                 frontal: t.sintonia.block5.corpFrontal,
@@ -2958,6 +3056,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                             updateSheetAndSync(
                               (prev) => ({
                                 ...prev,
+                                chakrasBalancedConfirmed: false,
                                 chakras: prev.chakras.map((item) =>
                                   item.id === ch.id ? { ...item, status: st } : item
                                 ),
@@ -2994,6 +3093,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                         updateSheetAndSync(
                           (prev) => ({
                             ...prev,
+                            chakrasBalancedConfirmed: false,
                             chakras: prev.chakras.map((item) =>
                               item.id === ch.id ? { ...item, imbalancePercent: val } : item
                             ),
@@ -3016,6 +3116,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                           updateSheetAndSync(
                             (prev) => ({
                               ...prev,
+                              chakrasBalancedConfirmed: false,
                               chakras: prev.chakras.map((item) =>
                                 item.id === ch.id ? { ...item, imbalancePercent: val } : item
                               ),
@@ -3038,6 +3139,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
                       onChange={(e) =>
                         updateSheetAndSync((prev) => ({
                           ...prev,
+                          chakrasBalancedConfirmed: false,
                           chakras: prev.chakras.map((item) =>
                             item.id === ch.id
                               ? { ...item, affectsPhysicalBody: e.target.checked }
@@ -3053,6 +3155,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
               );
             })}
           </div>
+        </div>
         </AccordionSection>
 
         {/* Bloco 6: Campo Áurico & Cromoterapia */}

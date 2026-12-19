@@ -1148,3 +1148,26 @@ export function evaluateAntiCatharsis(
     },
   };
 }
+
+export function isRadionicBoardNone(boardName?: string): boolean {
+  if (!boardName) return true;
+  const lower = boardName.trim().toLowerCase();
+  return (
+    lower === 'none' ||
+    lower === 'nenhuma' ||
+    lower === 'ninguna' ||
+    lower.includes('apenas com gráficos') ||
+    lower.includes('charts/commands only') ||
+    lower.includes('solo con gráficos')
+  );
+}
+
+export function formatRadionicBoardDisplay(boardName?: string, language: 'pt' | 'en' | 'es' = 'pt'): string {
+  if (isRadionicBoardNone(boardName)) {
+    if (language === 'en') return 'None (protocol with charts/commands only)';
+    if (language === 'es') return 'Ninguna (protocolo solo con gráficos/comandos)';
+    return 'Nenhuma (protocolo apenas com gráficos/comandos)';
+  }
+  return boardName || (language === 'en' ? 'None' : language === 'es' ? 'Ninguna' : 'Nenhuma');
+}
+

@@ -27,6 +27,7 @@ import {
   formatAngstromsBR,
   formatInteragentBirthOrAge,
   formatInteragentDisplayLabel,
+  formatRadionicBoardDisplay,
   getHawkinsLevelInfo,
   isPetInteragent,
   resolveCrystalForChart,
@@ -750,7 +751,7 @@ export async function downloadTherapistDocx(
           buildTableCell(isPet ? 'Contato do Tutor' : 'Contato', true, true),
           buildTableCell(anamnesis.phone || 'Não informado', false, false),
           buildTableCell('Mesa Indicada', true, true),
-          buildTableCell(sheet.spiritualPsycho.recommendedRadionicBoard, false, false),
+          buildTableCell(formatRadionicBoardDisplay(sheet.spiritualPsycho.recommendedRadionicBoard), false, false),
         ],
       }),
       new TableRow({
@@ -2285,7 +2286,7 @@ export async function downloadTherapistPdf(
     ],
     ['Virtudes Ativas (Potenciais)', sheet.spiritualPsycho.activeVirtues?.join(', ') || 'Coragem, Discernimento'],
     ['Virtudes & Aspectos a Aprimorar (Ancorados)', sheet.spiritualPsycho.virtuesToAnchor.join(', ') || 'Serenidade'],
-    ['Mesa Radiônica Indicada', sheet.spiritualPsycho.recommendedRadionicBoard],
+    ['Mesa Radiônica Indicada', formatRadionicBoardDisplay(sheet.spiritualPsycho.recommendedRadionicBoard)],
   ]);
 
   pdf.addSectionTitle('4. Sistemas Orgânicos e Órgãos/Glândulas (ANSAE) & Biômetros');

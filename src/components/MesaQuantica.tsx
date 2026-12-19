@@ -63,6 +63,7 @@ import {
   formatAngstromsBR,
   formatChartDurationLabel,
   formatInteragentDisplayLabel,
+  formatRadionicBoardDisplay,
   formatTestemunho,
   getHawkinsLevelInfo,
   isPetInteragent,
@@ -224,6 +225,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   onMoveToDraft,
 }) => {
   const { language, t } = useLanguage();
+  const activationCardRef = useRef<HTMLDivElement>(null);
   const [selectedKitIdsForMulti, setSelectedKitIdsForMulti] = useState<string[]>([]);
   const [appliedKitIds, setAppliedKitIds] = useState<string[]>([]);
   const [kitAddedMessage, setKitAddedMessage] = useState<string | null>(null);
@@ -316,6 +318,114 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   const [dockStageWidth, setDockStageWidth] = useState<number>(400);
 
   const [isEmissorModalOpen, setIsEmissorModalOpen] = useState<boolean>(false);
+
+  // Copiloto IA & Deliberação Clínica (Pré-Ativação) state
+  const [isCopilotOpen, setIsCopilotOpen] = useState<boolean>(true);
+  const [copilotMessages, setCopilotMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string; suggestedAction?: string }>>([]);
+  const [copilotInput, setCopilotInput] = useState<string>('');
+  const [isCopilotLoading, setIsCopilotLoading] = useState<boolean>(false);
+  const [protocolNotes, setProtocolNotes] = useState<string>('');
+  const [isListeningCopilot, setIsListeningCopilot] = useState<boolean>(false);
+  const [copilotNoteFeedback, setCopilotNoteFeedback] = useState<string | null>(null);
+  const recognitionCopilotRef = useRef<any>(null);
+
+  const handleSendCopilotMessage = async () => {
+    if (!copilotInput.trim() || isCopilotLoading) return;
+    const userMsg = copilotInput.trim();
+    setCopilotInput('');
+    const newMessages = [...copilotMessages, { role: 'user' as const, content: userMsg }];
+    setCopilotMessages(newMessages);
+    setIsCopilotLoading(true);
+
+    try {
+      const res = await fetch('/api/mesa/copilot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          anamnesis,
+          sensitivity,
+          protocol,
+          chatHistory: copilotMessages,
+          userMessage: userMsg,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erro ao consultar Copiloto IA.');
+      setCopilotMessages([
+        ...newMessages,
+        {
+          role: 'assistant',
+          content: data.response || 'Sem resposta da IA.',
+          suggestedAction: data.suggestedAction || '',
+        },
+      ]);
+    } catch (err: any) {
+      setCopilotMessages([
+        ...newMessages,
+        {
+          role: 'assistant',
+          content: `Erro: ${err.message || 'Falha na comunicação com o Copiloto IA.'}`,
+        },
+      ]);
+    } finally {
+      setIsCopilotLoading(false);
+    }
+  };
+
+  const handleToggleCopilotMic = () => {
+    const SpeechAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechAPI) {
+      alert(language === 'pt' ? 'Reconhecimento de voz não suportado neste navegador.' : 'Speech recognition not supported.');
+      return;
+    }
+    if (isListeningCopilot) {
+      try {
+        recognitionCopilotRef.current?.stop();
+      } catch {}
+      setIsListeningCopilot(false);
+      return;
+    }
+
+    try {
+      const rec = new SpeechAPI();
+      rec.lang = language === 'en' ? 'en-US' : language === 'es' ? 'es-ES' : 'pt-BR';
+      rec.continuous = true;
+      rec.interimResults = true;
+      recognitionCopilotRef.current = rec;
+
+      rec.onresult = (e: any) => {
+        let final = '';
+        for (let i = e.resultIndex; i < e.results.length; ++i) {
+          const part = e.results[i][0]?.transcript || '';
+          if (e.results[i].isFinal) final += part + ' ';
+        }
+        if (final.trim()) {
+          setCopilotInput((prev) => (prev ? `${prev.trim()} ` : '') + final.trim());
+        }
+      };
+
+      rec.onerror = () => {
+        setIsListeningCopilot(false);
+      };
+
+      rec.onend = () => {
+        setIsListeningCopilot(false);
+      };
+
+      rec.start();
+      setIsListeningCopilot(true);
+    } catch {
+      setIsListeningCopilot(false);
+    }
+  };
+
+  const handleIncorporateNote = (textToIncorporate: string) => {
+    if (!textToIncorporate.trim()) return;
+    setProtocolNotes((prev) => (prev ? `${prev.trim()}\n\n• ${textToIncorporate.trim()}` : `• ${textToIncorporate.trim()}`));
+    setCopilotNoteFeedback(language === 'pt' ? '✓ Incorporado às notas do protocolo!' : language === 'en' ? '✓ Incorporated into protocol notes!' : '✓ ¡Incorporado a las notas del protocolo!');
+    setTimeout(() => setCopilotNoteFeedback(null), 3500);
+  };
+
 
   const allActiveGeometries = useMemo(() => {
     if (protocol.mode === 'escalonado') {
@@ -1130,20 +1240,20 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
 
   return (
     <div className={`space-y-8 ${isDockMinimized ? 'pb-24' : 'pb-96'}`}>
-      {sessionStatus === 'draft' ? (
+      {sessionStatus !== 'active' ? (
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-amber-900 shadow-sm">
           <div className="flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
             <div className="text-xs sm:text-sm font-medium">
-              {t.dashboard.draftBannerMessage}
+              {t.dashboard.evaluationDraftBanner}
             </div>
           </div>
           <button
             type="button"
-            onClick={onActivateSession}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] shadow transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-2"
+            onClick={() => activationCardRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            className="text-xs font-semibold text-[#B45309] hover:text-[#92400E] underline underline-offset-2 transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1"
           >
-            {t.dashboard.confirmActivation}
+            {t.dashboard.goToActivation}
           </button>
         </div>
       ) : (
@@ -1157,7 +1267,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             onClick={onMoveToDraft}
             className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
           >
-            {t.dashboard.moveToDraft}
+            ⏸ Mover para Rascunho
           </button>
         </div>
       )}
@@ -1667,7 +1777,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               </h2>
             </div>
             <span className="text-xs font-mono text-[#64748B]">
-              {ansaeSheet.spiritualPsycho.recommendedRadionicBoard}
+              {formatRadionicBoardDisplay(ansaeSheet.spiritualPsycho.recommendedRadionicBoard, language)}
             </span>
           </div>
 
@@ -3134,6 +3244,192 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           </div>,
           document.body
         )}
+
+      {/* Copiloto IA & Deliberação Clínica (Pré-Ativação) */}
+      <div className="bg-white border-2 border-indigo-200/80 rounded-2xl shadow-xl overflow-hidden my-8">
+        <div
+          onClick={() => setIsCopilotOpen(!isCopilotOpen)}
+          className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 px-6 py-4 flex items-center justify-between cursor-pointer text-white select-none transition-all hover:brightness-105"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300">
+              <Sparkles className="w-5 h-5 animate-pulse" />
+            </div>
+            <div>
+              <h3 className="font-serif text-base sm:text-lg font-bold text-white tracking-wide">
+                {t.dashboard.copilotTitle}
+              </h3>
+              <p className="text-xs text-indigo-200/80">
+                {t.dashboard.copilotSubtitle}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {copilotMessages.length > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                {copilotMessages.length} msg(s)
+              </span>
+            )}
+            {isCopilotOpen ? <ChevronUp className="w-5 h-5 text-indigo-300" /> : <ChevronDown className="w-5 h-5 text-indigo-300" />}
+          </div>
+        </div>
+
+        {isCopilotOpen && (
+          <div className="p-6 space-y-6 bg-slate-50/50">
+            {copilotMessages.length === 0 ? (
+              <div className="text-center py-6 px-4 rounded-xl border border-dashed border-slate-300 bg-white">
+                <p className="text-xs sm:text-sm text-slate-600 italic">
+                  {language === 'pt'
+                    ? 'Inicie o diálogo com o Copiloto IA para debater insights da pendulação, ajustar frequências ou refinar comandos antes de ativar.'
+                    : language === 'en'
+                    ? 'Start dialogue with AI Copilot to discuss dowsing insights, adjust frequencies, or refine commands before activation.'
+                    : 'Inicie el diálogo con el Copiloto IA para debatir insights de radiestesia, ajustar frecuencias o refinar comandos antes de activar.'}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                {copilotMessages.map((msg, idx) => (
+                  <div
+                    key={`copilot-msg-${idx}`}
+                    className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
+                        msg.role === 'user'
+                          ? 'bg-indigo-600 text-white rounded-br-none shadow-md'
+                          : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-none shadow-sm'
+                      }`}
+                    >
+                      <div className="font-semibold text-[10px] opacity-75 mb-1">
+                        {msg.role === 'user' ? 'Terapeuta' : 'Copiloto IA'}
+                      </div>
+                      <div className="whitespace-pre-line">{msg.content}</div>
+
+                      {msg.role === 'assistant' && msg.suggestedAction && (
+                        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-indigo-700 italic">
+                            Sugestão: {msg.suggestedAction}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleIncorporateNote(msg.suggestedAction || msg.content)}
+                            className="px-2.5 py-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-all cursor-pointer flex items-center gap-1 shrink-0"
+                          >
+                            {t.dashboard.incorporateSuggestion}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {isCopilotLoading && (
+                  <div className="flex items-center gap-2 text-indigo-600 text-xs font-medium py-2 animate-pulse">
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>IA deliberando protocolo e analisando biômetros...</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {copilotNoteFeedback && (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2 animate-fadeIn">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{copilotNoteFeedback}</span>
+              </div>
+            )}
+
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <textarea
+                    rows={2}
+                    value={copilotInput}
+                    onChange={(e) => setCopilotInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                        e.preventDefault();
+                        handleSendCopilotMessage();
+                      }
+                    }}
+                    placeholder={t.dashboard.copilotPlaceholder}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-sm"
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={handleToggleCopilotMic}
+                    title={isListeningCopilot ? 'Parar microfone' : 'Falar por voz'}
+                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-center ${
+                      isListeningCopilot
+                        ? 'bg-rose-600 text-white border-rose-700 animate-pulse'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Volume2 className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isCopilotLoading || !copilotInput.trim()}
+                    onClick={handleSendCopilotMessage}
+                    className="px-4 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>{t.dashboard.sendToCopilot}</span>
+                  </button>
+                </div>
+              </div>
+              {isListeningCopilot && (
+                <div className="text-xs text-rose-600 font-semibold animate-pulse flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping"></span>
+                  <span>{t.dashboard.listening}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-4 border-t border-slate-200 space-y-2">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                {t.dashboard.protocolNotesTitle}
+              </label>
+              <textarea
+                rows={3}
+                value={protocolNotes}
+                onChange={(e) => setProtocolNotes(e.target.value)}
+                placeholder={
+                  language === 'pt'
+                    ? 'Notas, frequências ajustadas ou orientações incorporadas da deliberação com a IA...'
+                    : language === 'en'
+                    ? 'Notes, adjusted frequencies or incorporated guidance from AI deliberation...'
+                    : 'Notas, frecuencias ajustadas u orientación incorporada de la deliberación con la IA...'
+                }
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-sm font-mono"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {sessionStatus !== 'active' && (
+        <div ref={activationCardRef} className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300/60 rounded-2xl p-6 sm:p-8 shadow-lg text-center space-y-4 my-8">
+          <div className="max-w-xl mx-auto space-y-2">
+            <h3 className="font-serif text-xl font-bold text-amber-900">
+              {t.dashboard.conclusionCardTitle}
+            </h3>
+            <p className="text-xs sm:text-sm text-amber-800/80 italic">
+              {t.dashboard.conclusionCardSubtitle}
+            </p>
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={onActivateSession}
+              className="px-6 py-3 text-sm font-semibold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-xl shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
+            >
+              {t.dashboard.activateInQuantumRoom}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

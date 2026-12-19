@@ -748,6 +748,8 @@ export interface AnsaeOrganReading {
 export interface ClinicalAnsaeRhenSheet {
   rootProblems: RootProblemDomain[];
   electromagneticFields: ElectromagneticFieldReading[];
+  subtleBodiesBalancedConfirmed?: boolean;
+  chakrasBalancedConfirmed?: boolean;
   chakras: AnsaeChakraReading[];
   auricField: AuricFieldReading;
   lifeAreas: LifeAreasReading;

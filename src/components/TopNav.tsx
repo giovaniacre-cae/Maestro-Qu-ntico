@@ -461,7 +461,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           {/* Linha Inferior: Barra Dedicada com as 6 Abas (Grade 3x2 no mobile, linha única no desktop) */}
           <nav
             aria-label="Navegação Clínica"
-            className="flex overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 items-center justify-start w-full pt-2 mt-2 pb-1.5 border-t border-slate-200/80"
+            className="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 pt-2 mt-2 border-t border-slate-200/80"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeScreen === item.id;
@@ -471,7 +471,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   type="button"
                   onClick={() => onNavigate(item.id)}
                   title={item.label}
-                  className={`flex items-center justify-center text-center text-xs sm:text-sm py-2 px-3 sm:px-3.5 rounded-lg font-medium transition-colors whitespace-nowrap shrink-0 border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] cursor-pointer ${
+                  className={`flex items-center justify-center text-center text-xs sm:text-sm py-2 px-3 sm:px-3.5 rounded-lg font-medium transition-colors shrink-0 whitespace-nowrap border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] cursor-pointer ${
                     isActive
                       ? 'bg-amber-50/80 text-amber-900 border-amber-600 font-semibold'
                       : 'border-transparent text-[#64748B] hover:text-[#0F172A] hover:bg-white/70'

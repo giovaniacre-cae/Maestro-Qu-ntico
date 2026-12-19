@@ -912,22 +912,22 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
   return (
     <div className="space-y-8">
       {/* Header */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
-        <div>
+      <section className="border-b border-[#E2E8F0] pb-6">
+        <div className="max-w-3xl">
           <p className="text-xs font-semibold tracking-wider uppercase text-[#B45309]">
             {t.anamnese.etapa01}
           </p>
           <h1 className="mt-1.5 font-serif text-3xl font-light text-[#0F172A]">
             {t.anamnese.sectionTitle}
           </h1>
-          <p className="mt-2 text-sm text-[#45464D] max-w-2xl">
+          <p className="mt-2 text-sm text-[#45464D]">
             {t.anamnese.sectionSubtitle}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full mt-4">
           {existingSessions.length > 0 && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:flex-1 sm:max-w-xl min-w-0">
               <UserCheck className="w-4 h-4 text-[#B45309] shrink-0" />
               <select
                 aria-label="Carregar paciente existente"
@@ -935,7 +935,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
                 onChange={(e) => {
                   if (e.target.value) onSelectExistingSession(e.target.value);
                 }}
-                className="px-3 py-2 text-xs font-medium bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706]"
+                className="w-full px-3 py-2 text-xs font-medium bg-white border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#D97706] truncate"
               >
                 <option value="">{t.common.loadSavedPatientBtn}</option>
                 {existingSessions.map((s) => {
@@ -955,7 +955,7 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
           <button
             type="button"
             onClick={onResetForm}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#64748B] bg-white border border-[#E2E8F0] rounded-lg hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
+            className="w-full sm:w-auto shrink-0 whitespace-nowrap justify-center inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#64748B] bg-white border border-[#E2E8F0] rounded-lg hover:text-[#0F172A] cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
             {t.anamnese.clearForm}
@@ -2026,10 +2026,10 @@ export const AnamneseForm: React.FC<AnamneseFormProps> = ({
             <button
               type="submit"
               disabled={!canProceed}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_16px_rgba(217,119,6,0.25)] disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto max-w-full px-4 sm:px-6 py-3 text-sm sm:text-base whitespace-normal text-center leading-snug inline-flex items-center justify-center gap-2 font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_16px_rgba(217,119,6,0.25)] disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer"
             >
-              {t.anamnese.saveAndProceed}
-              <ArrowRight className="w-4 h-4 text-[#F59E0B]" />
+              <span>{t.anamnese.saveAndProceed}</span>
+              <ArrowRight className="w-4 h-4 text-[#F59E0B] shrink-0" />
             </button>
           </div>
         </section>

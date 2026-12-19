@@ -106,60 +106,45 @@ export default function App() {
   const { language } = useLanguage();
   const [sessions, setSessions] = useState<QuantumRoomSession[]>(() => loadSessions());
   const [activeScreen, setActiveScreen] = useState<ScreenId>('dashboard');
-  const [isExistingRecord, setIsExistingRecord] = useState<boolean>(true);
+  const [isExistingRecord, setIsExistingRecord] = useState<boolean>(false);
 
-  // Active working draft state
+  // Active working draft state (clean default on boot)
   const [draftSessionId, setDraftSessionId] = useState<string>(
-    () => loadSessions()[0]?.id || `room-${Date.now()}`
+    () => `room-${Date.now()}`
   );
   const [draftSessionType, setDraftSessionType] = useState<SessionMilestoneType>(
-    () => loadSessions()[0]?.sessionType || 'Avaliação Inicial'
+    () => 'Avaliação Inicial'
   );
   const [draftAnamnesis, setDraftAnamnesis] = useState<PatientAnamnesis>(
-    () => loadSessions()[0]?.anamnesis || createEmptyAnamnesis()
+    () => createEmptyAnamnesis()
   );
   const [draftSensitivity, setDraftSensitivity] = useState<SensitivityReading>(
-    () => loadSessions()[0]?.sensitivity || createDefaultSensitivity()
+    () => createDefaultSensitivity()
   );
-  const [draftAnsaeSheet, setDraftAnsaeSheet] = useState<ClinicalAnsaeRhenSheet>(() => {
-    const first = loadSessions()[0];
-    return first ? getAnsaeDraftForSession(first) : createEmptyClinicalState();
-  });
+  const [draftAnsaeSheet, setDraftAnsaeSheet] = useState<ClinicalAnsaeRhenSheet>(() =>
+    createEmptyClinicalState()
+  );
   const [draftPreviousSession, setDraftPreviousSession] =
-    useState<ClinicalSessionRecord | null>(() => {
-      const first = loadSessions()[0];
-      return first ? getPreviousSessionForPatient(first.anamnesis.id, first.id) : null;
-    });
+    useState<ClinicalSessionRecord | null>(() => null);
   const [draftTherapeutics, setDraftTherapeutics] = useState<SelectedTherapeutics>(() =>
     createEmptyTherapeutics()
   );
   const [draftChartCrystals, setDraftChartCrystals] = useState<Record<string, string>>(
-    () => loadSessions()[0]?.chartCrystals || {}
+    () => ({})
   );
   const [draftEnergeticRemedies, setDraftEnergeticRemedies] = useState<EnergeticRemedyEmission[]>(
-    () => loadSessions()[0]?.energeticRemedies || []
+    () => []
   );
-  const [draftProtocol, setDraftProtocol] = useState<AntiCatharsisProtocol>(() => {
-    const first = loadSessions()[0];
-    return first
-      ? first.protocol
-      : evaluateAntiCatharsis(createEmptyAnamnesis(), createDefaultSensitivity());
-  });
+  const [draftProtocol, setDraftProtocol] = useState<AntiCatharsisProtocol>(() =>
+    evaluateAntiCatharsis(createEmptyAnamnesis(), createDefaultSensitivity())
+  );
   const [draftAiResult, setDraftAiResult] = useState<QuantumGenerationResult | null>(
-    () => loadSessions()[0]?.aiResult || null
+    () => null
   );
-  const [draftIsAnchored, setDraftIsAnchored] = useState<boolean>(
-    () => loadSessions()[0]?.isAnchored ?? false
-  );
-  const [draftSelectedHz, setDraftSelectedHz] = useState<number>(
-    () => loadSessions()[0]?.selectedSolfeggioHz || 432
-  );
-  const [draftFrequencies, setDraftFrequencies] = useState<number[]>(
-    () => loadSessions()[0]?.selectedFrequencies || [432]
-  );
-  const [draftGrabovoiCodes, setDraftGrabovoiCodes] = useState<string[]>(
-    () => loadSessions()[0]?.selectedGrabovoiCodes || []
-  );
+  const [draftIsAnchored, setDraftIsAnchored] = useState<boolean>(() => false);
+  const [draftSelectedHz, setDraftSelectedHz] = useState<number>(() => 432);
+  const [draftFrequencies, setDraftFrequencies] = useState<number[]>(() => [432]);
+  const [draftGrabovoiCodes, setDraftGrabovoiCodes] = useState<string[]>(() => []);
 
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
@@ -2001,7 +1986,7 @@ export default function App() {
             }}
             onGoToDocuments={() => setActiveScreen('documents')}
             onBackToSensitivity={() => setActiveScreen('sensitivity')}
-            sessionStatus={sessions.find((s) => s.id === draftSessionId)?.sessionStatus || 'active'}
+            sessionStatus={sessions.find((s) => s.id === draftSessionId)?.sessionStatus || 'draft'}
             onActivateSession={() => handleActivateSession(draftSessionId)}
             onMoveToDraft={() => handleMoveToDraft(draftSessionId)}
           />
@@ -2023,7 +2008,7 @@ export default function App() {
               if (found) loadSessionIntoDraft(found);
             }}
             onGoToTable={() => setActiveScreen('quantum-table')}
-            sessionStatus={activeDocSession.sessionStatus || 'active'}
+            sessionStatus={activeDocSession.sessionStatus || 'draft'}
             onActivateSession={() => handleActivateSession(activeDocSession.id)}
             onMoveToDraft={() => handleMoveToDraft(activeDocSession.id)}
           />

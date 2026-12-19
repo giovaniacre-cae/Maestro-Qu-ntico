@@ -254,7 +254,7 @@ export interface QuantumRoomSession {
   aiResult: QuantumGenerationResult | null;
   phase: RoomPhase;
   isAnchored: boolean;
-  activatedAt: string; // ISO timestamp of current phase start or wave anchor
+  activatedAt?: string; // ISO timestamp of current phase start or wave anchor
   stage1StartedAt?: string;
   stage2StartedAt?: string;
   restStartedAt?: string;

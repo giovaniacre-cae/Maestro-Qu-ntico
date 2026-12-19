@@ -146,6 +146,18 @@ export interface Translations {
     moveToDraft: string;
     inPreparation: string;
     draftBannerMessage: string;
+    evaluationDraftBanner: string;
+    goToActivation: string;
+    conclusionCardTitle: string;
+    conclusionCardSubtitle: string;
+    activateInQuantumRoom: string;
+    copilotTitle: string;
+    copilotSubtitle: string;
+    copilotPlaceholder: string;
+    sendToCopilot: string;
+    incorporateSuggestion: string;
+    protocolNotesTitle: string;
+    listening: string;
   };
   topnav: {
     manualAndGuide: string;
@@ -316,6 +328,13 @@ export interface Translations {
     statusPending: string;
     statusAssessed: string;
     statusRegistered: string;
+    confirmBalancedBtn: string;
+    inBalanceStatus: string;
+    balancedReportText: string;
+    balancedHint: string;
+    confirmChakrasBalancedBtn: string;
+    chakrasBalancedReportText: string;
+    chakrasBalancedHint: string;
     wellbeingTitle: string;
     wellbeingDesc: string;
     beforeCycleBtn: string;
@@ -654,6 +673,18 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       moveToDraft: '⏸️ Mover para Rascunho',
       inPreparation: 'Em Preparação (Rascunhos)',
       draftBannerMessage: 'Este atendimento está em modo Rascunho (Em Preparação) e ainda não iniciou o cronômetro na Sala Ativa.',
+      evaluationDraftBanner: '⚠️ Em avaliação (Rascunho) — Aguardando ativação manual do terapeuta.',
+      goToActivation: 'Ir para ativação ↓',
+      conclusionCardTitle: 'Concluir Avaliação e Ativar Ressonância',
+      conclusionCardSubtitle: '"Após pendular todos os gráficos e complementar com os biômetros do Dock, ative o tratamento na Sala Quântica."',
+      activateInQuantumRoom: '▶️ Ativar na Sala Quântica (Iniciar Ressonância)',
+      copilotTitle: 'Copiloto IA & Deliberação Clínica (Pré-Ativação)',
+      copilotSubtitle: 'Chat de supervisão clínica e refinamento vibracional com IA após a pendulação.',
+      copilotPlaceholder: 'Digite sua observação da pendulação ou fale ao microfone (ex.: Pensei em ajustar a proteção áurica...)',
+      sendToCopilot: 'Enviar ao Copiloto',
+      incorporateSuggestion: '+ Incorporar sugestão às notas do protocolo',
+      protocolNotesTitle: 'Notas e Ajustes Clínicos do Protocolo',
+      listening: 'Ouvindo... Fale sua observação para o Copiloto.',
       report: 'Relato',
       withdrawnPlates: 'Placas retiradas / concluídas',
       withdrawnOn: 'retirada em',
@@ -844,6 +875,13 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       statusPending: 'Pendente',
       statusAssessed: 'Aferido',
       statusRegistered: 'Registrado',
+      confirmBalancedBtn: '✓ Confirmar Corpos em Equilíbrio (0%)',
+      inBalanceStatus: '✓ Em Equilíbrio',
+      balancedReportText: 'Corpos Sutis aferidos em equilíbrio (0% de desequilíbrio / sem chakras afetados).',
+      balancedHint: 'Indique se os corpos sutis encontram-se plenamente equilibrados (0%) ou ajuste individualmente abaixo.',
+      confirmChakrasBalancedBtn: '✓ Confirmar Chakras e Glândulas Endócrinas Correspondentes em Equilíbrio (0%)',
+      chakrasBalancedReportText: 'Chakras e Glândulas Endócrinas Correspondentes aferidos em equilíbrio (0% de desequilíbrio).',
+      chakrasBalancedHint: 'Indique se os chakras e glândulas endócrinas correspondentes encontram-se plenamente equilibrados (0%) ou ajuste individualmente abaixo.',
       wellbeingTitle: 'Percepção de Bem-Estar do Consulente (0 a 10)',
       wellbeingDesc: 'Registre como o consulente percebe o próprio estado físico, emocional e vital para compor a Linha do Tempo Evolutiva no prontuário.',
       beforeCycleBtn: 'Antes do Ciclo',
@@ -1201,6 +1239,18 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       moveToDraft: '⏸️ Move to Draft',
       inPreparation: 'In Preparation (Drafts)',
       draftBannerMessage: 'This consultation is in Draft mode (In Preparation) and has not started the resonance timer in the Active Room yet.',
+      evaluationDraftBanner: '⚠️ Under evaluation (Draft) — Waiting for therapist manual activation.',
+      goToActivation: 'Go to activation ↓',
+      conclusionCardTitle: 'Complete Evaluation & Activate Resonance',
+      conclusionCardSubtitle: '"After pendulating all charts and completing with Dock biometers, activate the treatment in the Quantum Room."',
+      activateInQuantumRoom: '▶️ Activate in Quantum Room (Start Resonance)',
+      copilotTitle: 'AI Copilot & Clinical Deliberation (Pre-Activation)',
+      copilotSubtitle: 'Clinical supervision chat and vibrational refinement with AI after dowsing.',
+      copilotPlaceholder: 'Type your dowsing observation or speak into the mic (e.g., I thought of adjusting auric protection...)',
+      sendToCopilot: 'Send to Copilot',
+      incorporateSuggestion: '+ Incorporate suggestion into protocol notes',
+      protocolNotesTitle: 'Protocol Clinical Notes & Adjustments',
+      listening: 'Listening... Speak your observation for the Copilot.',
       report: 'Report',
       withdrawnPlates: 'Withdrawn / completed plates',
       withdrawnOn: 'withdrawn on',
@@ -1391,6 +1441,13 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       statusPending: 'Pending',
       statusAssessed: 'Assessed',
       statusRegistered: 'Registered',
+      confirmBalancedBtn: 'Confirm Bodies in Balance (0%)',
+      inBalanceStatus: '✓ In Balance',
+      balancedReportText: 'Subtle bodies assessed in balance (0% imbalance / no affected chakras).',
+      balancedHint: 'Indicate if subtle bodies are fully balanced (0%) or adjust individually below.',
+      confirmChakrasBalancedBtn: '✓ Confirm Corresponding Chakras & Endocrine Glands in Balance (0%)',
+      chakrasBalancedReportText: 'Corresponding Chakras & Endocrine Glands assessed in balance (0% imbalance).',
+      chakrasBalancedHint: 'Indicate if corresponding chakras and endocrine glands are fully balanced (0%) or adjust individually below.',
       wellbeingTitle: 'Client Well-being Perception (0 to 10)',
       wellbeingDesc: 'Record how the client perceives their own physical, emotional and vital state to compose the Evolutionary Timeline in the record.',
       beforeCycleBtn: 'Before Cycle',
@@ -1748,6 +1805,18 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       moveToDraft: '⏸️ Mover a Borrador',
       inPreparation: 'En Preparación (Borradores)',
       draftBannerMessage: 'Esta consulta está en modo Borrador (En Preparación) y aún no ha iniciado el temporizador en la Sala Activa.',
+      evaluationDraftBanner: '⚠️ En evaluación (Borrador) — Esperando activación manual del terapeuta.',
+      goToActivation: 'Ir a activación ↓',
+      conclusionCardTitle: 'Completar Evaluación y Activar Resonancia',
+      conclusionCardSubtitle: '"Después de pendular todos los gráficos y complementar con los biómetros del Dock, active el tratamiento en la Sala Cuántica."',
+      activateInQuantumRoom: '▶️ Activar en Sala Cuántica (Iniciar Resonancia)',
+      copilotTitle: 'Copiloto IA & Deliberación Clínica (Pré-Activación)',
+      copilotSubtitle: 'Chat de supervisión clínica y refinamiento vibracional con IA tras la radiestesia.',
+      copilotPlaceholder: 'Escribe tu observación de radiestesia o habla por el micrófono (ej.: Pensé en ajustar la protección áurica...)',
+      sendToCopilot: 'Enviar al Copiloto',
+      incorporateSuggestion: '+ Incorporar sugerencia a las notas del protocolo',
+      protocolNotesTitle: 'Notas y Ajustes Clínicos del Protocolo',
+      listening: 'Escuchando... Habla tu observación para el Copiloto.',
       report: 'Relato',
       withdrawnPlates: 'Placas retiradas / concluidas',
       withdrawnOn: 'retirada en',
@@ -1938,6 +2007,13 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       statusPending: 'Pendiente',
       statusAssessed: 'Evaluado',
       statusRegistered: 'Registrado',
+      confirmBalancedBtn: 'Confirmar Cuerpos en Equilibrio (0%)',
+      inBalanceStatus: '✓ En Equilibrio',
+      balancedReportText: 'Cuerpos sutiles evaluados en equilibrio (0% de desequilibrio / sin chakras afectados).',
+      balancedHint: 'Indique si los cuerpos sutiles están plenamente equilibrados (0%) o ajústelos individualmente.',
+      confirmChakrasBalancedBtn: '✓ Confirmar Chakras y Glándulas Endocrinas Correspondientes en Equilibrio (0%)',
+      chakrasBalancedReportText: 'Chakras y Glándulas Endocrinas Correspondientes evaluados en equilibrio (0% de desequilibrio).',
+      chakrasBalancedHint: 'Indique si los chakras y glándulas endocrinas correspondientes se encuentran plenamente equilibrados (0%) o ajuste individualmente abajo.',
       wellbeingTitle: 'Percepción de Bienestar del Consulente (0 a 10)',
       wellbeingDesc: 'Registre cómo el consulente percibe su propio estado físico, emocional y vital para componer la Línea de Tiempo Evolutiva en el historial.',
       beforeCycleBtn: 'Antes del Ciclo',

@@ -818,6 +818,94 @@ Retorne um JSON contendo estritamente as seguintes chaves:
     }
   });
 
+  // Copiloto IA de Deliberação Clínica (Pré-Ativação - Mesa Radiônica)
+  app.post('/api/mesa/copilot', async (req: Request, res: Response) => {
+    try {
+      const { anamnesis, sensitivity, protocol, chatHistory, userMessage } = req.body;
+      if (!userMessage || typeof userMessage !== 'string' || !userMessage.trim()) {
+        res.status(400).json({ error: 'Mensagem vazia ou inválida.' });
+        return;
+      }
+
+      const ai = getGeminiClient();
+      const contextSummary = `
+Contexto do Consulente / Atendimento:
+- Tipo: ${anamnesis?.interagentType || 'humano'}
+- Nome: ${anamnesis?.patientName || 'Não informado'}
+- Foco Principal: ${anamnesis?.suggestedFocus || anamnesis?.mainComplaint || 'Não informado'}
+- Resumo Anamnese: ${anamnesis?.clinicalHistory || ''} ${anamnesis?.emotionalSymptoms || ''}
+
+Resultados da Etapa Clínica 02 (Dowsing / Biômetros):
+- Bovis: ${sensitivity?.bovisScale?.value || 0} Å (${sensitivity?.bovisScale?.classification || 'Neutro'})
+- Hawkins: Nível ${sensitivity?.hawkinsScale?.level || 200} (${sensitivity?.hawkinsScale?.emotion || ''})
+- Proteção Áurica: ${sensitivity?.auricProtection?.status || 'Não aferido'} (${sensitivity?.auricProtection?.percentage || 0}%)
+- Corpos Sutis: Mental ${sensitivity?.subtleBodies?.mental || 0}%, Emocional ${sensitivity?.subtleBodies?.emotional || 0}%, Etérico ${sensitivity?.subtleBodies?.vital || 0}%, Físico ${sensitivity?.subtleBodies?.physical || 0}% (Equilíbrio confirmado: ${sensitivity?.subtleBodiesBalancedConfirmed ? 'Sim' : 'Não'})
+- Chakras & Glândulas Endócrinas: ${sensitivity?.chakrasBalancedConfirmed ? 'Equilíbrio confirmado (0% de desequilíbrio)' : 'Aferição individual / Alertas'}
+- Sistemas ANSAE em Alerta / Órgãos: ${(sensitivity?.highlightedOrgansAndChakras || []).join(', ')}
+
+Mesa Radiônica & Gráficos Selecionados (Etapa 03):
+- Mesa Indicada: ${protocol?.boardName || 'Padrão'}
+- Gráficos Etapa 1: ${(protocol?.stage1?.geometries || []).map((g: any) => g.name).join(', ')}
+- Gráficos Etapa 2: ${(protocol?.stage2?.geometries || []).map((g: any) => g.name).join(', ')}
+- Frequências Solfeggio / Graus: ${(protocol?.frequencies || []).join('Hz, ')}Hz
+`;
+
+      const prompt = `
+Você é o Copiloto IA de Deliberação Clínica e Supervisão Vibracional do sistema "Maestro Quântico v2.0" (conduzido pelo terapeuta mestre Giovani Caetano).
+Após a pendulação e avaliação clínica completa do consulente, o terapeuta está dialogando com você para refinar o protocolo antes de ativar a ressonância na Sala Quântica.
+
+${contextSummary}
+
+HISTÓRICO DA CONVERSA:
+${(chatHistory || []).map((m: any) => `${m.role === 'user' ? 'Terapeuta' : 'IA'}: ${m.content}`).join('\n')}
+
+NOVA MENSAGEM DO TERAPEUTA:
+"${userMessage}"
+
+DIRETRIZES DE RESPOSTA:
+1. Atue como conselheiro e copiloto sutil/vibracional, respeitando a soberania e a intuição do terapeuta.
+2. Forneça considerações práticas, sugerindo eventuais ajustes de gráficos radiônicos, frequências Hz, cristais, tempos de emissão ou refinamento do comando cinético.
+3. Utilize estritamente linguagem vibracional, radiestésica e bioenergética — NUNCA emita diagnósticos médicos, CID-11 ou DSM-5-TR.
+4. Mantenha tom acolhedor, profissional, objetivo e em português brasileiro culto.
+5. Retorne a resposta em formato JSON contendo:
+   - "response": Texto da resposta orientativa ao terapeuta.
+   - "suggestedAction": Uma sugestão de nota, ajuste ou comando refinado opcional para o protocolo (ou string vazia "").
+`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-flash-latest',
+        contents: prompt,
+        config: {
+          thinkingConfig: { thinkingBudget: 0 },
+          systemInstruction: 'Você é um copiloto especialista em supervisão de Mesa Radiônica e terapias vibracionais.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              response: { type: Type.STRING },
+              suggestedAction: { type: Type.STRING },
+            },
+            required: ['response', 'suggestedAction'],
+          },
+        },
+      });
+
+      const rawText = (response?.text ?? '').trim();
+      if (!rawText) {
+        res.status(502).json({ error: 'Resposta vazia do Copiloto IA.' });
+        return;
+      }
+      const parsed = JSON.parse(rawText);
+      res.json(parsed);
+    } catch (error) {
+      console.error('Erro em /api/mesa/copilot:', error);
+      const msg = error instanceof Error ? error.message : 'Erro interno no Copiloto IA.';
+      res.status(500).json({ error: msg });
+    }
+  });
+
+
+
   const pendingAudioChunks = new Map<
     string,
     { totalChunks: number; chunks: string[]; createdAt: number }

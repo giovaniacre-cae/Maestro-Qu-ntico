@@ -383,6 +383,8 @@ export function normalizeAnsaeSheet(
 
   return {
     ...sheet,
+    subtleBodiesBalancedConfirmed: Boolean(sheet.subtleBodiesBalancedConfirmed),
+    chakrasBalancedConfirmed: Boolean(sheet.chakrasBalancedConfirmed),
     rootProblems: Array.isArray(sheet.rootProblems) ? sheet.rootProblems : [],
     electromagneticFields: Array.isArray(sheet.electromagneticFields) ? sheet.electromagneticFields : DEFAULT_ELECTROMAGNETIC_FIELDS.map((f) => ({ ...f })),
     chakras: Array.isArray(sheet.chakras) ? sheet.chakras : [],
@@ -539,6 +541,8 @@ export function createEmptyClinicalState(
   return {
     rootProblems: [],
     electromagneticFields: DEFAULT_ELECTROMAGNETIC_FIELDS.map((f) => ({ ...f, imbalancePercent: 0 })),
+    subtleBodiesBalancedConfirmed: false,
+    chakrasBalancedConfirmed: false,
     chakras: DEFAULT_ANSAE_CHAKRAS.map((c) => ({
       ...c,
       status: 'Normal',
@@ -724,7 +728,7 @@ export function roomToClinicalRecord(room: QuantumRoomSession): ClinicalSessionR
     aiResult: room.aiResult,
     phase: room.phase,
     isAnchored: room.isAnchored,
-    activatedAt: room.activatedAt,
+    activatedAt: room.activatedAt || room.updatedAt || new Date().toISOString(),
     completedAt: room.phase === 'completed' ? room.updatedAt : undefined,
     selectedSolfeggioHz: room.selectedSolfeggioHz,
     chartCrystals: room.chartCrystals,
@@ -772,7 +776,7 @@ export function loadClinicalDatabase(): MasterClinicalDatabase {
     petAge: r.anamnesis.petAge,
     petEnvironment: r.anamnesis.petEnvironment,
     tutorName: r.anamnesis.tutorName,
-    createdAt: r.activatedAt,
+    createdAt: r.activatedAt || r.updatedAt || new Date().toISOString(),
     notes: r.anamnesis.clinicalNotes,
   }));
   const sessions: ClinicalSessionRecord[] = rooms.map(roomToClinicalRecord);
