@@ -11,6 +11,9 @@ import { MesaQuantica, SelectedTherapeutics } from './components/MesaQuantica';
 import { AddPendulatedChartPayload } from './components/AddPendulatedChartPanel';
 import { SintoniaSensitiva } from './components/SintoniaSensitiva';
 import { TopNav } from './components/TopNav';
+import { AuthUser, AuthGate } from './components/AuthGate';
+import { TrialExpiredModal } from './components/TrialExpiredModal';
+import { SubscriptionState } from './types/subscription';
 import { HelpCenterModal } from './components/HelpCenterModal';
 import { loadSessions, resetToDemoSeeds, saveSessions } from './data/seedSessions';
 import {
@@ -104,8 +107,90 @@ function createEmptyTherapeutics(): SelectedTherapeutics {
   return { florals: [], crystals: [], herbs: [], habits: [] };
 }
 
+const STORAGE_KEY_AUTH_USER = 'maestro_auth_user_v1';
+const STORAGE_KEY_SUB = 'maestro_subscription_v1';
+
+function loadAuthUser(): AuthUser | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_AUTH_USER);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return {
+    id: 'user_demo_123',
+    name: 'Dra. Ana Paula Silva',
+    email: 'terapeuta@maestroquantico.com',
+    createdAt: new Date().toISOString(),
+  };
+}
+
+function loadSubscription(): SubscriptionState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SUB);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  const now = new Date();
+  const trialEnd = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+  return {
+    planId: 'profissional',
+    billingCycle: 'annual',
+    status: 'trialing',
+    trialStartedAt: now.toISOString(),
+    trialEndsAt: trialEnd.toISOString(),
+    currentPeriodEnd: trialEnd.toISOString(),
+    paymentMethod: null,
+    cancelAtPeriodEnd: false,
+    asaasCustomerId: null,
+    asaasSubscriptionId: null,
+  };
+}
+
 export default function App() {
   const { language } = useLanguage();
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => loadAuthUser());
+  const [subscription, setSubscription] = useState<SubscriptionState>(() => loadSubscription());
+
+  const handleAuthenticated = (user: AuthUser, initialSub: SubscriptionState) => {
+    setAuthUser(user);
+    setSubscription(initialSub);
+    try {
+      localStorage.setItem(STORAGE_KEY_AUTH_USER, JSON.stringify(user));
+      localStorage.setItem(STORAGE_KEY_SUB, JSON.stringify(initialSub));
+    } catch {}
+  };
+
+  const handleLogout = () => {
+    setAuthUser(null);
+    try {
+      localStorage.removeItem(STORAGE_KEY_AUTH_USER);
+    } catch {}
+  };
+
+  const handleSubscriptionUpdated = (sub: SubscriptionState) => {
+    setSubscription(sub);
+    try {
+      localStorage.setItem(STORAGE_KEY_SUB, JSON.stringify(sub));
+    } catch {}
+  };
+
+  const isTrialExpired =
+    subscription.status === 'trialing' &&
+    subscription.trialEndsAt &&
+    Date.now() > new Date(subscription.trialEndsAt).getTime();
+
+  if (!authUser) {
+    return <AuthGate onAuthenticated={handleAuthenticated} />;
+  }
+
+  if (isTrialExpired) {
+    return (
+      <TrialExpiredModal
+        subscription={subscription}
+        onSubscriptionUpdated={handleSubscriptionUpdated}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
   const [sessions, setSessions] = useState<QuantumRoomSession[]>(() => loadSessions());
   const [activeScreen, setActiveScreen] = useState<ScreenId>('dashboard');
   const [isExistingRecord, setIsExistingRecord] = useState<boolean>(false);
@@ -1777,6 +1862,9 @@ export default function App() {
         onNavigate={setActiveScreen}
         onNewConsultation={handleNewConsultation}
         onBackupRestored={handleBackupRestored}
+        subscription={subscription}
+        onSubscriptionUpdated={handleSubscriptionUpdated}
+        onLogout={handleLogout}
       />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full overflow-x-hidden py-8">
