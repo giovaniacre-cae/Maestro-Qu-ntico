@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Download, FileText, HeartHandshake, MessageCircle, Radio, RotateCcw, Smartphone } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, FileText, HeartHandshake, MessageCircle, Radio, RotateCcw, Smartphone, TrendingUp } from 'lucide-react';
 import { VibrationalStoryCardModal } from './VibrationalStoryCardModal';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
@@ -546,6 +546,58 @@ export const CentralDocumental: React.FC<CentralDocumentalProps> = ({
                 </table>
               </div>
             </section>
+
+            {/* Avaliação Pós-Tratamento / Comparativo Evolutivo */}
+            {activeSession?.assessments && activeSession.assessments.length > 0 && (
+              <section className="space-y-4 pt-4 border-t border-[#E2E8F0] break-inside-avoid">
+                <h3 className="font-serif text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-1.5 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-[#B45309]" />
+                  <span>Avaliação Pós-Tratamento & Comparativo Evolutivo (Antes × Reavaliações × Depois)</span>
+                </h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs border-collapse border border-[#E2E8F0]">
+                    <thead>
+                      <tr className="bg-[#FAF8F5] text-left text-[#0F172A]">
+                        <th className="p-2.5 border border-[#E2E8F0]">Etapa / Aferição</th>
+                        <th className="p-2.5 border border-[#E2E8F0]">Data / Hora</th>
+                        <th className="p-2.5 border border-[#E2E8F0]">Bovis (Å)</th>
+                        <th className="p-2.5 border border-[#E2E8F0]">Hawkins (Hz)</th>
+                        <th className="p-2.5 border border-[#E2E8F0]">Proteção Áurica</th>
+                        <th className="p-2.5 border border-[#E2E8F0]">Observações Clínicas</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeSession.assessments.map((a, idx) => {
+                        const typeLabel = a.type === 'initial' ? 'Inicial (Antes)' : a.type === 'progress' ? `Reavaliação #${idx}` : 'Pós-Tratamento (Depois)';
+                        const dateStr = new Date(a.createdAt).toLocaleString('pt-BR');
+                        return (
+                          <tr key={a.id || idx}>
+                            <td className="p-2.5 border border-[#E2E8F0] font-semibold text-[#0F172A]">
+                              {typeLabel}
+                            </td>
+                            <td className="p-2.5 border border-[#E2E8F0] font-mono text-slate-600">
+                              {dateStr}
+                            </td>
+                            <td className="p-2.5 border border-[#E2E8F0] font-mono tabular-nums font-bold text-amber-800">
+                              {a.bovis ? `${a.bovis.toLocaleString('pt-BR')} Å` : 'N/A'}
+                            </td>
+                            <td className="p-2.5 border border-[#E2E8F0] font-mono tabular-nums">
+                              {a.hawkins || 'N/A'}
+                            </td>
+                            <td className="p-2.5 border border-[#E2E8F0] font-mono tabular-nums">
+                              {a.auricProtection !== null && a.auricProtection !== undefined ? `${a.auricProtection}%` : 'N/A'}
+                            </td>
+                            <td className="p-2.5 border border-[#E2E8F0] text-slate-700 italic">
+                              {a.clinicalNotes || 'Sem notas'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
 
             {/* 3. Campo Áurico, Cores, Áreas da Vida & Dimensão Espiritual */}
             <section className="space-y-3">

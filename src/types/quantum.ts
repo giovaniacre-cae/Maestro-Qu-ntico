@@ -84,6 +84,8 @@ export interface SensitivityReading {
   interferenceTypes: string[];
   chakras: ChakraReading[];
   organicSystems: OrganicSystemStatus[];
+  subtleBodiesBalancedConfirmed?: boolean;
+  chakrasBalancedConfirmed?: boolean;
   clientPerceptionScore?: number; // 0 - 10
   clientPerceptionMoment?: 'antes' | 'pos';
   clientPerceptionNote?: string;
@@ -244,6 +246,19 @@ export interface GeobiologicalSketchData {
   pins: GeobiologicalPin[];
 }
 
+export interface AssessmentSnapshot {
+  id: string;
+  type: 'initial' | 'progress' | 'post_treatment';
+  createdAt: string; // ISO
+  bovis: number | null;
+  hawkins: string | null;
+  auricProtection: number | null;
+  subtleBodiesBalancedConfirmed?: boolean;
+  chakrasBalancedConfirmed?: boolean;
+  clinicalNotes: string;
+  summarySnapshot?: string;
+}
+
 export interface QuantumRoomSession {
   id: string;
   sessionStatus?: 'draft' | 'evaluating' | 'ready' | 'active' | 'completed';
@@ -270,5 +285,6 @@ export interface QuantumRoomSession {
   finalSensitivity?: SensitivityReading;
   finalCompletedAt?: string;
   geobiologicalSketch?: GeobiologicalSketchData;
+  assessments?: AssessmentSnapshot[];
   updatedAt: string;
 }

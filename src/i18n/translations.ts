@@ -158,6 +158,11 @@ export interface Translations {
     incorporateSuggestion: string;
     protocolNotesTitle: string;
     listening: string;
+    registerReassessment: string;
+    postTreatmentEvaluation: string;
+    evolutionTimeline: string;
+    saveAssessment: string;
+    saveAndCompleteTreatment: string;
   };
   topnav: {
     manualAndGuide: string;
@@ -685,6 +690,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       incorporateSuggestion: '+ Incorporar sugestão às notas do protocolo',
       protocolNotesTitle: 'Notas e Ajustes Clínicos do Protocolo',
       listening: 'Ouvindo... Fale sua observação para o Copiloto.',
+      registerReassessment: '📊 Registrar Reavaliação',
+      postTreatmentEvaluation: '🏁 Avaliação Pós-Tratamento',
+      evolutionTimeline: 'Evolução & Histórico de Aferições',
+      saveAssessment: 'Salvar Aferição Evolutiva',
+      saveAndCompleteTreatment: 'Salvar & Concluir Tratamento',
       report: 'Relato',
       withdrawnPlates: 'Placas retiradas / concluídas',
       withdrawnOn: 'retirada em',
@@ -1251,6 +1261,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       incorporateSuggestion: '+ Incorporate suggestion into protocol notes',
       protocolNotesTitle: 'Protocol Clinical Notes & Adjustments',
       listening: 'Listening... Speak your observation for the Copilot.',
+      registerReassessment: '📊 Register Reassessment',
+      postTreatmentEvaluation: '🏁 Post-Treatment Evaluation',
+      evolutionTimeline: 'Evolution & Assessment History',
+      saveAssessment: 'Save Evolutionary Assessment',
+      saveAndCompleteTreatment: 'Save & Complete Treatment',
       report: 'Report',
       withdrawnPlates: 'Withdrawn / completed plates',
       withdrawnOn: 'withdrawn on',
@@ -1817,6 +1832,11 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       incorporateSuggestion: '+ Incorporar sugerencia a las notas del protocolo',
       protocolNotesTitle: 'Notas y Ajustes Clínicos del Protocolo',
       listening: 'Escuchando... Habla tu observación para el Copiloto.',
+      registerReassessment: '📊 Registrar Reevaluación',
+      postTreatmentEvaluation: '🏁 Evaluación Post-Tratamiento',
+      evolutionTimeline: 'Evolución e Historial de Evaluaciones',
+      saveAssessment: 'Guardar Evaluación Evolutiva',
+      saveAndCompleteTreatment: 'Guardar y Concluir Tratamiento',
       report: 'Relato',
       withdrawnPlates: 'Placas retiradas / concluidas',
       withdrawnOn: 'retirada en',

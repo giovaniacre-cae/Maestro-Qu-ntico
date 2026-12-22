@@ -11,6 +11,35 @@ import {
   X,
 } from 'lucide-react';
 import { QuantumRoomSession, ScreenId } from '../types/quantum';
+import { SubscriptionState } from '../types/subscription';
+
+const STORAGE_KEY_SUB = 'maestro_subscription_v1';
+function loadSubscription(): SubscriptionState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SUB);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  const now = new Date();
+  const trialEnd = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+  return {
+    planId: 'profissional',
+    billingCycle: 'annual',
+    status: 'trialing',
+    trialStartedAt: now.toISOString(),
+    trialEndsAt: trialEnd.toISOString(),
+    currentPeriodEnd: trialEnd.toISOString(),
+    paymentMethod: 'CREDIT_CARD',
+    cancelAtPeriodEnd: false,
+    asaasCustomerId: null,
+    asaasSubscriptionId: null,
+  };
+}
+
+function saveSubscription(sub: SubscriptionState) {
+  try {
+    localStorage.setItem(STORAGE_KEY_SUB, JSON.stringify(sub));
+  } catch {}
+}
 import {
   BACKUP_RESTORED_EVENT,
   BackupRestoreMode,
@@ -55,7 +84,15 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [activeEmissions, setActiveEmissions] = useState<ActiveEmissionRecord[]>(() => loadActiveEmissions());
   const [isMultiEmissionOpen, setIsMultiEmissionOpen] = useState(false);
   const [isPlansModalOpen, setIsPlansModalOpen] = useState(false);
-  const [currentPlan, setCurrentPlan] = useState<string>('professional');
+  
+  const [subscription, setSubscription] = useState<SubscriptionState>(() => loadSubscription());
+  const [currentPlan, setCurrentPlan] = useState<string>(() => subscription.planId);
+
+  const handleSubscriptionUpdated = (sub: SubscriptionState) => {
+    setSubscription(sub);
+    saveSubscription(sub);
+    setCurrentPlan(sub.planId);
+  };
 
   const hasPendingTransition = useMemo(() => {
     return activeEmissions.some((rec) => {
@@ -506,7 +543,8 @@ export const TopNav: React.FC<TopNavProps> = ({
         isOpen={isPlansModalOpen}
         onClose={() => setIsPlansModalOpen(false)}
         currentPlan={currentPlan}
-        onSelectPlan={(planId) => setCurrentPlan(planId)}
+        subscription={subscription}
+        onSubscriptionUpdated={handleSubscriptionUpdated}
       />
     </>
   );

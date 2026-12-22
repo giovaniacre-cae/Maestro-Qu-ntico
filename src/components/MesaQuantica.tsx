@@ -51,6 +51,7 @@ import {
 } from '../types/clinical';
 import {
   AntiCatharsisProtocol,
+  AssessmentSnapshot,
   ChartDurationUnit,
   EnergeticRemedyEmission,
   PatientAnamnesis,
@@ -168,6 +169,8 @@ interface MesaQuanticaProps {
   sessionStatus?: 'draft' | 'evaluating' | 'ready' | 'active' | 'completed';
   onActivateSession?: () => void;
   onMoveToDraft?: () => void;
+  assessments?: AssessmentSnapshot[];
+  onAddAssessment?: (payload: Omit<AssessmentSnapshot, 'id' | 'createdAt'>, isCompleted: boolean) => void;
 }
 
 const SOLFEGGIO_OPTIONS = [
@@ -223,9 +226,18 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   sessionStatus,
   onActivateSession,
   onMoveToDraft,
+  assessments = [],
+  onAddAssessment,
 }) => {
   const { language, t } = useLanguage();
   const activationCardRef = useRef<HTMLDivElement>(null);
+  const [activeAssessmentType, setActiveAssessmentType] = useState<'progress' | 'post_treatment' | null>(null);
+  const [modalBovis, setModalBovis] = useState<number>(sensitivity.bovis || 8000);
+  const [modalHawkins, setModalHawkins] = useState<string>(String(sensitivity.hawkins || 350));
+  const [modalAuricProtection, setModalAuricProtection] = useState<number>(sensitivity.auricProtection || 85);
+  const [modalSubtleBodiesBalanced, setModalSubtleBodiesBalanced] = useState<boolean>(false);
+  const [modalChakrasBalanced, setModalChakrasBalanced] = useState<boolean>(false);
+  const [modalNotes, setModalNotes] = useState<string>('');
   const [selectedKitIdsForMulti, setSelectedKitIdsForMulti] = useState<string[]>([]);
   const [appliedKitIds, setAppliedKitIds] = useState<string[]>([]);
   const [kitAddedMessage, setKitAddedMessage] = useState<string | null>(null);
@@ -1257,18 +1269,34 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           </button>
         </div>
       ) : (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-3 text-emerald-900 text-xs font-medium">
+        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-emerald-900 text-xs font-medium">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>Atendimento ativo na Sala Quântica com ressonância em andamento.</span>
           </div>
-          <button
-            type="button"
-            onClick={onMoveToDraft}
-            className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
-          >
-            ⏸ Mover para Rascunho
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveAssessmentType('progress')}
+              className="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-white border border-indigo-300 rounded-lg hover:bg-indigo-50 transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 shadow-xs"
+            >
+              {t.dashboard.registerReassessment}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveAssessmentType('post_treatment')}
+              className="px-3 py-1.5 text-xs font-semibold text-emerald-800 bg-white border border-emerald-300 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 shadow-xs"
+            >
+              {t.dashboard.postTreatmentEvaluation}
+            </button>
+            <button
+              type="button"
+              onClick={onMoveToDraft}
+              className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+            >
+              ⏸ {t.dashboard.moveToDraft}
+            </button>
+          </div>
         </div>
       )}
 
@@ -3408,6 +3436,192 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           </div>
         )}
       </div>
+
+      {/* Evolução & Histórico de Aferições */}
+      {assessments && assessments.length > 0 && (
+        <div className="bg-white border-2 border-amber-200/80 rounded-2xl shadow-xl overflow-hidden my-8 p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div className="flex items-center gap-2.5">
+              <TrendingUp className="w-5 h-5 text-amber-600" />
+              <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900">
+                {t.dashboard.evolutionTimeline}
+              </h3>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+              {assessments.length} registro(s)
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {assessments.map((a, idx) => {
+              const typeTitle = a.type === 'initial' ? '1. Avaliação Inicial (Antes)' : a.type === 'progress' ? `Reavaliação #${idx}` : 'Avaliação Pós-Tratamento (Depois)';
+              return (
+                <div key={a.id || idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                  <div className="flex items-center justify-between text-xs font-semibold text-amber-900">
+                    <span>{typeTitle}</span>
+                    <span className="text-[10px] text-slate-500 font-mono">{new Date(a.createdAt).toLocaleDateString('pt-BR')}</span>
+                  </div>
+                  <div className="text-xs space-y-1 text-slate-700 font-mono">
+                    <div>Bovis: <strong className="text-slate-900">{a.bovis ? `${a.bovis.toLocaleString('pt-BR')} Å` : 'N/A'}</strong></div>
+                    <div>Hawkins: <strong className="text-slate-900">{a.hawkins || 'N/A'}</strong></div>
+                    <div>Proteção Áurica: <strong className="text-slate-900">{a.auricProtection !== null && a.auricProtection !== undefined ? `${a.auricProtection}%` : 'N/A'}</strong></div>
+                  </div>
+                  {a.clinicalNotes && (
+                    <p className="text-xs text-slate-600 italic border-t border-slate-200 pt-1.5">
+                      &ldquo;{a.clinicalNotes}&rdquo;
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {assessments.length >= 2 && (() => {
+            const initial = assessments[0];
+            const latest = assessments[assessments.length - 1];
+            const bovisDiff = (latest.bovis || 0) - (initial.bovis || 0);
+            const auricDiff = (latest.auricProtection || 0) - (initial.auricProtection || 0);
+            return (
+              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-emerald-900">
+                <div className="font-semibold flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Comparativo Evolutivo (Inicial → Mais Recente):</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-4 font-mono">
+                  {initial.bovis && latest.bovis && (
+                    <div>Bovis: {initial.bovis.toLocaleString('pt-BR')} Å → {latest.bovis.toLocaleString('pt-BR')} Å <span className={bovisDiff >= 0 ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}>({bovisDiff >= 0 ? `+${bovisDiff.toLocaleString('pt-BR')}` : bovisDiff.toLocaleString('pt-BR')} Å)</span></div>
+                  )}
+                  {initial.auricProtection !== undefined && latest.auricProtection !== undefined && (
+                    <div>Aura: {initial.auricProtection}% → {latest.auricProtection}% <span className={auricDiff >= 0 ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}>({auricDiff >= 0 ? `+${auricDiff}%` : `${auricDiff}%`})</span></div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* Assessment Modal */}
+      {activeAssessmentType && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 space-y-5 animate-fadeIn">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className="font-serif text-lg font-bold text-slate-900">
+                {activeAssessmentType === 'progress' ? t.dashboard.registerReassessment : t.dashboard.postTreatmentEvaluation}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActiveAssessmentType(null)}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs sm:text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block font-semibold text-slate-700">Biômetro Bovis (Å)</label>
+                  <input
+                    type="number"
+                    step={100}
+                    value={modalBovis}
+                    onChange={(e) => setModalBovis(Number(e.target.value) || 0)}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-slate-900 bg-white"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block font-semibold text-slate-700">Escala Hawkins (Hz)</label>
+                  <input
+                    type="text"
+                    value={modalHawkins}
+                    onChange={(e) => setModalHawkins(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-slate-900 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block font-semibold text-slate-700">Proteção Áurica (%)</label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={modalAuricProtection}
+                    onChange={(e) => setModalAuricProtection(Number(e.target.value) || 0)}
+                    className="flex-1 clinical-slider"
+                  />
+                  <span className="font-mono font-bold text-slate-900 w-12 text-right">{modalAuricProtection}%</span>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-2 border-t border-slate-200">
+                <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={modalSubtleBodiesBalanced}
+                    onChange={(e) => setModalSubtleBodiesBalanced(e.target.checked)}
+                    className="w-4 h-4 accent-indigo-600 rounded"
+                  />
+                  <span>Confirmar Corpos Sutis em Equilíbrio (0%)</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={modalChakrasBalanced}
+                    onChange={(e) => setModalChakrasBalanced(e.target.checked)}
+                    className="w-4 h-4 accent-indigo-600 rounded"
+                  />
+                  <span>Confirmar Chakras & Glândulas em Equilíbrio (0%)</span>
+                </label>
+              </div>
+
+              <div className="space-y-1.5 pt-2">
+                <label className="block font-semibold text-slate-700">Observações Clínicas</label>
+                <textarea
+                  rows={3}
+                  value={modalNotes}
+                  onChange={(e) => setModalNotes(e.target.value)}
+                  placeholder="Relate as percepções da nova pendulação, resposta ao tratamento ou ajustes..."
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-900 bg-white"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={() => setActiveAssessmentType(null)}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onAddAssessment?.({
+                    type: activeAssessmentType,
+                    bovis: modalBovis,
+                    hawkins: modalHawkins,
+                    auricProtection: modalAuricProtection,
+                    subtleBodiesBalancedConfirmed: modalSubtleBodiesBalanced,
+                    chakrasBalancedConfirmed: modalChakrasBalanced,
+                    clinicalNotes: modalNotes,
+                  }, activeAssessmentType === 'post_treatment');
+                  setActiveAssessmentType(null);
+                }}
+                className={`px-5 py-2 text-xs font-semibold text-white rounded-xl shadow-md transition-all cursor-pointer ${
+                  activeAssessmentType === 'post_treatment' ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-indigo-600 hover:bg-indigo-700'
+                }`}
+              >
+                {activeAssessmentType === 'post_treatment' ? t.dashboard.saveAndCompleteTreatment : t.dashboard.saveAssessment}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {sessionStatus !== 'active' && (
         <div ref={activationCardRef} className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300/60 rounded-2xl p-6 sm:p-8 shadow-lg text-center space-y-4 my-8">

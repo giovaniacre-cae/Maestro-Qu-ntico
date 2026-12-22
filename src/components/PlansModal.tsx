@@ -1,31 +1,45 @@
 import React, { useState } from 'react';
-import { Check, Crown, Sparkles, ShieldCheck, Zap, X } from 'lucide-react';
+import { Check, Crown, Sparkles, ShieldCheck, Zap, X, Clock } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { BillingCycle, PlanId, SubscriptionState } from '../types/subscription';
+import { SubscriptionCheckoutModal } from './SubscriptionCheckoutModal';
+import { SubscriptionManagementCard } from './SubscriptionManagementCard';
 
 interface PlansModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentPlan: string;
-  onSelectPlan: (planId: string) => void;
+  subscription: SubscriptionState;
+  onSubscriptionUpdated: (sub: SubscriptionState) => void;
 }
 
 export const PlansModal: React.FC<PlansModalProps> = ({
   isOpen,
   onClose,
   currentPlan,
-  onSelectPlan,
+  subscription,
+  onSubscriptionUpdated,
 }) => {
-  const { language, t } = useLanguage();
-  const [billingInterval, setBillingInterval] = useState<'monthly' | 'annual'>('annual');
+  const { language } = useLanguage();
+  const [billingInterval, setBillingInterval] = useState<BillingCycle>('annual');
+  const [checkoutPlanId, setCheckoutPlanId] = useState<PlanId | null>(null);
 
   if (!isOpen) return null;
 
   const currencySymbol = language === 'en' ? '$' : language === 'es' ? '€' : 'R$';
   const intervalLabel = language === 'en' ? (billingInterval === 'annual' ? '/mo (billed annually)' : '/month') : language === 'es' ? (billingInterval === 'annual' ? '/mes (facturado anual)' : '/mes') : billingInterval === 'annual' ? '/mês (cobrado anualmente)' : '/mês';
 
-  const plans = [
+  const plans: Array<{
+    id: PlanId;
+    name: string;
+    price: string;
+    desc: string;
+    badge: string | null;
+    features: string[];
+    cta: string;
+  }> = [
     {
-      id: 'essential',
+      id: 'essencial',
       name: language === 'en' ? 'Essential Plan' : language === 'es' ? 'Plan Esencial' : 'Plano Essencial',
       price: billingInterval === 'annual' ? (language === 'en' ? '19' : language === 'es' ? '17' : '79') : (language === 'en' ? '29' : language === 'es' ? '25' : '97'),
       desc: language === 'en' ? 'For independent therapists starting in quantum radionics.' : language === 'es' ? 'Para terapeutas independientes que inician en radiónica.' : 'Para terapeutas independentes iniciando na radiestesia quântica.',
@@ -37,13 +51,13 @@ export const PlansModal: React.FC<PlansModalProps> = ({
         language === 'en' ? 'Library of 61 Radionic Charts' : language === 'es' ? 'Biblioteca de 61 Gráficos Radiónicos' : 'Biblioteca de 61 Gráficos Radiônicos',
         language === 'en' ? 'Local backup and PDF export' : language === 'es' ? 'Respaldo local y exportación PDF' : 'Backup local e exportação em PDF',
       ],
-      cta: language === 'en' ? 'Choose Essential' : language === 'es' ? 'Elegir Esencial' : 'Selecionar Essencial',
+      cta: language === 'en' ? 'Start 14-Day Free Trial' : language === 'es' ? 'Iniciar Prueba Gratuita de 14 Días' : 'Iniciar Teste Grátis de 14 Dias',
     },
     {
-      id: 'professional',
+      id: 'profissional',
       name: language === 'en' ? 'Professional Plan' : language === 'es' ? 'Plan Profesional' : 'Plano Profissional',
       price: billingInterval === 'annual' ? (language === 'en' ? '39' : language === 'es' ? '35' : '159') : (language === 'en' ? '59' : language === 'es' ? '49' : '197'),
-      desc: language === 'en' ? 'Complete clinical suite with AI Copilot & Active Quantum Emitter.' : language === 'es' ? 'Suite clínica completa con Copiloto IA y Emisor Activo.' : 'Suite clínica completa com Copiloto IA de Escuta Ativa e Emissor Quântico.',
+      desc: language === 'en' ? 'Complete clinical suite with AI Copilot & Active Quantum Emitter.' : language === 'es' ? 'Suite clínica completa con Copiloto IA y Emisor Activo.' : 'Suite clínica completa com Copiloto IA de Escuta Ativa & Emissor Quântico.',
       badge: language === 'en' ? 'Most Popular' : language === 'es' ? 'Más Popular' : 'Mais Popular',
       features: [
         language === 'en' ? 'Unlimited active quantum rooms' : language === 'es' ? 'Salas cuánticas ilimitadas' : 'Salas quânticas ilimitadas',
@@ -53,10 +67,10 @@ export const PlansModal: React.FC<PlansModalProps> = ({
         language === 'en' ? 'Google Calendar & .ics Sync' : language === 'es' ? 'Sincronización Google Calendar y .ics' : 'Sincronização com Google Calendar & .ics',
         language === 'en' ? 'Clinic branding on reports' : language === 'es' ? 'Marca de clínica en reportes' : 'Relatórios com logo da clínica',
       ],
-      cta: language === 'en' ? 'Choose Professional' : language === 'es' ? 'Elegir Profesional' : 'Selecionar Profissional',
+      cta: language === 'en' ? 'Start 14-Day Free Trial' : language === 'es' ? 'Iniciar Prueba Gratuita de 14 Días' : 'Iniciar Teste Grátis de 14 Dias',
     },
     {
-      id: 'master',
+      id: 'clinica',
       name: language === 'en' ? 'Master / Enterprise Plan' : language === 'es' ? 'Plan Master / Empresa' : 'Plano Master / Clínica & Empresarial',
       price: billingInterval === 'annual' ? (language === 'en' ? '69' : language === 'es' ? '59' : '279') : (language === 'en' ? '99' : language === 'es' ? '89' : '347'),
       desc: language === 'en' ? 'Full corporate module, multi-language & advanced clinic records.' : language === 'es' ? 'Módulo corporativo completo, multi-idioma y registros avanzados.' : 'Módulo corporativo completo, multi-idioma (PT/EN/ES) e diário clínico.',
@@ -68,9 +82,35 @@ export const PlansModal: React.FC<PlansModalProps> = ({
         language === 'en' ? 'Clinical Diary & Dreams AI Analysis' : language === 'es' ? 'Diario clínico y análisis de sueños IA' : 'Diário Clínico & Sonhos com IA',
         language === 'en' ? 'Priority VIP Support' : language === 'es' ? 'Soporte VIP prioritario' : 'Suporte VIP Prioritário',
       ],
-      cta: language === 'en' ? 'Choose Master' : language === 'es' ? 'Elegir Master' : 'Selecionar Master',
+      cta: language === 'en' ? 'Start 14-Day Free Trial' : language === 'es' ? 'Iniciar Prueba Gratuita de 14 Días' : 'Iniciar Teste Grátis de 14 Dias',
     },
   ];
+
+  const handleCancelSubscription = () => {
+    const confirmMsg = language === 'en'
+      ? 'Are you sure you want to cancel your subscription? You will not be charged if you cancel during the trial.'
+      : language === 'es'
+      ? '¿Estás seguro de que deseas cancelar tu suscripción? No se te cobrará si cancelas durante la prueba.'
+      : 'Tem certeza que deseja cancelar sua assinatura? Você não será cobrado(a) se cancelar agora durante o período de teste.';
+    
+    if (window.confirm(confirmMsg)) {
+      const updated: SubscriptionState = {
+        ...subscription,
+        status: 'canceled',
+        cancelAtPeriodEnd: true,
+      };
+      onSubscriptionUpdated(updated);
+    }
+  };
+
+  const handleReactivate = () => {
+    const updated: SubscriptionState = {
+      ...subscription,
+      status: 'active',
+      cancelAtPeriodEnd: false,
+    };
+    onSubscriptionUpdated(updated);
+  };
 
   return (
     <div
@@ -88,10 +128,10 @@ export const PlansModal: React.FC<PlansModalProps> = ({
             </span>
             <div>
               <h2 className="font-serif text-xl font-bold text-white">
-                {language === 'en' ? 'Maestro Quantum Subscription Plans' : language === 'es' ? 'Planes de Suscripción Maestro Cuántico' : 'Planos & Assinaturas Maestro Quântico'}
+                {language === 'en' ? 'Maestro Quantum Subscription & Asaas Plans' : language === 'es' ? 'Planes de Suscripción y Asaas Maestro Cuántico' : 'Planos & Assinaturas Maestro Quântico'}
               </h2>
               <p className="text-xs text-[#F59E0B] font-mono">
-                {language === 'en' ? 'Unlock the complete professional suite for radionic therapy' : language === 'es' ? 'Desbloquee la suite profesional completa para terapia radiónica' : 'Desbloqueie a suíte profissional completa para terapia radiônica e quântica'}
+                {language === 'en' ? '14-day free trial on all plans — no commitment' : language === 'es' ? '14 días de prueba gratuita en todos los planes' : '14 dias de teste grátis em todos os planos · Cancele quando quiser'}
               </p>
             </div>
           </div>
@@ -107,6 +147,16 @@ export const PlansModal: React.FC<PlansModalProps> = ({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-8 bg-[#FAF8F5]">
+          {/* Subscription Management Card (if active/trialing/canceled) */}
+          {subscription.status !== 'none' && (
+            <SubscriptionManagementCard
+              subscription={subscription}
+              onOpenPlans={() => {}}
+              onCancelSubscription={handleCancelSubscription}
+              onReactivateSubscription={handleReactivate}
+            />
+          )}
+
           {/* Billing Switcher */}
           <div className="flex flex-col items-center justify-center space-y-3">
             <div className="inline-flex items-center p-1 bg-white border border-[#CBD5E1] rounded-xl shadow-sm">
@@ -134,13 +184,17 @@ export const PlansModal: React.FC<PlansModalProps> = ({
                 {language === 'en' ? 'Annual (20% OFF)' : language === 'es' ? 'Anual (20% DTO)' : 'Anual (20% OFF)'}
               </button>
             </div>
+            <p className="text-xs text-[#16A34A] font-semibold inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5" />
+              {language === 'en' ? 'Includes 14-day free trial on all plans' : language === 'es' ? 'Incluye 14 días de prueba gratuita' : '✨ Inclui 14 dias de teste grátis em qualquer plano selecionado'}
+            </p>
           </div>
 
           {/* Plans Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {plans.map((plan) => {
-              const isCurrent = currentPlan === plan.id;
-              const isPopular = plan.id === 'professional';
+              const isCurrent = subscription.planId === plan.id && subscription.status !== 'canceled';
+              const isPopular = plan.id === 'profissional';
 
               return (
                 <div
@@ -183,10 +237,7 @@ export const PlansModal: React.FC<PlansModalProps> = ({
                   <div className="pt-6 mt-6 border-t border-[#E2E8F0]">
                     <button
                       type="button"
-                      onClick={() => {
-                        onSelectPlan(plan.id);
-                        onClose();
-                      }}
+                      onClick={() => setCheckoutPlanId(plan.id)}
                       className={`w-full py-3 px-4 text-xs font-bold rounded-xl transition-all cursor-pointer inline-flex items-center justify-center gap-2 ${
                         isCurrent
                           ? 'bg-[#16A34A] text-white shadow-sm'
@@ -198,7 +249,7 @@ export const PlansModal: React.FC<PlansModalProps> = ({
                       {isCurrent ? (
                         <>
                           <ShieldCheck className="w-4 h-4 text-white" />
-                          {language === 'en' ? 'Active Plan' : language === 'es' ? 'Plan Activo' : 'Plano Ativo'}
+                          {language === 'en' ? 'Current Plan' : language === 'es' ? 'Plan Actual' : 'Plano Atual'}
                         </>
                       ) : (
                         <>
@@ -212,21 +263,12 @@ export const PlansModal: React.FC<PlansModalProps> = ({
               );
             })}
           </div>
-
-          <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] text-center space-y-1">
-            <p className="text-xs font-semibold text-[#0F172A]">
-              {language === 'en' ? 'Need a Custom Enterprise License for your Clinic Network?' : language === 'es' ? '¿Necesita una licencia corporativa para su red de clínicas?' : 'Precisa de uma Licença Corporativa Customizada para sua Rede de Clínicas?'}
-            </p>
-            <p className="text-xs text-[#64748B]">
-              {language === 'en' ? 'Contact support for multi-therapist cloud sync & white-label portals.' : language === 'es' ? 'Contacte a soporte para sincronización multi-terapeuta.' : 'Entre em contato com o suporte para sincronização multi-terapeuta e portais white-label.'}
-            </p>
-          </div>
         </div>
 
         {/* Footer */}
         <div className="px-6 py-4 bg-[#FAF8F5] border-t border-[#E2E8F0] flex items-center justify-between shrink-0">
           <span className="text-[11px] text-[#64748B]">
-            Maestro Quântico · Gestão de Licenciamento Profissional
+            Maestro Quântico · Cobrança Recorrente Asaas (Cartão, Pix e Boleto)
           </span>
           <button
             type="button"
@@ -237,6 +279,20 @@ export const PlansModal: React.FC<PlansModalProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Checkout Modal */}
+      {checkoutPlanId && (
+        <SubscriptionCheckoutModal
+          isOpen={true}
+          onClose={() => setCheckoutPlanId(null)}
+          selectedPlanId={checkoutPlanId}
+          billingCycle={billingInterval}
+          onSubscriptionUpdated={(sub) => {
+            onSubscriptionUpdated(sub);
+            setCheckoutPlanId(null);
+          }}
+        />
+      )}
     </div>
   );
 };

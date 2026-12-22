@@ -1,5 +1,6 @@
 import {
   AntiCatharsisProtocol,
+  AssessmentSnapshot,
   ChartWithdrawalLogEntry,
   EnergeticRemedyEmission,
   InteragentType,
@@ -821,6 +822,7 @@ export interface ClinicalSessionRecord {
   clientPerceptionScore?: number; // 0 - 10
   clientPerceptionMoment?: 'antes' | 'pos';
   clientPerceptionNote?: string;
+  assessments?: AssessmentSnapshot[];
   updatedAt: string;
 }
 

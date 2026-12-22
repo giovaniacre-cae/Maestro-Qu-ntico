@@ -23,6 +23,7 @@ import {
 import { TherapeuticKit } from './data/therapeuticKits';
 import {
   AntiCatharsisProtocol,
+  AssessmentSnapshot,
   ChartDurationUnit,
   ChartWithdrawalLogEntry,
   EnergeticRemedyEmission,
@@ -62,6 +63,7 @@ import {
   normalizePatientAnamnesis,
   saveAnsaeDraftForSession,
   saveClinicalDatabase,
+  roomToClinicalRecord,
 } from './utils/storage';
 
 function createEmptyAnamnesis(): PatientAnamnesis {
@@ -232,23 +234,76 @@ export default function App() {
 
   const handleActivateSession = useCallback((sessionId: string) => {
     const nowIso = new Date().toISOString();
+    let activatedRoom: QuantumRoomSession | null = null;
     setSessions((prev) =>
-      prev.map((s) =>
-        s.id === sessionId
-          ? { ...s, sessionStatus: 'active' as const, activatedAt: nowIso, updatedAt: nowIso }
-          : s
-      )
+      prev.map((s) => {
+        if (s.id !== sessionId) return s;
+        const hasInitial = (s.assessments || []).some((a) => a.type === 'initial');
+        const initialAssessment = hasInitial ? null : {
+          id: `assess-${Date.now()}-init`,
+          type: 'initial' as const,
+          createdAt: s.activatedAt || nowIso,
+          bovis: s.sensitivity?.bovis || 6200,
+          hawkins: String(s.sensitivity?.hawkins || 200),
+          auricProtection: s.sensitivity?.auricProtection || 55,
+          subtleBodiesBalancedConfirmed: Boolean(s.sensitivity?.subtleBodiesBalancedConfirmed),
+          chakrasBalancedConfirmed: Boolean(s.sensitivity?.chakrasBalancedConfirmed),
+          clinicalNotes: s.anamnesis?.clinicalNotes || 'Avaliação Inicial (Pré-ativação)',
+        };
+        const updatedAssessments = initialAssessment
+          ? [initialAssessment, ...(s.assessments || [])]
+          : (s.assessments || []);
+        const updated = {
+          ...s,
+          sessionStatus: 'active' as const,
+          activatedAt: s.activatedAt || nowIso,
+          assessments: updatedAssessments,
+          updatedAt: nowIso,
+        };
+        activatedRoom = updated;
+        return updated;
+      })
     );
-    const db = loadClinicalDatabase();
-    const idx = db.sessions.findIndex((s) => s.id === sessionId);
-    if (idx >= 0) {
-      db.sessions[idx] = {
-        ...db.sessions[idx],
-        sessionStatus: 'active',
-        activatedAt: nowIso,
-        updatedAt: nowIso,
-      };
-      saveClinicalDatabase(db);
+    if (activatedRoom) {
+      const db = loadClinicalDatabase();
+      const idx = db.sessions.findIndex((s) => s.id === sessionId);
+      if (idx >= 0) {
+        db.sessions[idx] = roomToClinicalRecord(activatedRoom);
+        saveClinicalDatabase(db);
+      }
+    }
+  }, []);
+
+  const handleAddAssessment = useCallback((sessionId: string, payload: Omit<AssessmentSnapshot, 'id' | 'createdAt'>, isCompleted: boolean) => {
+    const nowIso = new Date().toISOString();
+    const newAssessment: AssessmentSnapshot = {
+      id: `assess-${Date.now()}`,
+      ...payload,
+      createdAt: nowIso,
+    };
+    let updatedRoom: QuantumRoomSession | null = null;
+    setSessions((prev) =>
+      prev.map((s) => {
+        if (s.id !== sessionId) return s;
+        const updatedAssessments = [...(s.assessments || []), newAssessment];
+        const updated = {
+          ...s,
+          sessionStatus: isCompleted ? 'completed' as const : s.sessionStatus,
+          finalCompletedAt: isCompleted ? nowIso : s.finalCompletedAt,
+          assessments: updatedAssessments,
+          updatedAt: nowIso,
+        };
+        updatedRoom = updated;
+        return updated;
+      })
+    );
+    if (updatedRoom) {
+      const db = loadClinicalDatabase();
+      const idx = db.sessions.findIndex((s) => s.id === sessionId);
+      if (idx >= 0) {
+        db.sessions[idx] = roomToClinicalRecord(updatedRoom);
+        saveClinicalDatabase(db);
+      }
     }
   }, []);
 
@@ -1989,6 +2044,8 @@ export default function App() {
             sessionStatus={sessions.find((s) => s.id === draftSessionId)?.sessionStatus || 'draft'}
             onActivateSession={() => handleActivateSession(draftSessionId)}
             onMoveToDraft={() => handleMoveToDraft(draftSessionId)}
+            assessments={sessions.find((s) => s.id === draftSessionId)?.assessments || []}
+            onAddAssessment={(payload, isCompleted) => handleAddAssessment(draftSessionId, payload, isCompleted)}
           />
         )}
 
