@@ -114,6 +114,11 @@ export interface QuantumGeometry {
 
 export interface AntiCatharsisProtocol {
   mode: 'escalonado' | 'direto';
+  protocolMode?: 'continuous' | 'staged';
+  continuousDurationDays?: number;
+  stage1DurationHours?: number;
+  stagePauseHours?: number;
+  stage2DurationDays?: number;
   riskTriggered: boolean;
   riskReasons: string[];
   stage1: {

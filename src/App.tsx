@@ -2067,6 +2067,7 @@ export default function App() {
             anamnesis={draftAnamnesis}
             sensitivity={draftSensitivity}
             protocol={draftProtocol}
+            onUpdateProtocol={setDraftProtocol}
             aiResult={draftAiResult}
             isGenerating={isGenerating}
             generationError={generationError}

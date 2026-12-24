@@ -1076,7 +1076,15 @@ export async function downloadTherapistDocx(
 
   // Chronogram Stage Paragraphs
   const stageParagraphs: Paragraph[] = [];
-  if (protocol.mode === 'escalonado' && protocol.stage1 && protocol.stage2) {
+  const isContinuous = protocol.protocolMode === 'continuous';
+  if (isContinuous) {
+    stageParagraphs.push(
+      buildBodyParagraph(
+        `Protocolo Simultâneo / Contínuo com duração total de ${protocol.continuousDurationDays || 10} dias. Todas as geometrias e emissores atuam em fluxo unificado contínuo.`,
+        'Modo Contínuo: '
+      )
+    );
+  } else if (protocol.mode === 'escalonado' && protocol.stage1 && protocol.stage2) {
     stageParagraphs.push(
       buildBodyParagraph(
         `Protocolo Escalonado em 2 Etapas ativado automaticamente. Motivos técnicos: ${protocol.riskReasons.join('; ')}.`,
@@ -1571,7 +1579,9 @@ export async function downloadPatientGuideDocx(
           }),
           buildBodyParagraph(
             `Foco do Acompanhamento: ${anamnesis.therapeuticFocus} • Ciclo previsto: ${
-              protocol.mode === 'escalonado'
+              protocol.protocolMode === 'continuous'
+                ? `Protocolo Simultâneo / Contínuo (${protocol.continuousDurationDays || 10} dias)`
+                : protocol.mode === 'escalonado'
                 ? 'Cuidado em 2 etapas suaves (Limpeza e depois Vitalização)'
                 : 'Harmonização Integrativa Direta (7 a 10 dias)'
             }.${
@@ -2380,8 +2390,13 @@ export async function downloadTherapistPdf(
       })
       .join(', ');
 
-  pdf.addSectionTitle('7. Cronograma Anti-Catarse em Etapas');
-  if (protocol.mode === 'escalonado' && protocol.stage1 && protocol.stage2) {
+  pdf.addSectionTitle('7. Cronograma do Protocolo');
+  if (protocol.protocolMode === 'continuous') {
+    pdf.addParagraph(
+      `Protocolo Simultâneo / Contínuo com duração total de ${protocol.continuousDurationDays || 10} dias. Todas as geometrias e emissores atuam em fluxo unificado.`,
+      'Modo Contínuo: '
+    );
+  } else if (protocol.mode === 'escalonado' && protocol.stage1 && protocol.stage2) {
     pdf.addParagraph(
       `Motivos técnicos: ${protocol.riskReasons.join('; ')}.`,
       'Modo Escalonado em 2 Etapas Ativado: '
@@ -2579,7 +2594,9 @@ export async function downloadPatientGuidePdf(
     );
   }
   pdf.addParagraph(
-    protocol.mode === 'escalonado'
+    protocol.protocolMode === 'continuous'
+      ? `Protocolo simultâneo / contínuo (${protocol.continuousDurationDays || 10} dias) em fluxo unificado.`
+      : protocol.mode === 'escalonado'
       ? 'Protocolo suave em 2 etapas (Limpeza/Blindagem inicial de 48h–72h, pausa de 12h e Vitalização de 7–10 dias).'
       : 'Protocolo direto de harmonização e vitalidade (7 a 10 dias).',
     'Jornada de Cuidado: '
@@ -2781,8 +2798,10 @@ export function buildWhatsAppShareUrl(
       : `Segue o resumo do seu atendimento integrativo:`,
     ``,
     `*Foco:* ${anamnesis.therapeuticFocus}`,
-    `*Etapa:* ${
-      protocol.mode === 'escalonado'
+    `*Etapa / Modo:* ${
+      protocol.protocolMode === 'continuous'
+        ? `Protocolo Simultâneo / Contínuo (${protocol.continuousDurationDays || 10} dias)`
+        : protocol.mode === 'escalonado'
         ? 'Protocolo Suave em 2 Etapas (Limpeza & Blindagem -> Pausa 12h -> Vitalização)'
         : 'Harmonização Direta (7 a 10 dias)'
     }`,

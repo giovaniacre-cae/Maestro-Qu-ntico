@@ -428,8 +428,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
     let transitionAlert: string | null = null;
     let nextActionLabel: string | null = null;
     let nextPhase: RoomPhase | null = null;
+    const protocolMode = session.protocol.protocolMode || 'continuous';
 
-    if (session.phase === 'stage1') {
+    if (protocolMode === 'continuous') {
+      const totalDays = session.protocol.continuousDurationDays || 10;
+      const currentDay = Math.min(totalDays, Math.floor(elapsedHours / 24) + 1);
+      stageLabel = language === 'en' ? 'Continuous Protocol' : language === 'es' ? 'Protocolo Continuo' : 'Protocolo Contínuo';
+      progressPercent = Math.min(100, Math.round((elapsedHours / (totalDays * 24)) * 100));
+      progressText =
+        language === 'en'
+          ? `Day ${currentDay} of ${totalDays} (${progressPercent}%)`
+          : language === 'es'
+          ? `Día ${currentDay} de ${totalDays} (${progressPercent}%)`
+          : `Dia ${currentDay} de ${totalDays} (${progressPercent}%)`;
+      if (elapsedHours >= (totalDays * 24) - 24) {
+        transitionAlert = language === 'en' ? 'Continuous cycle completed — Ready for Post-Treatment Evaluation.' : language === 'es' ? 'Ciclo continuo completado — Listo para Evaluación Pós-Tratamiento.' : 'Ciclo contínuo concluído — Pronto para Avaliação Pós-Tratamento.';
+      }
+      nextActionLabel = t.dashboard.completeCycle;
+      nextPhase = 'completed';
+    } else if (session.phase === 'stage1') {
       const targetMaxHours = session.protocol.stage1?.maxHours || 72;
       const targetMinHours = session.protocol.stage1?.minHours || 48;
       stageLabel = t.dashboard.stage1Title;

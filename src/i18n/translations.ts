@@ -163,6 +163,14 @@ export interface Translations {
     evolutionTimeline: string;
     saveAssessment: string;
     saveAndCompleteTreatment: string;
+    protocolModeLabel: string;
+    continuousMode: string;
+    stagedMode: string;
+    totalDaysLabel: string;
+    stage1HoursLabel: string;
+    pauseHoursLabel: string;
+    stage2DaysLabel: string;
+    continuousBadge: string;
   };
   topnav: {
     manualAndGuide: string;
@@ -715,6 +723,14 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       cycle10DaysCompleted: 'Ciclo de 10 dias concluído — Realizar nova aferição de Bovis.',
       directCycle10DaysCompleted: 'Ciclo direto de 10 dias concluído.',
       dob: 'Nasc.',
+      protocolModeLabel: 'Modo do Protocolo',
+      continuousMode: 'Simultâneo / Contínuo',
+      stagedMode: 'Em Etapas (Anti-Catarse)',
+      totalDaysLabel: 'Duração Total (dias)',
+      stage1HoursLabel: 'Etapa 1 (horas)',
+      pauseHoursLabel: 'Pausa (horas)',
+      stage2DaysLabel: 'Etapa 2 (dias)',
+      continuousBadge: 'Protocolo Contínuo',
     },
     topnav: {
       manualAndGuide: 'Manual & Guia',
@@ -1286,6 +1302,14 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       cycle10DaysCompleted: '10-day cycle completed — Perform new Bovis measurement.',
       directCycle10DaysCompleted: 'Direct 10-day cycle completed.',
       dob: 'DOB',
+      protocolModeLabel: 'Protocol Mode',
+      continuousMode: 'Simultaneous / Continuous',
+      stagedMode: 'Staged (Anti-Catharsis)',
+      totalDaysLabel: 'Total Duration (days)',
+      stage1HoursLabel: 'Stage 1 (hours)',
+      pauseHoursLabel: 'Pause (hours)',
+      stage2DaysLabel: 'Stage 2 (days)',
+      continuousBadge: 'Continuous Protocol',
     },
     topnav: {
       manualAndGuide: 'Manual & Guide',
@@ -1857,6 +1881,14 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       cycle10DaysCompleted: 'Ciclo de 10 días completado — Realizar nueva medición de Bovis.',
       directCycle10DaysCompleted: 'Ciclo directo de 10 días completado.',
       dob: 'Nac.',
+      protocolModeLabel: 'Modo de Protocolo',
+      continuousMode: 'Simultáneo / Continuo',
+      stagedMode: 'Por Etapas (Anti-Catarsis)',
+      totalDaysLabel: 'Duración Total (días)',
+      stage1HoursLabel: 'Etapa 1 (horas)',
+      pauseHoursLabel: 'Pausa (horas)',
+      stage2DaysLabel: 'Etapa 2 (días)',
+      continuousBadge: 'Protocolo Continuo',
     },
     topnav: {
       manualAndGuide: 'Manual y Guía',

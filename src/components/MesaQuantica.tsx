@@ -158,6 +158,7 @@ interface MesaQuanticaProps {
   onRemoveEnergeticRemedy?: (id: string) => void;
   onRegenerateAI: () => void;
   onProcessProtocol: () => void;
+  onUpdateProtocol?: (protocol: AntiCatharsisProtocol) => void;
   onSelectHz: (hz: number) => void;
   onAnchorAndCollapse: () => void;
   onGoToDocuments: () => void;
@@ -228,6 +229,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   onMoveToDraft,
   assessments = [],
   onAddAssessment,
+  onUpdateProtocol,
 }) => {
   const { language, t } = useLanguage();
   const activationCardRef = useRef<HTMLDivElement>(null);
@@ -2819,6 +2821,148 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               <Sparkles className="w-4 h-4 text-[#F59E0B]" />
               Gerar Diagnóstico Cruzado e Comandos via Gemini
             </button>
+          </div>
+        )}
+      </section>
+
+      {/* Protocol Mode & Schedule Selector */}
+      <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-xs space-y-4">
+        <div>
+          <h3 className="font-serif text-base font-bold text-[#0F172A]">
+            Modo de Operação do Protocolo Radiônico
+          </h3>
+          <p className="text-xs text-[#64748B]">
+            Selecione se o tratamento ocorrerá de forma Simultânea / Contínua ou em Etapas (Anti-Catarse).
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              if (onUpdateProtocol) {
+                onUpdateProtocol({
+                  ...protocol,
+                  protocolMode: 'continuous',
+                });
+              }
+            }}
+            className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
+              (protocol.protocolMode || 'continuous') === 'continuous'
+                ? 'border-[#D97706] bg-[#FFFBEB] ring-1 ring-[#D97706] shadow-sm'
+                : 'border-[#CBD5E1] bg-white hover:border-[#94A3B8]'
+            }`}
+          >
+            <div className="font-bold text-xs text-[#0F172A] mb-1">Simultâneo / Contínuo</div>
+            <p className="text-xs text-[#64748B]">Emissão unificada contínua por todo o ciclo estabelecido.</p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (onUpdateProtocol) {
+                onUpdateProtocol({
+                  ...protocol,
+                  protocolMode: 'staged',
+                });
+              }
+            }}
+            className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
+              protocol.protocolMode === 'staged'
+                ? 'border-[#D97706] bg-[#FFFBEB] ring-1 ring-[#D97706] shadow-sm'
+                : 'border-[#CBD5E1] bg-white hover:border-[#94A3B8]'
+            }`}
+          >
+            <div className="font-bold text-xs text-[#0F172A] mb-1">Em Etapas (Anti-Catarse)</div>
+            <p className="text-xs text-[#64748B]">Protocolo escalonado com Etapa 1 (Limpeza), Pausa de 12h e Etapa 2 (Vitalização).</p>
+          </button>
+        </div>
+
+        {(protocol.protocolMode || 'continuous') === 'continuous' ? (
+          <div className="pt-2">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
+              Duração Total do Protocolo Contínuo (dias)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={90}
+              value={protocol.continuousDurationDays || 10}
+              onChange={(e) => {
+                const val = parseInt(e.target.value) || 10;
+                if (onUpdateProtocol) {
+                  onUpdateProtocol({
+                    ...protocol,
+                    protocolMode: 'continuous',
+                    continuousDurationDays: val,
+                  });
+                }
+              }}
+              className="w-full sm:w-48 px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A]"
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <div>
+              <label className="block text-xs font-semibold text-[#334155] mb-1">Etapa 1 (horas)</label>
+              <input
+                type="number"
+                min={24}
+                max={168}
+                value={protocol.stage1DurationHours || 72}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value) || 72;
+                  if (onUpdateProtocol) {
+                    onUpdateProtocol({
+                      ...protocol,
+                      protocolMode: 'staged',
+                      stage1DurationHours: val,
+                    });
+                  }
+                }}
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#334155] mb-1">Pausa (horas)</label>
+              <input
+                type="number"
+                min={0}
+                max={48}
+                value={protocol.stagePauseHours ?? 12}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value) || 0;
+                  if (onUpdateProtocol) {
+                    onUpdateProtocol({
+                      ...protocol,
+                      protocolMode: 'staged',
+                      stagePauseHours: val,
+                    });
+                  }
+                }}
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#334155] mb-1">Etapa 2 (dias)</label>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                value={protocol.stage2DurationDays || 10}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value) || 10;
+                  if (onUpdateProtocol) {
+                    onUpdateProtocol({
+                      ...protocol,
+                      protocolMode: 'staged',
+                      stage2DurationDays: val,
+                    });
+                  }
+                }}
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A]"
+              />
+            </div>
           </div>
         )}
       </section>
