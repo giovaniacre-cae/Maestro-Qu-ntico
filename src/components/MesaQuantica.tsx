@@ -178,6 +178,8 @@ interface MesaQuanticaProps {
     geometryName: string,
     amplificadorName: string
   ) => void;
+  isStage2Transition?: boolean;
+  onCompleteStage2Transition?: () => void;
 }
 
 const SOLFEGGIO_OPTIONS = [
@@ -238,8 +240,20 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   onAddAssessment,
   onUpdateProtocol,
   onBackToAnamnesis,
+  isStage2Transition,
+  onCompleteStage2Transition,
 }) => {
   const { language, t } = useLanguage();
+  const transitionPanelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isStage2Transition) {
+      setActiveStageTab('stage2');
+      setTimeout(() => {
+        transitionPanelRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    }
+  }, [isStage2Transition]);
 
   const hasActivePatient = Boolean(anamnesis && anamnesis.fullName && anamnesis.fullName.trim().length > 0);
 
@@ -2734,7 +2748,22 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         ) : aiResult ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Unified Testemunhos & Comandos Quânticos Panel */}
-            <div className="lg:col-span-7 space-y-6">
+            <div ref={transitionPanelRef} className="lg:col-span-7 space-y-6">
+              {isStage2Transition && (
+                <div className="p-4 rounded-xl bg-[#FEFCE8] border-2 border-[#D97706] flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm animate-pulse">
+                  <div className="space-y-0.5 text-center sm:text-left">
+                    <p className="text-xs font-bold text-[#0F172A]">Modo de Transição para a Etapa 2 Ativo</p>
+                    <p className="text-[11px] text-[#64748B]">Revise os testemunhos e comandos da Etapa 2 e confirme a ativação.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onCompleteStage2Transition}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl shadow transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{t.mesa.stage2ActivatedBackToRooms}</span>
+                  </button>
+                </div>
+              )}
               <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
                   <div>

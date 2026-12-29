@@ -161,6 +161,7 @@ interface DashboardProps {
   onOpenTable: (sessionId: string) => void;
   onOpenDocuments: (sessionId: string) => void;
   onAdvancePhase: (sessionId: string, nextPhase: RoomPhase) => void;
+  onStartStage2Transition?: (session: QuantumRoomSession) => void;
   onDeleteSession: (sessionId: string) => void;
   onNewConsultation: () => void;
   onResetDemos: () => void;
@@ -241,6 +242,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onRestoreBackup,
   onActivateSession,
   onMoveToDraft,
+  onStartStage2Transition,
 }) => {
   const { t, language } = useLanguage();
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -1556,7 +1558,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       {metrics.nextActionLabel && metrics.nextPhase && (
                         <button
                           type="button"
-                          onClick={() => onAdvancePhase(session.id, metrics.nextPhase!)}
+                          onClick={() => {
+                            if (metrics.nextPhase === 'stage2' && onStartStage2Transition) {
+                              onStartStage2Transition(session);
+                            } else {
+                              onAdvancePhase(session.id, metrics.nextPhase!);
+                            }
+                          }}
                           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Activity className="w-3.5 h-3.5 text-[#F59E0B]" />

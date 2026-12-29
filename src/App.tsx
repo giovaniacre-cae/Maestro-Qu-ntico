@@ -254,6 +254,7 @@ export default function App() {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [helpInitialFilter, setHelpInitialFilter] = useState('all');
   const [helpInitialSearch, setHelpInitialSearch] = useState('');
+  const [stage2TransitionSessionId, setStage2TransitionSessionId] = useState<string | null>(null);
 
   useEffect(() => {
     const handleOpenHelpEvent = (e: Event) => {
@@ -1654,23 +1655,26 @@ export default function App() {
       updatedAt: new Date().toISOString(),
     });
     setDraftAnsaeSheet(latestSheet);
-    const evaluated = evaluateAntiCatharsis(draftAnamnesis, draftSensitivity, latestSheet);
+    const evaluated = evaluateAntiCatharsis(draftAnamnesis, draftSensitivity, latestSheet, draftProtocol);
+    const nextProcessed = !draftProtocol.processed;
     const nextProtocol = {
       ...preserveTherapistChartsInProtocol(evaluated, draftProtocol),
-      processed: true,
+      processed: nextProcessed,
     };
     setDraftProtocol(nextProtocol);
-    setActiveScreen('quantum-table');
-    void generateWithGemini(
-      draftAnamnesis,
-      draftSensitivity,
-      nextProtocol,
-      latestSheet,
-      draftSessionType,
-      draftPreviousSession,
-      draftTherapeutics,
-      draftChartCrystals
-    );
+    if (nextProcessed) {
+      setActiveScreen('quantum-table');
+      void generateWithGemini(
+        draftAnamnesis,
+        draftSensitivity,
+        nextProtocol,
+        latestSheet,
+        draftSessionType,
+        draftPreviousSession,
+        draftTherapeutics,
+        draftChartCrystals
+      );
+    }
   }, [
     draftAiResult,
     draftAnamnesis,
@@ -1941,6 +1945,11 @@ export default function App() {
               setActiveScreen('documents');
             }}
             onAdvancePhase={handleAdvancePhase}
+            onStartStage2Transition={(session) => {
+              loadSessionIntoDraft(session);
+              setStage2TransitionSessionId(session.id);
+              setActiveScreen('quantum-table');
+            }}
             onDeleteSession={handleDeleteSession}
             onNewConsultation={handleNewConsultation}
             onResetDemos={handleResetDemos}
@@ -2123,6 +2132,12 @@ export default function App() {
 
         {activeScreen === 'quantum-table' && (
           <MesaQuantica
+            isStage2Transition={stage2TransitionSessionId === draftSessionId}
+            onCompleteStage2Transition={() => {
+              handleAdvancePhase(draftSessionId, 'stage2');
+              setStage2TransitionSessionId(null);
+              setActiveScreen('dashboard');
+            }}
             anamnesis={draftAnamnesis}
             sensitivity={draftSensitivity}
             protocol={draftProtocol}

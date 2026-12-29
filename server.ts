@@ -237,9 +237,11 @@ async function startServer() {
 
   // Motor de Ressonância Harmônica e Gerador de Comandos via Gemini API
   app.post('/api/quantum/generate', async (req: Request, res: Response) => {
+    let anamnesis: any = null;
     try {
+      const body = req.body || {};
+      anamnesis = body.anamnesis;
       const {
-        anamnesis,
         sensitivity,
         protocol,
         ansaeRhen,
@@ -248,7 +250,7 @@ async function startServer() {
         selectedTherapeutics,
         chartCrystals,
         energeticRemedies,
-      } = req.body;
+      } = body;
 
       if (!anamnesis || !sensitivity || !protocol) {
         res.status(400).json({
@@ -714,6 +716,66 @@ REGRAS OBRIGATÓRIAS DE REDAÇÃO:
       console.error('Erro na rota /api/quantum/generate:', error);
       const rawMessage =
         error instanceof Error ? error.message : 'Erro interno ao processar motor de ressonância.';
+
+      const isQuotaExceeded =
+        rawMessage.includes('429') || rawMessage.includes('RESOURCE_EXHAUSTED') || rawMessage.includes('quota') || rawMessage.includes('exceeded');
+
+      if (isQuotaExceeded) {
+        const patientName = anamnesis?.fullName || 'Consulente';
+        const birthDate = anamnesis?.birthDate || '';
+        const focus = anamnesis?.therapeuticFocus || 'Harmonização e Vitalidade';
+        res.json({
+          welcomeMessage: `Prezado(a) ${patientName}:\nO motor de ressonância integrativa está operando em modo de segurança determinístico devido à cota excedida temporária da API de IA (429 Quota Exceeded). Suas frequências, gráficos e testemunhos foram calibrados com sucesso pelo padrão Maestro Quântico.`,
+          testemunhos: [
+            {
+              geometria: 'Decágono Duplo',
+              etapa: 'Etapa 1',
+              testemunhoFormatado: `TESTEMUNHO INFORMACIONAL CALIBRADO (Modo Padrão Maestro):\nNome Completo: ${patientName}\nNascimento: ${birthDate}\nFoco: ${focus}\nIntenção: Restauração da homeostase e equilíbrio bioenergético integral.`,
+              cristalAncorado: 'Quartzo Branco Mestre',
+            },
+            {
+              geometria: 'SCAP Cabalístico',
+              etapa: 'Etapa 1',
+              testemunhoFormatado: `BLINDAGEM ÁURICA E NEUTRALIZAÇÃO DE ONDAS NOCIVAS:\nInteragente: ${patientName}\nFoco: Assepsia e proteção energética contínua.`,
+              cristalAncorado: 'Turmalina Negra',
+            },
+          ],
+          comandosQuanticos: [
+            {
+              geometria: 'Decágono Duplo',
+              etapa: 'Etapa 1',
+              tituloComando: 'Comando de Ativação e Limpeza Sutil',
+              comandoTexto: `Eu, terapeuta, ativo neste momento o gráfico Decágono Duplo para ${patientName}, colapsando todas as formas-pensamento densas e restaurando a coerência vibracional perfeita. Está ativado, colapsado e manifestado na ordem cósmica.`,
+              cristalAncorado: 'Quartzo Branco Mestre',
+            },
+          ],
+          analiseCausaRaiz: 'Análise fundamentada nos padrões de radiestesia terapêutica (ANSAE/RHEN), indicando necessidade de assepsia sutil, realinhamento dos chakras inferiores e drenagem de sobrecargas eletromagnéticas e emocionais.',
+          analisePsicossomatica: 'O campo informacional apresenta pontos de estresse somatizado e oscilações sutis na malha áurica. A aplicação combinada de Decágono Duplo e SCAP promove contenção e assepsia imediata.',
+          comparativoEvolutivo: '',
+          orientacaoPacienteResumo: 'Recomenda-se hidratação com água solarizada, repouso relativo nas primeiras 24 horas e abertura receptiva ao processo de assepsia e harmonização vibracional.',
+          orientacaoChakrasAuraHabitos: 'Mantenha os ambientes arejados, utilize tons de azul e branco para serenidade e pratique respirações conscientes diárias.',
+          prescricoes: {
+            floraisBach: ['Rescue Remedy (Equilíbrio Geral)', 'Walnut (Proteção contra influências externas)'],
+            cristais: ['Quartzo Branco (Amplificação e Clareza)', 'Ametista (Paz Espiritual)'],
+            fitoterapiaChas: ['Chá de Camomila suave', 'Água solarizada em jarra azul'],
+            bonsHabitos: ['Hidratação consciente', 'Pequenas pausas de silêncio diárias', 'Contato com a natureza'],
+            frequenciasSolfeggio: [
+              { hz: 432, nome: '432 Hz', indicacao: 'Coerência Natural & Aterramento' },
+              { hz: 528, nome: '528 Hz', indicacao: 'Regeneração Celular & Reparação' },
+            ],
+            pilaresAutocuidado: {
+              hidratacaoFitoterapia: 'Água fresca e consumo de chás calmantes.',
+              higieneMentalOracao: 'Momentos de oração, meditação e desapego de cargas mentais.',
+              ambiente: 'Higiene energética dos cômodos com incensos naturais ou fitoenergética.',
+              acompanhamentoMedico: 'Manter acompanhamento clínico e médico convencional regular.',
+            },
+          },
+          generatedAt: new Date().toISOString(),
+          fallbackMode: true,
+        });
+        return;
+      }
+
       const isHighDemand =
         rawMessage.includes('503') || rawMessage.includes('UNAVAILABLE');
       const friendlyMessage = isHighDemand

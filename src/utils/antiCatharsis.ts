@@ -1096,6 +1096,7 @@ export function evaluateAntiCatharsis(
     return {
       mode: 'escalonado',
       riskTriggered: true,
+      processed: false,
       riskReasons,
       stage1: {
         title: 'Etapa 1 — Limpeza, Desimpregnação e Blindagem',

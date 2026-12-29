@@ -548,6 +548,7 @@ export interface Translations {
     grabovoiCodes: string;
     sumKitToBoard: string;
     sumSelectedKits: string;
+    stage2ActivatedBackToRooms: string;
   };
   documentos: {
     title: string;
@@ -745,8 +746,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       stage2DaysLabel: 'Etapa 2 (dias)',
       continuousBadge: 'Protocolo Contínuo',
       antiCatharsisRecommended: 'Protocolo Anti-Catarse Recomendado — Modo Escalonado em 2 Etapas',
-      processAntiCatharsis: 'Processar Protocolo Anti-Catarse',
-      antiCatharsisActivatedBtn: '✓ Protocolo Anti-Catarse Ativado',
+      processAntiCatharsis: 'Ativar Protocolo Anti-Catarse',
+      antiCatharsisActivatedBtn: 'Protocolo Anti-Catarse Ativado',
       activeBadge: 'Ativo',
       therapistPendulatedListTitle: 'Lista de Gráficos Pendulados pelo Terapeuta',
       concludePendulumSelectionBtn: '✓ Concluir Seleção no Pêndulo & Ver Sugestões Estratégicas',
@@ -1121,6 +1122,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       grabovoiCodes: 'Sequências Numéricas de Grabovoi Penduladas',
       sumKitToBoard: '+ Somar Kit à Mesa',
       sumSelectedKits: '✨ Somar Kits Selecionados na Mesa',
+      stage2ActivatedBackToRooms: '✓ Etapa 2 Ativada — Voltar para Salas Ativas',
     },
     documentos: {
       title: 'Central Documental Padrão Maestro v2.0',
@@ -1337,8 +1339,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       stage2DaysLabel: 'Stage 2 (days)',
       continuousBadge: 'Continuous Protocol',
       antiCatharsisRecommended: 'Anti-Catharsis Protocol Recommended — 2-Stage Mode',
-      processAntiCatharsis: 'Process Anti-Catharsis Protocol',
-      antiCatharsisActivatedBtn: '✓ Anti-Catharsis Protocol Activated',
+      processAntiCatharsis: 'Activate Anti-Catharsis Protocol',
+      antiCatharsisActivatedBtn: 'Anti-Catharsis Protocol Activated',
       activeBadge: 'Active',
       therapistPendulatedListTitle: 'Therapist Pendulated Charts List',
       concludePendulumSelectionBtn: '✓ Conclude Pendulum Selection & View Strategic Suggestions',
@@ -1713,6 +1715,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       grabovoiCodes: 'Pendulated Grabovoi Number Sequences',
       sumKitToBoard: '+ Add Kit to Board',
       sumSelectedKits: '✨ Add Selected Kits to Board',
+      stage2ActivatedBackToRooms: '✓ Stage 2 Activated — Return to Active Rooms',
     },
     documentos: {
       title: 'Maestro Document Central v2.0',
@@ -1929,8 +1932,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       stage2DaysLabel: 'Etapa 2 (días)',
       continuousBadge: 'Protocolo Continuo',
       antiCatharsisRecommended: 'Protocolo Anti-Catarsis Recomendado — Modo Escalonado en 2 Etapas',
-      processAntiCatharsis: 'Procesar Protocolo Anti-Catarsis',
-      antiCatharsisActivatedBtn: '✓ Protocolo Anti-Catarsis Activado',
+      processAntiCatharsis: 'Activar Protocolo Anti-Catarsis',
+      antiCatharsisActivatedBtn: 'Protocolo Anti-Catarsis Activado',
       activeBadge: 'Activo',
       therapistPendulatedListTitle: 'Lista de Gráficos Pendulados por el Terapeuta',
       concludePendulumSelectionBtn: '✓ Concluir Selección en el Péndulo & Ver Sugerencias Estratégicas',
@@ -2305,6 +2308,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       grabovoiCodes: 'Secuencias Numéricas de Grabovoi Penduladas',
       sumKitToBoard: '+ Sumar Kit a la Mesa',
       sumSelectedKits: '✨ Sumar Kits Seleccionados a la Mesa',
+      stage2ActivatedBackToRooms: '✓ Etapa 2 Activada — Volver a Salas Activas',
     },
     documentos: {
       title: 'Central Documental Estándar Maestro v2.0',
