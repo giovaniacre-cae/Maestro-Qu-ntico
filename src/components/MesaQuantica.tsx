@@ -172,6 +172,12 @@ interface MesaQuanticaProps {
   onMoveToDraft?: () => void;
   assessments?: AssessmentSnapshot[];
   onAddAssessment?: (payload: Omit<AssessmentSnapshot, 'id' | 'createdAt'>, isCompleted: boolean) => void;
+  onBackToAnamnesis?: () => void;
+  onConfirmChartAmplifier?: (
+    stageTag: 'stage1' | 'stage2' | 'single',
+    geometryName: string,
+    amplificadorName: string
+  ) => void;
 }
 
 const SOLFEGGIO_OPTIONS = [
@@ -205,6 +211,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   chartCrystals = {},
   onUpdateTherapeutics,
   onConfirmChartCrystal,
+  onConfirmChartAmplifier,
   onAddPendulatedChart,
   onRemovePendulatedChart,
   onApplyTherapeuticKit,
@@ -230,8 +237,62 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   assessments = [],
   onAddAssessment,
   onUpdateProtocol,
+  onBackToAnamnesis,
 }) => {
   const { language, t } = useLanguage();
+
+  const hasActivePatient = Boolean(anamnesis && anamnesis.fullName && anamnesis.fullName.trim().length > 0);
+
+  if (!hasActivePatient) {
+    return (
+      <div className="space-y-8 pb-96">
+        <div className="p-8 text-center bg-white border border-[#E2E8F0] rounded-2xl shadow-sm space-y-4 max-w-2xl mx-auto my-12">
+          <div className="w-12 h-12 rounded-full bg-[#FEF3C7] text-[#B45309] flex items-center justify-center mx-auto">
+            <Compass className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+              Mesa Radiônica &amp; Ressonância Harmônica
+            </h3>
+            <p className="text-xs sm:text-sm text-[#45464D]">
+              Nenhum atendimento ativo selecionado. Selecione um paciente salvo ou inicie um novo atendimento na aba Anamnese para configurar a Mesa Radiônica.
+            </p>
+          </div>
+          {onBackToAnamnesis && (
+            <button
+              type="button"
+              onClick={onBackToAnamnesis}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-lg transition-colors cursor-pointer shadow-sm"
+            >
+              <span>Ir para Anamnese</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+  const architectRef = useRef<HTMLDivElement>(null);
+
+  const allTherapistGeometries = useMemo(() => {
+    const list: Array<{ geo: QuantumGeometry; stageTag: 'stage1' | 'stage2' | 'single' }> = [];
+    if (protocol.stage1?.geometries) {
+      protocol.stage1.geometries.forEach((g) => {
+        if (g.source === 'therapist') list.push({ geo: g, stageTag: 'stage1' });
+      });
+    }
+    if (protocol.stage2?.geometries) {
+      protocol.stage2.geometries.forEach((g) => {
+        if (g.source === 'therapist') list.push({ geo: g, stageTag: 'stage2' });
+      });
+    }
+    if (protocol.singleStage?.geometries) {
+      protocol.singleStage.geometries.forEach((g) => {
+        if (g.source === 'therapist') list.push({ geo: g, stageTag: 'single' });
+      });
+    }
+    return list;
+  }, [protocol]);
+
   const activationCardRef = useRef<HTMLDivElement>(null);
   const [activeAssessmentType, setActiveAssessmentType] = useState<'progress' | 'post_treatment' | null>(null);
   const [modalBovis, setModalBovis] = useState<number>(sensitivity.bovis || 8000);
@@ -247,6 +308,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   const [activeStageTab, setActiveStageTab] = useState<'stage1' | 'rest' | 'stage2'>(
     protocol.mode === 'escalonado' ? 'stage1' : 'stage2'
   );
+  const [suggestionsRequested, setSuggestionsRequested] = useState<boolean>(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.25);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
@@ -1031,8 +1093,12 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         <CrystalChartSelector
           geometryName={geo.name}
           anchoredCrystal={resolveCrystalForChart(chartCrystals, stageTag, geo.name)}
+          anchoredAmplificador={geo.anchoredAmplificador || ''}
           onConfirmCrystal={(crystal) =>
             onConfirmChartCrystal?.(stageTag, geo.name, crystal)
+          }
+          onConfirmAmplificador={(amp) =>
+            onConfirmChartAmplifier?.(stageTag, geo.name, amp)
           }
         />
 
@@ -1940,8 +2006,56 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         }}
       />
 
-      {/* 2. Segundo bloco: Arquitetura de Geometrias Sagradas (com Kits e Abas de Etapas) */}
-      <section className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-6">
+      {/* 2. Lista de Gráficos Pendulados pelo Terapeuta */}
+      {allTherapistGeometries.length > 0 && (
+        <section className="bg-white border border-[#B45309]/40 rounded-xl p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0F172A] text-[#F59E0B]">
+                <PendulumIcon className="w-4 h-4" />
+              </span>
+              <h3 className="font-serif text-base font-bold text-[#0F172A]">
+                {t.dashboard.therapistPendulatedListTitle} ({allTherapistGeometries.length})
+              </h3>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {allTherapistGeometries.map(({ geo, stageTag }) => (
+              <div key={geo.id || geo.name} className="relative">
+                <div className="absolute top-2 right-2 z-10">
+                  <span className="px-2 py-0.5 rounded bg-[#0F172A] text-white text-[10px] font-bold">
+                    {stageTag === 'stage1' ? 'Etapa 1' : stageTag === 'stage2' ? 'Etapa 2' : 'Etapa Única'}
+                  </span>
+                </div>
+                {renderGeometryCard(geo, stageTag)}
+              </div>
+            ))}
+          </div>
+          <div className="pt-2 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                setSuggestionsRequested(true);
+                architectRef.current?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white rounded-xl shadow transition-all cursor-pointer ${
+                suggestionsRequested
+                  ? 'bg-[#15803D] hover:bg-[#166534]'
+                  : 'bg-[#B45309] hover:bg-[#92400E]'
+              }`}
+            >
+              <span>
+                {suggestionsRequested
+                  ? t.dashboard.concludePendulumSelectionDone
+                  : t.dashboard.concludePendulumSelectionBtn}
+              </span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* 3. Arquitetura de Geometrias Sagradas (com Kits e Abas de Etapas) */}
+      <section ref={architectRef} className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <h2 className="font-serif text-xl font-bold text-[#0F172A]">
             Arquitetura de Geometrias Sagradas
@@ -2233,24 +2347,62 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {protocol.stage1.geometries.map((geo) => renderGeometryCard(geo, 'stage1'))}
-            </div>
-
-            <div className="p-4 rounded-lg bg-[#BA1A1A]/5 border border-[#BA1A1A]/25 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#BA1A1A]">
-                <Ban className="w-4 h-4 shrink-0" />
-                <span>Arquétipos Bloqueados Nesta Fase (Proteção Anti-Catarse)</span>
+            {!suggestionsRequested ? (
+              <div className="p-8 rounded-xl bg-[#FEFCE8] border border-[#D97706]/40 text-center space-y-4 my-6">
+                <div className="w-10 h-10 rounded-full bg-[#FEF3C7] text-[#B45309] flex items-center justify-center mx-auto">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-serif text-base font-bold text-[#0F172A]">
+                    {t.dashboard.strategicSuggestionsTitle}
+                  </h4>
+                  <p className="text-xs text-[#64748B] max-w-lg mx-auto">
+                    {t.dashboard.strategicSuggestionsSubtitle}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSuggestionsRequested(true)}
+                  className={`inline-flex items-center gap-2 px-6 py-3 text-xs font-bold text-white rounded-xl shadow transition-all cursor-pointer ${
+                    suggestionsRequested
+                      ? 'bg-[#15803D] hover:bg-[#166534]'
+                      : 'bg-[#B45309] hover:bg-[#92400E]'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4 text-white" />
+                  <span>
+                    {suggestionsRequested
+                      ? t.dashboard.concludeAndRequestAICompleted
+                      : t.dashboard.concludeAndRequestAI}
+                  </span>
+                </button>
               </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#45464D]">
-                {protocol.stage1.blockedGeometries.map((item) => (
-                  <li key={item} className="flex items-center gap-1.5">
-                    <Lock className="w-3 h-3 text-[#BA1A1A] shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {protocol.stage1.geometries
+                    .filter((geo) => geo.source !== 'therapist')
+                    .map((geo) => renderGeometryCard(geo, 'stage1'))}
+                </div>
+
+                {protocol.mode === 'escalonado' && protocol.processed && protocol.stage1.geometries.filter(geo => geo.source !== 'therapist').length > 0 && (
+                  <div className="p-4 rounded-lg bg-[#BA1A1A]/5 border border-[#BA1A1A]/25 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#BA1A1A]">
+                      <Ban className="w-4 h-4 shrink-0" />
+                      <span>Arquétipos Bloqueados Nesta Fase (Proteção Anti-Catarse)</span>
+                    </div>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#45464D]">
+                      {protocol.stage1.blockedGeometries.map((item) => (
+                        <li key={item} className="flex items-center gap-1.5">
+                          <Lock className="w-3 h-3 text-[#BA1A1A] shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         )}
 
@@ -2293,10 +2445,12 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {stageObj.geometries.map((geo) => {
-                      const stageTag = protocol.mode === 'escalonado' ? 'stage2' : 'single';
-                      return renderGeometryCard(geo, stageTag);
-                    })}
+                    {stageObj.geometries
+                      .filter((geo) => geo.source !== 'therapist')
+                      .map((geo) => {
+                        const stageTag = protocol.mode === 'escalonado' ? 'stage2' : 'single';
+                        return renderGeometryCard(geo, stageTag);
+                      })}
                   </div>
                 </>
               );
@@ -2426,10 +2580,18 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" />
             <div className="space-y-2">
-              <h2 className="font-serif text-lg font-bold text-[#0F172A] flex items-center">
-                Protocolo Anti-Catarse Ativado — Modo Escalonado Obrigatório em 2 Etapas
-                <HelpButton filter="quantum-table" search="Anti-Catarse" />
-              </h2>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h2 className="font-serif text-lg font-bold text-[#0F172A] flex items-center gap-2">
+                  {t.dashboard.antiCatharsisRecommended}
+                  <HelpButton filter="quantum-table" search="Anti-Catarse" />
+                </h2>
+                {protocol.processed && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300">
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    {t.dashboard.activeBadge}
+                  </span>
+                )}
+              </div>
               <p className="text-sm text-[#45464D] leading-relaxed">
                 Para proteger o paciente contra crises de eliminação (catarse fisiológica/emocional),
                 gráficos de aceleração intensa foram bloqueados na Etapa 1. A irradiação inicia
@@ -2449,10 +2611,23 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
             <button
               type="button"
               onClick={onProcessProtocol}
-              className="inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-semibold text-white bg-[#0F172A] rounded-lg hover:bg-[#1E293B] hover:shadow-[0_0_20px_rgba(217,119,6,0.3)] transition-all cursor-pointer whitespace-nowrap"
+              className={`inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                protocol.processed
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm border border-emerald-500'
+                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-white shadow-[0_0_20px_rgba(217,119,6,0.3)]'
+              }`}
             >
-              <Sparkles className="w-4 h-4 text-[#F59E0B]" />
-              ✨ Processar Protocolo Anti-Catarse
+              {protocol.processed ? (
+                <>
+                  <Check className="w-4 h-4 text-white" />
+                  <span>{t.dashboard.antiCatharsisActivatedBtn}</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+                  <span>{t.dashboard.processAntiCatharsis}</span>
+                </>
+              )}
             </button>
           </div>
         </section>

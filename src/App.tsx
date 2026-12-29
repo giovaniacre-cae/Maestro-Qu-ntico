@@ -799,6 +799,64 @@ export default function App() {
     ]
   );
 
+  const handleConfirmChartAmplifier = useCallback(
+    (
+      stageTag: 'stage1' | 'stage2' | 'single',
+      geometryName: string,
+      amplificadorName: string
+    ) => {
+      const nextProtocol = updateGeometryInProtocol(
+        draftProtocol,
+        stageTag,
+        geometryName,
+        (geo) => ({
+          ...geo,
+          anchoredAmplificador:
+            amplificadorName && !amplificadorName.toLowerCase().includes('nenhum')
+              ? amplificadorName
+              : undefined,
+        })
+      );
+      const nextAiResult = applyChartCrystalsToResult(
+        draftAiResult,
+        nextProtocol,
+        draftAnamnesis,
+        draftSensitivity,
+        draftChartCrystals
+      );
+      const nowIso = new Date().toISOString();
+
+      setDraftProtocol(nextProtocol);
+      setDraftAiResult(nextAiResult);
+
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === draftSessionId
+            ? {
+                ...s,
+                protocol: nextProtocol,
+                aiResult: nextAiResult,
+                updatedAt: nowIso,
+              }
+            : s
+        )
+      );
+
+      const db = loadClinicalDatabase();
+      const idx = db.sessions.findIndex((s) => s.id === draftSessionId);
+      if (idx >= 0) {
+        db.sessions[idx] = {
+          ...db.sessions[idx],
+          protocol: nextProtocol,
+          aiResult: nextAiResult,
+          updatedAt: nowIso,
+        };
+        saveClinicalDatabase(db);
+      }
+    },
+    [draftAiResult, draftAnamnesis, draftChartCrystals, draftProtocol, draftSensitivity, draftSessionId]
+  );
+
   const handleAddPendulatedChart = useCallback(
     (payload: AddPendulatedChartPayload): 'stage1' | 'stage2' | 'single' => {
       const { protocol: nextProtocol, resolvedStage } = addGeometryToProtocol(
@@ -1596,10 +1654,11 @@ export default function App() {
       updatedAt: new Date().toISOString(),
     });
     setDraftAnsaeSheet(latestSheet);
-    const nextProtocol = preserveTherapistChartsInProtocol(
-      evaluateAntiCatharsis(draftAnamnesis, draftSensitivity, latestSheet),
-      draftProtocol
-    );
+    const evaluated = evaluateAntiCatharsis(draftAnamnesis, draftSensitivity, latestSheet);
+    const nextProtocol = {
+      ...preserveTherapistChartsInProtocol(evaluated, draftProtocol),
+      processed: true,
+    };
     setDraftProtocol(nextProtocol);
     setActiveScreen('quantum-table');
     void generateWithGemini(
@@ -2080,6 +2139,7 @@ export default function App() {
             chartCrystals={draftChartCrystals}
             onUpdateTherapeutics={setDraftTherapeutics}
             onConfirmChartCrystal={handleConfirmChartCrystal}
+            onConfirmChartAmplifier={handleConfirmChartAmplifier}
             onAddPendulatedChart={handleAddPendulatedChart}
             onRemovePendulatedChart={handleRemovePendulatedChart}
             onApplyTherapeuticKit={handleApplyTherapeuticKit}
@@ -2135,6 +2195,7 @@ export default function App() {
             onMoveToDraft={() => handleMoveToDraft(draftSessionId)}
             assessments={sessions.find((s) => s.id === draftSessionId)?.assessments || []}
             onAddAssessment={(payload, isCompleted) => handleAddAssessment(draftSessionId, payload, isCompleted)}
+            onBackToAnamnesis={() => setActiveScreen('anamnesis')}
           />
         )}
 

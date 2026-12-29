@@ -171,6 +171,19 @@ export interface Translations {
     pauseHoursLabel: string;
     stage2DaysLabel: string;
     continuousBadge: string;
+    antiCatharsisRecommended: string;
+    processAntiCatharsis: string;
+    antiCatharsisActivatedBtn: string;
+    activeBadge: string;
+    therapistPendulatedListTitle: string;
+    concludePendulumSelectionBtn: string;
+    concludePendulumSelectionDone: string;
+    concludeAndRequestAI: string;
+    concludeAndRequestAICompleted: string;
+    acceptChart: string;
+    ignoreChart: string;
+    strategicSuggestionsTitle: string;
+    strategicSuggestionsSubtitle: string;
   };
   topnav: {
     manualAndGuide: string;
@@ -731,6 +744,19 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pauseHoursLabel: 'Pausa (horas)',
       stage2DaysLabel: 'Etapa 2 (dias)',
       continuousBadge: 'Protocolo Contínuo',
+      antiCatharsisRecommended: 'Protocolo Anti-Catarse Recomendado — Modo Escalonado em 2 Etapas',
+      processAntiCatharsis: 'Processar Protocolo Anti-Catarse',
+      antiCatharsisActivatedBtn: '✓ Protocolo Anti-Catarse Ativado',
+      activeBadge: 'Ativo',
+      therapistPendulatedListTitle: 'Lista de Gráficos Pendulados pelo Terapeuta',
+      concludePendulumSelectionBtn: '✓ Concluir Seleção no Pêndulo & Ver Sugestões Estratégicas',
+      concludePendulumSelectionDone: '✓ Concluído: Seleção no Pêndulo & Ver Sugestões Estratégicas',
+      concludeAndRequestAI: '✓ Concluir Seleção no Pêndulo & Solicitar Sugestões da IA',
+      concludeAndRequestAICompleted: '✓ Concluído: Seleção no Pêndulo & Solicitar Sugestões da IA',
+      acceptChart: 'Aceitar / Adicionar à Mesa',
+      ignoreChart: 'Ignorar',
+      strategicSuggestionsTitle: 'Sugestões Estratégicas do Motor (Sob Demanda)',
+      strategicSuggestionsSubtitle: 'Geradas considerando os gráficos pendulados, o momento do atendimento e as notas do Copiloto IA.',
     },
     topnav: {
       manualAndGuide: 'Manual & Guia',
@@ -1310,6 +1336,19 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pauseHoursLabel: 'Pause (hours)',
       stage2DaysLabel: 'Stage 2 (days)',
       continuousBadge: 'Continuous Protocol',
+      antiCatharsisRecommended: 'Anti-Catharsis Protocol Recommended — 2-Stage Mode',
+      processAntiCatharsis: 'Process Anti-Catharsis Protocol',
+      antiCatharsisActivatedBtn: '✓ Anti-Catharsis Protocol Activated',
+      activeBadge: 'Active',
+      therapistPendulatedListTitle: 'Therapist Pendulated Charts List',
+      concludePendulumSelectionBtn: '✓ Conclude Pendulum Selection & View Strategic Suggestions',
+      concludePendulumSelectionDone: '✓ Completed: Pendulum Selection & View Strategic Suggestions',
+      concludeAndRequestAI: '✓ Conclude Pendulum Selection & Request AI Suggestions',
+      concludeAndRequestAICompleted: '✓ Completed: Pendulum Selection & Request AI Suggestions',
+      acceptChart: 'Accept / Add to Board',
+      ignoreChart: 'Ignore',
+      strategicSuggestionsTitle: 'Engine Strategic Suggestions (On-Demand)',
+      strategicSuggestionsSubtitle: 'Generated considering pendulated charts, consultation moment and AI Copilot notes.',
     },
     topnav: {
       manualAndGuide: 'Manual & Guide',
@@ -1889,6 +1928,19 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pauseHoursLabel: 'Pausa (horas)',
       stage2DaysLabel: 'Etapa 2 (días)',
       continuousBadge: 'Protocolo Continuo',
+      antiCatharsisRecommended: 'Protocolo Anti-Catarsis Recomendado — Modo Escalonado en 2 Etapas',
+      processAntiCatharsis: 'Procesar Protocolo Anti-Catarsis',
+      antiCatharsisActivatedBtn: '✓ Protocolo Anti-Catarsis Activado',
+      activeBadge: 'Activo',
+      therapistPendulatedListTitle: 'Lista de Gráficos Pendulados por el Terapeuta',
+      concludePendulumSelectionBtn: '✓ Concluir Selección en el Péndulo & Ver Sugerencias Estratégicas',
+      concludePendulumSelectionDone: '✓ Completado: Selección en el Péndulo & Ver Sugerencias Estratégicas',
+      concludeAndRequestAI: '✓ Concluir Selección en Péndulo y Solicitar Sugerencias de IA',
+      concludeAndRequestAICompleted: '✓ Completado: Selección en Péndulo y Solicitar Sugerencias de IA',
+      acceptChart: 'Aceptar / Añadir a la Mesa',
+      ignoreChart: 'Ignorar',
+      strategicSuggestionsTitle: 'Sugerencias Estratégicas del Motor (Bajo Demanda)',
+      strategicSuggestionsSubtitle: 'Generadas considerando los gráficos pendulados, el momento de la consulta y las notas del Copiloto IA.',
     },
     topnav: {
       manualAndGuide: 'Manual y Guía',

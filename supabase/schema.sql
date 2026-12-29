@@ -59,6 +59,7 @@ create table if not exists public.subscriptions (
   trial_ends_at timestamp with time zone,
   current_period_end timestamp with time zone,
   payment_method text, -- 'CREDIT_CARD' | 'PIX' | 'BOLETO'
+  payment_provider text default 'asaas', -- 'asaas' | 'google_play' | 'manual'
   cancel_at_period_end boolean default false,
   asaas_customer_id text,
   asaas_subscription_id text,

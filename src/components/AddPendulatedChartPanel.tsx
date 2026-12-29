@@ -46,9 +46,7 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
     chartName: string;
     stage: string;
   } | null>(null);
-  const [selectedGraphicName, setSelectedGraphicName] = useState<string>(
-    RADIONIC_GRAPHICS_CATALOG[0].name
-  );
+  const [selectedGraphicName, setSelectedGraphicName] = useState<string>('');
   const [isCustomMode, setIsCustomMode] = useState<boolean>(false);
   const [customGraphicName, setCustomGraphicName] = useState<string>('');
   const [graphicOpen, setGraphicOpen] = useState<boolean>(false);
@@ -260,14 +258,21 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
         cleanAmplificador ? ` + ${cleanAmplificador.split(' ')[0]}` : ''
       } adicionado com sucesso!`
     );
+
+    // Reset completo dos campos do formulário
+    setSelectedGraphicName('');
+    setIsCustomMode(false);
+    setCustomGraphicName('');
+    setSelectedCrystalName('Nenhum');
+    setSelectedAmplificador('Nenhum (Apenas Placa / Cristal)');
+    setDurationVal('');
+    setDurationUnit('horas');
     setCustomFocus('');
-    if (isCustomMode) {
-      setCustomGraphicName('');
-    }
+
     setTimeout(() => setAddedFeedback(null), 3200);
   };
 
-  const canSubmit = isCustomMode ? customGraphicName.trim().length > 0 : Boolean(selectedGraphicName);
+  const canSubmit = isCustomMode ? customGraphicName.trim().length > 0 : Boolean(selectedGraphicName && selectedGraphicName.trim().length > 0);
 
   return (
     <form
@@ -311,14 +316,16 @@ export const AddPendulatedChartPanel: React.FC<AddPendulatedChartPanelProps> = (
             }}
             className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs bg-white border border-[#CBD5E1] rounded-lg hover:border-[#B45309] focus:outline-none focus:border-[#B45309] cursor-pointer"
           >
-            <span className="truncate font-medium text-[#0F172A]">
+            <span className={`truncate font-medium ${selectedGraphicName || isCustomMode ? 'text-[#0F172A]' : 'text-[#94A3B8]'}`}>
               {isCustomMode
                 ? customGraphicName.trim()
                   ? `Personalizado: ${customGraphicName}`
                   : 'Outro gráfico (digite o nome abaixo)...'
                 : activeCatalogGraphic
                 ? `${activeCatalogGraphic.name} — ${activeCatalogGraphic.categoryLabel}`
-                : selectedGraphicName}
+                : selectedGraphicName
+                ? selectedGraphicName
+                : 'Selecione um gráfico radiônico...'}
             </span>
             <ChevronDown
               className={`w-4 h-4 text-[#64748B] shrink-0 transition-transform ${

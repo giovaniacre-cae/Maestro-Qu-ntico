@@ -2,6 +2,7 @@ export type PlanId = 'essencial' | 'profissional' | 'clinica';
 export type BillingCycle = 'monthly' | 'annual';
 export type SubscriptionStatus = 'none' | 'trialing' | 'active' | 'past_due' | 'canceled';
 export type PaymentMethod = 'CREDIT_CARD' | 'PIX' | 'BOLETO';
+export type PaymentProvider = 'asaas' | 'google_play' | 'manual';
 
 export interface SubscriptionState {
   planId: PlanId;
@@ -14,6 +15,7 @@ export interface SubscriptionState {
   cancelAtPeriodEnd: boolean;
   asaasCustomerId: string | null;
   asaasSubscriptionId: string | null;
+  provider?: PaymentProvider;
   subscriberName?: string;
   subscriberEmail?: string;
   subscriberCpfCnpj?: string;

@@ -102,6 +102,7 @@ export interface QuantumGeometry {
   role: string;
   durationHint: string;
   anchoredCrystal?: string;
+  anchoredAmplificador?: string;
   source?: 'motor' | 'therapist';
   customFocus?: string;
   activatedAt?: string;
@@ -120,6 +121,7 @@ export interface AntiCatharsisProtocol {
   stagePauseHours?: number;
   stage2DurationDays?: number;
   riskTriggered: boolean;
+  processed?: boolean;
   riskReasons: string[];
   stage1: {
     title: string;
