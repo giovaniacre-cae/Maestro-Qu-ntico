@@ -32,6 +32,7 @@ import {
 } from '../types/clinical';
 import {
   ChartDurationUnit,
+  EnergeticRemedyEmission,
   QuantumGeometry,
   QuantumRoomSession,
   RoomPhase,
@@ -186,6 +187,27 @@ interface DashboardProps {
   onRestoreBackup?: (rooms: QuantumRoomSession[]) => void;
   onActivateSession?: (sessionId: string) => void;
   onMoveToDraft?: (sessionId: string) => void;
+  onUpdateSessionRemedies?: (sessionId: string, remedies: EnergeticRemedyEmission[]) => void;
+}
+
+function playClinicalChime() {
+  try {
+    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(528, ctx.currentTime);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 1.2);
+  } catch {
+    // Ignore
+  }
 }
 
 function formatDurationClock(ms: number): {
@@ -243,6 +265,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onActivateSession,
   onMoveToDraft,
   onStartStage2Transition,
+  onUpdateSessionRemedies,
 }) => {
   const { t, language } = useLanguage();
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -1494,18 +1517,65 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
 
                       {activeRemedies.length > 0 && (
-                        <div className="flex items-start gap-2.5 p-3 rounded-lg bg-[#0F172A]/[0.03] border border-[#B45309]/30 text-xs">
-                          <FlaskConical className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
-                          <div className="min-w-0">
-                            <p className="font-semibold text-[#0F172A] tabular-nums">
-                              {activeRemedies.length} {t.dashboard.medicinesInParallel}
-                            </p>
-                            <p className="text-[11px] text-[#64748B] truncate">
-                              {activeRemedies
-                                .map((r) => `${r.items.join(' + ')} (${r.emitterGraph})`)
-                                .join(' · ')}
-                            </p>
-                          </div>
+                        <div className="space-y-3 pt-2">
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#B45309] flex items-center gap-1.5">
+                            <FlaskConical className="w-4 h-4" />
+                            <span>Remédios Sutis & Posologia Ativa ({activeRemedies.length})</span>
+                          </p>
+                          {activeRemedies.map((r) => {
+                            const isDaily = r.regimeType === 'daily';
+                            const currentDay = r.currentDay || 1;
+                            const totalDays = r.totalDays || 25;
+                            const dailyVal = r.dailyDurationValue || 1;
+                            const dailyUnit = r.dailyDurationUnit || 'hours';
+
+                            return (
+                              <div
+                                key={r.id}
+                                className="p-3.5 rounded-xl bg-gradient-to-r from-amber-50/90 to-orange-50/60 border border-amber-300/70 space-y-2 shadow-sm"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
+                                    <span className="font-serif font-bold text-amber-900">{r.items.join(' + ')}</span>
+                                    <span className="text-[10px] px-2 py-0.5 rounded bg-white text-slate-700 border border-amber-200">
+                                      {r.emitterGraph}
+                                    </span>
+                                  </div>
+                                  {isDaily && (
+                                    <span className="px-2.5 py-0.5 rounded-full font-mono font-bold text-xs bg-amber-200 text-amber-900 border border-amber-400">
+                                      Dia {currentDay} / {totalDays}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-[#45464D] leading-relaxed">{r.dosageInstruction}</p>
+
+                                {isDaily && (
+                                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-amber-200/60 text-xs">
+                                    <div className="text-[11px] text-[#45464D] font-mono">
+                                      Sessão diária: <strong className="text-[#0F172A]">{dailyVal} {dailyUnit === 'minutes' ? 'min' : 'h'}</strong>
+                                      {r.dailyReferenceTime && <span> · Ref: {r.dailyReferenceTime}</span>}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        playClinicalChime();
+                                        const nextDay = currentDay < totalDays ? currentDay + 1 : totalDays;
+                                        const updatedRemedies = (session.energeticRemedies || []).map((rem) =>
+                                          rem.id === r.id
+                                            ? { ...rem, currentDay: nextDay, dayStartedAt: new Date().toISOString() }
+                                            : rem
+                                        );
+                                        onUpdateSessionRemedies?.(session.id, updatedRemedies);
+                                      }}
+                                      className="px-3 py-1.5 text-xs font-semibold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-lg shadow-sm cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5"
+                                    >
+                                      <span>✓ Suspender / Concluir Emissão do Dia</span>
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
                     </div>

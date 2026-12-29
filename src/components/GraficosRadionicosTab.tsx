@@ -44,6 +44,7 @@ import {
   savePrintableGraphicOverrides,
 } from '../utils/storage';
 import { NorthCompassModal } from './NorthCompassModal';
+import { useLanguage } from '../i18n/LanguageContext';
 
 type CategoryFilter = 'Todos' | PrintableGraphicCategory;
 
@@ -95,6 +96,9 @@ export interface GraficosRadionicosTabProps {
     items: RecommendedProtocolSequenceItem[],
     witnessTemplate?: string
   ) => void;
+  initialSelectedGraphicName?: string | null;
+  returnToMesa?: boolean;
+  onBackToMesa?: () => void;
 }
 
 interface AiProtocolConsultResponse {
@@ -437,7 +441,11 @@ async function readAndOptimizeImageFile(file: File): Promise<{ dataUrl: string; 
 
 export const GraficosRadionicosTab: React.FC<GraficosRadionicosTabProps> = ({
   onApplyProtocolToTable,
+  initialSelectedGraphicName,
+  returnToMesa,
+  onBackToMesa,
 }) => {
+  const { language } = useLanguage();
   const [customGraphics, setCustomGraphics] = useState<PrintableGraphic[]>(() =>
     loadCustomPrintableGraphics()
   );
@@ -463,6 +471,49 @@ export const GraficosRadionicosTab: React.FC<GraficosRadionicosTabProps> = ({
   const [selectedId, setSelectedId] = useState<string>(
     BUILTIN_PRINTABLE_GRAPHICS[0]?.id || ''
   );
+
+  // Merge official + overrides + custom, excluding hidden official graphics
+  const allGraphics = useMemo<PrintableGraphic[]>(() => {
+    const activeOfficials = BUILTIN_PRINTABLE_GRAPHICS.filter(
+      (g) => !hiddenOfficialIds.includes(g.id)
+    ).map((g) => {
+      const ov = overrides[g.id];
+      if (!ov) return g;
+      return {
+        ...g,
+        ...ov,
+      };
+    });
+
+    return [...activeOfficials, ...customGraphics];
+  }, [customGraphics, hiddenOfficialIds, overrides]);
+
+  const selectedSidebarItemRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (initialSelectedGraphicName) {
+      const norm = (str: string) =>
+        str
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/\([^)]*\)/g, '')
+          .trim();
+      const targetNorm = norm(initialSelectedGraphicName);
+      const found = allGraphics.find(
+        (g) => norm(g.title).includes(targetNorm) || targetNorm.includes(norm(g.title))
+      );
+      if (found) {
+        setSelectedId(found.id);
+        setSearchQuery(found.title);
+        setSelectedCategory('Todos');
+        setTimeout(() => {
+          studioDetailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          selectedSidebarItemRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 120);
+      }
+    }
+  }, [initialSelectedGraphicName, allGraphics]);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [bwPreview, setBwPreview] = useState<boolean>(false);
 
@@ -524,21 +575,7 @@ export const GraficosRadionicosTab: React.FC<GraficosRadionicosTabProps> = ({
     };
   }, []);
 
-  // Merge official + overrides + custom, excluding hidden official graphics
-  const allGraphics = useMemo<PrintableGraphic[]>(() => {
-    const activeOfficials = BUILTIN_PRINTABLE_GRAPHICS.filter(
-      (g) => !hiddenOfficialIds.includes(g.id)
-    ).map((g) => {
-      const ov = overrides[g.id];
-      if (!ov) return g;
-      return {
-        ...g,
-        ...ov,
-      };
-    });
 
-    return [...activeOfficials, ...customGraphics];
-  }, [customGraphics, hiddenOfficialIds, overrides]);
 
   const activePurpose = useMemo(() => {
     const q = normalizeSearch(searchQuery.trim());
@@ -1282,6 +1319,23 @@ export const GraficosRadionicosTab: React.FC<GraficosRadionicosTabProps> = ({
 
   return (
     <div className="space-y-6">
+      {returnToMesa && onBackToMesa && (
+        <div className="mb-4 bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex items-center justify-between shadow-xs">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-amber-900">
+              {language === 'en' ? 'Viewing graphic from Radionic Board' : language === 'es' ? 'Visualizando gráfico desde la Mesa Radiónica' : 'Visualizando gráfico a partir da Mesa Radiônica'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onBackToMesa}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-[#0F172A] hover:bg-[#1E293B] rounded-lg shadow-xs transition-colors cursor-pointer"
+          >
+            ← {language === 'en' ? 'Back to Radionic Board' : language === 'es' ? 'Volver a la Mesa Radiónica' : 'Voltar para a Mesa Radiônica'}
+          </button>
+        </div>
+      )}
+
       {/* Hidden input for quick image attachment directly from placeholder */}
       <input
         ref={quickAttachFileInputRef}

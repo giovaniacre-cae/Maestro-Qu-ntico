@@ -384,4 +384,135 @@ export const HELP_TOPICS: HelpTopic[] = [
       ],
     },
   },
+  {
+    id: 'entrelacamento-e-selamento',
+    category: 'quantum-table',
+    title: {
+      pt: 'Entrelaçamento e Selamento Energético',
+      en: 'Entanglement and Energy Sealing',
+      es: 'Entrelazamiento y Sellado Energético',
+    },
+    keywords: ['entrelacamento', 'selamento', 'preparacao', 'testemunho', 'mesa fisica'],
+    explanation: {
+      pt: 'Representa o momento de fechamento da preparação: após posicionar o testemunho na mesa física e conferir as geometrias selecionadas, o terapeuta formaliza o início do acompanhamento para registro no painel.',
+      en: 'Represents the preparation closing moment: after positioning the witness on the physical board and reviewing selected geometries, the therapist formalizes the start of monitoring for panel registration.',
+      es: 'Representa el momento de cierre de la preparación: tras posicionar el testigo en la mesa física y verificar las geometrías seleccionadas, el terapeuta formaliza el inicio del seguimiento para su registro en el panel.',
+    },
+    steps: {
+      pt: [
+        '1. Verifique se o testemunho informacional está preenchido corretamente.',
+        '2. Posicione fisicamente o testemunho na mesa se estiver operando com suporte físico.',
+        '3. Conclua com o ancoragem para iniciar formalmente o ciclo do interagente.',
+      ],
+      en: [
+        '1. Verify if the informational witness is filled out correctly.',
+        '2. Physically position the witness on the board if operating with physical support.',
+        '3. Conclude with anchoring to formally start the interagent cycle.',
+      ],
+      es: [
+        '1. Verifique que el testigo informacional esté completo correctamente.',
+        '2. Posicione físicamente el testigo en la mesa si opera con soporte físico.',
+        '3. Concluya con el anclaje para iniciar formalmente el ciclo del consultante.',
+      ],
+    },
+  },
+  {
+    id: 'ancorar-intencao-colapsar-onda',
+    category: 'quantum-table',
+    title: {
+      pt: 'Ancorar Intenção e Colapsar Onda (Ativação da Sala)',
+      en: 'Anchor Intention & Collapse Wave (Room Activation)',
+      es: 'Anclar Intención & Colapsar Onda (Activación de Sala)',
+    },
+    keywords: ['ancorar', 'intencao', 'colapsar', 'onda', 'cronometro', 'dashboard', 'sala quântica'],
+    explanation: {
+      pt: 'Linguagem simbólica da radiônica para o momento em que o terapeuta conclui a intenção mental e verbal na bancada. No sistema digital, clicar neste botão registra o horário de início, ativa o cronômetro da sala no Dashboard e organiza o acompanhamento do ciclo (não há emissão física pelo servidor).',
+      en: 'Radionic symbolic language for the moment the therapist concludes mental and verbal intention at the bench. In the digital system, clicking this button records the start time, activates the room stopwatch on the Dashboard, and organizes cycle monitoring (there is no physical server emission).',
+      es: 'Lenguaje simbólico de la radiónica para el momento en que el terapeuta concluye la intención mental y verbal en la mesa. En el sistema digital, hacer clic en este botón registra la hora de inicio, activa el cronógrafo de la sala en el Dashboard y organiza el seguimiento del ciclo (no hay emisión física por el servidor).',
+    },
+    steps: {
+      pt: [
+        '1. Conclua a seleção de gráficos e remédios sutis na Mesa Radiônica.',
+        '2. Sintonize mentalmente com a intenção terapêutica.',
+        '3. Clique em Ancorar Intenção e Colapsar Onda para iniciar o cronômetro, salvar o registro nas Salas Ativas e dar início ao ciclo.',
+      ],
+      en: [
+        '1. Complete the selection of charts and subtle remedies on the Radionic Board.',
+        '2. Tune in mentally with the therapeutic intention.',
+        '3. Click Anchor Intention & Collapse Wave to start the stopwatch, save the record in Active Rooms, and begin the cycle.',
+      ],
+      es: [
+        '1. Complete la selección de gráficos y remedios sutiles en la Mesa Radiónica.',
+        '2. Sintonice mentalmente con la intención terapéutica.',
+        '3. Haga clic en Anclar Intención y Colapsar Onda para iniciar el cronómetro, guardar el registro en Salas Activas e iniciar el ciclo.',
+      ],
+    },
+  },
+  {
+    id: 'remedios-sutis-posologia',
+    category: 'quantum-table',
+    title: {
+      pt: 'Remédios Sutis Programados & Regimes de Posologia (Contínuo e Diário)',
+      en: 'Programmed Subtle Remedies & Posology Regimes (Continuous & Daily)',
+      es: 'Remedios Sutiles Programados & Regímenes de Posología (Continuo y Diario)',
+    },
+    keywords: ['remedios', 'sutis', 'florais', 'posologia', 'continuo', 'diario', 'fracionado', 'alarmes'],
+    explanation: {
+      pt: 'Permite programar remédios sutis (Florais de Bach, Saint Germain, Fitoenergética, etc.) com regimes contínuos ou diários/fracionados (ex.: 1 hora por dia durante 25 dias), calculando automaticamente horários de referência, alarmes persistentes e relatórios para impressão física.',
+      en: 'Allows programming subtle remedies (Bach Flowers, Saint Germain, Phytoenergetics, etc.) with continuous or daily/fractionated regimens (e.g., 1 hour per day for 25 days), automatically calculating reference times, persistent alarms, and physical print reports.',
+      es: 'Permite programar remedios sutiles (Flores de Bach, Saint Germain, Fitoenergética, etc.) con regímenes continuos o diarios/fracionados (ej.: 1 hora al día durante 25 días), calculando automáticamente horarios de referencia, alarmas persistentes y reportes para impresión física.',
+    },
+    steps: {
+      pt: [
+        '1. Selecione a categoria e os florais desejados na Mesa Radiônica.',
+        '2. No bloco de Posologia Sutil, escolha entre Modo Contínuo ou Modo Diário / Fracionado.',
+        '3. Defina duração, dias e horário de referência para alarmes e lembretes.',
+        '4. Ative a emissão quântica e utilize os botões de impressão de testemunhos ou cópia de comandos.',
+      ],
+      en: [
+        '1. Select the category and desired remedies on the Radionic Board.',
+        '2. In the Subtle Posology block, choose between Continuous Mode or Daily / Fractionated Mode.',
+        '3. Set duration, days, and reference time for alarms and reminders.',
+        '4. Activate quantum emission and use the witness printing or command copying buttons.',
+      ],
+      es: [
+        '1. Seleccione la categoría y los remedios deseados en la Mesa Radiónica.',
+        '2. En el bloque de Posología Sutil, elija entre Modo Continuo o Modo Diario / Fraccionado.',
+        '3. Defina duración, días y hora de referencia para alarmas y recordatorios.',
+        '4. Active la emisión cuántica y utilice los botones de impresión de testigos o copiado de comandos.',
+      ],
+    },
+  },
+  {
+    id: 'escuta-ativa-ai',
+    category: 'anamnesis',
+    title: {
+      pt: 'Escuta Ativa & Copiloto IA de Anamnese',
+      en: 'Active Listening & AI Copilot for Anamnesis',
+      es: 'Escucha Activa & Copiloto IA de Anamnese',
+    },
+    keywords: ['escuta', 'ativa', 'copiloto', 'ia', 'anamnese', 'insights', 'transcricao'],
+    explanation: {
+      pt: 'A Escuta Ativa com Copiloto IA analisa o relato livre da queixa do interagente, extraindo automaticamente insights clínicos, focos prioritários, sugestões de florais e recomendações de gráficos radiônicos para acelerar o preenchimento da anamnese.',
+      en: 'Active Listening with AI Copilot analyzes the interagent free-text complaint, automatically extracting clinical insights, priority focuses, floral suggestions, and radionic chart recommendations to speed up anamnesis filling.',
+      es: 'La Escucha Activa con Copiloto IA analiza el relato libre de la queja del consultante, extrayendo automáticamente ideas clínicas, enfoques prioritarios, sugerencias florales y recomendaciones de gráficos radiónicos.',
+    },
+    steps: {
+      pt: [
+        '1. Na aba Anamnese, clique em "Escuta Ativa & Copiloto IA".',
+        '2. Digite ou cole o relato do interagente (ou utilize o microfone se disponível).',
+        '3. Clique em analisar para que o sistema extraia insights e sugira caminhos terapêuticos.',
+      ],
+      en: [
+        '1. On the Anamnesis tab, click "Active Listening & AI Copilot".',
+        '2. Type or paste the interagent statement (or use microphone if available).',
+        '3. Click analyze for the system to extract insights and suggest therapeutic paths.',
+      ],
+      es: [
+        '1. En la pestaña Anamnesis, haga clic en "Escucha Activa & Copiloto IA".',
+        '2. Escriba o pegue el relato del consultante (o use el micrófono si está disponible).',
+        '3. Haga clic en analizar para que el sistema extraiga ideas y sugiera caminos terapéuticos.',
+      ],
+    },
+  },
 ];

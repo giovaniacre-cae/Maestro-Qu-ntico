@@ -1,6 +1,7 @@
 import React from 'react';
 
 interface HelpButtonProps {
+  topicId?: string;
   filter?: string;
   search?: string;
   title?: string;
@@ -8,6 +9,7 @@ interface HelpButtonProps {
 }
 
 export const HelpButton: React.FC<HelpButtonProps> = ({
+  topicId,
   filter = 'all',
   search = '',
   title = 'Abrir Ajuda sobre este tópico',
@@ -20,7 +22,7 @@ export const HelpButton: React.FC<HelpButtonProps> = ({
         e.stopPropagation();
         window.dispatchEvent(
           new CustomEvent('OPEN_MAESTRO_HELP', {
-            detail: { filter, search },
+            detail: { topicId, filter, search },
           })
         );
       }}
@@ -32,3 +34,4 @@ export const HelpButton: React.FC<HelpButtonProps> = ({
     </button>
   );
 };
+

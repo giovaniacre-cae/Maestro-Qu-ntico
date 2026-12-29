@@ -13,6 +13,7 @@ import {
   Columns2,
   Compass,
   Copy,
+  ExternalLink,
   FileText,
   Gem,
   Layers,
@@ -180,6 +181,7 @@ interface MesaQuanticaProps {
   ) => void;
   isStage2Transition?: boolean;
   onCompleteStage2Transition?: () => void;
+  onNavigateToChart?: (graphicName: string) => void;
 }
 
 const SOLFEGGIO_OPTIONS = [
@@ -242,6 +244,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
   onBackToAnamnesis,
   isStage2Transition,
   onCompleteStage2Transition,
+  onNavigateToChart,
 }) => {
   const { language, t } = useLanguage();
   const transitionPanelRef = useRef<HTMLDivElement>(null);
@@ -1066,7 +1069,19 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-serif text-sm font-bold text-[#0F172A]">{geo.name}</span>
+              {onNavigateToChart ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigateToChart(geo.name)}
+                  className="font-serif text-sm font-bold text-[#0F172A] hover:text-[#B45309] hover:underline inline-flex items-center gap-1.5 cursor-pointer text-left"
+                  title="Ver detalhes na aba Gráficos Radiônicos"
+                >
+                  {geo.name}
+                  <ExternalLink className="w-3.5 h-3.5 text-[#B45309]/70 shrink-0" />
+                </button>
+              ) : (
+                <span className="font-serif text-sm font-bold text-[#0F172A]">{geo.name}</span>
+              )}
               {isTherapist ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0F172A] text-white text-[10px] font-semibold">
                   <PendulumIcon className="w-3 h-3 text-[#F59E0B]" />
@@ -1084,7 +1099,10 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               </p>
             )}
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 flex-wrap justify-end shrink-0">
+            <span className="px-2 py-0.5 rounded bg-[#0F172A] text-white text-[10px] font-bold">
+              {stageTag === 'stage1' ? 'Etapa 1' : stageTag === 'stage2' ? 'Etapa 2' : 'Etapa Única'}
+            </span>
             <span className="text-[11px] font-mono text-[#B45309] font-semibold bg-[#FEF3C7] px-2 py-0.5 rounded border border-[#D97706]/30">
               ⏱️ {geo.durationValue ? `${geo.durationValue} ${geo.durationUnit || 'horas'}` : (geo.durationHint || 'Padrão')}
             </span>
@@ -2035,12 +2053,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {allTherapistGeometries.map(({ geo, stageTag }) => (
-              <div key={geo.id || geo.name} className="relative">
-                <div className="absolute top-2 right-2 z-10">
-                  <span className="px-2 py-0.5 rounded bg-[#0F172A] text-white text-[10px] font-bold">
-                    {stageTag === 'stage1' ? 'Etapa 1' : stageTag === 'stage2' ? 'Etapa 2' : 'Etapa Única'}
-                  </span>
-                </div>
+              <div key={geo.id || geo.name}>
                 {renderGeometryCard(geo, stageTag)}
               </div>
             ))}
@@ -2126,7 +2139,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               <div>
                 <h3 className="font-serif text-sm sm:text-base font-bold text-[#0F172A] flex items-center">
                   Kits Terapêuticos Prontos (1 Clique)
-                  <HelpButton filter="quantum-table" search="Kits Terapêuticos" />
+                  <HelpButton topicId="kits-terapeuticos" />
                 </h3>
                 <p className="text-xs text-[#64748B]">
                   Carregue combinações clínicas validadas diretamente na mesa, com roteamento
@@ -2597,7 +2610,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 className="font-serif text-lg font-bold text-[#0F172A] flex items-center gap-2">
                   {t.dashboard.antiCatharsisRecommended}
-                  <HelpButton filter="quantum-table" search="Anti-Catarse" />
+                  <HelpButton topicId="anti-catarse-bovis" />
                 </h2>
                 {protocol.processed && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-300">
@@ -3219,9 +3232,12 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
               </div>
             ) : (
               <div className="space-y-4">
-                <p className="text-xs font-semibold tracking-wider uppercase text-[#B45309]">
-                  Entrelaçamento e Selamento
-                </p>
+                <div className="flex items-center gap-2">
+                  <p className="text-xs font-semibold tracking-wider uppercase text-[#B45309]">
+                    Entrelaçamento e Selamento
+                  </p>
+                  <HelpButton topicId="entrelacamento-e-selamento" title={t.dashboard.entrelacamentoTooltip} />
+                </div>
                 <h3 className="font-serif text-2xl font-bold text-[#0F172A]">
                   Pronto para Ativar a Sala Quântica
                 </h3>
@@ -3229,14 +3245,17 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
                   Leia o comando em voz clara com o testemunho posicionado na geometria da Etapa 1 e
                   realize o colapso de intenção abaixo para registrar a sala ativa no Dashboard.
                 </p>
-                <button
-                  type="button"
-                  onClick={onAnchorAndCollapse}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-4 text-sm font-bold tracking-wide text-white bg-[#0F172A] rounded-xl border border-white/10 hover:bg-[#1E293B] hover:shadow-[0_0_24px_rgba(217,119,6,0.35)] transition-all cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4 text-[#F59E0B]" />
-                  ANCORAR INTENÇÃO E COLAPSAR ONDA
-                </button>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={onAnchorAndCollapse}
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-4 text-sm font-bold tracking-wide text-white bg-[#0F172A] rounded-xl border border-white/10 hover:bg-[#1E293B] hover:shadow-[0_0_24px_rgba(217,119,6,0.35)] transition-all cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#F59E0B]" />
+                    ANCORAR INTENÇÃO E COLAPSAR ONDA
+                  </button>
+                  <HelpButton topicId="ancorar-intencao-colapsar-onda" title={t.dashboard.ancorarTooltip} />
+                </div>
               </div>
             )}
           </div>
@@ -3621,169 +3640,7 @@ export const MesaQuantica: React.FC<MesaQuanticaProps> = ({
           document.body
         )}
 
-      {/* Copiloto IA & Deliberação Clínica (Pré-Ativação) */}
-      <div className="bg-white border-2 border-indigo-200/80 rounded-2xl shadow-xl overflow-hidden my-8">
-        <div
-          onClick={() => setIsCopilotOpen(!isCopilotOpen)}
-          className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 px-6 py-4 flex items-center justify-between cursor-pointer text-white select-none transition-all hover:brightness-105"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300">
-              <Sparkles className="w-5 h-5 animate-pulse" />
-            </div>
-            <div>
-              <h3 className="font-serif text-base sm:text-lg font-bold text-white tracking-wide">
-                {t.dashboard.copilotTitle}
-              </h3>
-              <p className="text-xs text-indigo-200/80">
-                {t.dashboard.copilotSubtitle}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {copilotMessages.length > 0 && (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
-                {copilotMessages.length} msg(s)
-              </span>
-            )}
-            {isCopilotOpen ? <ChevronUp className="w-5 h-5 text-indigo-300" /> : <ChevronDown className="w-5 h-5 text-indigo-300" />}
-          </div>
-        </div>
 
-        {isCopilotOpen && (
-          <div className="p-6 space-y-6 bg-slate-50/50">
-            {copilotMessages.length === 0 ? (
-              <div className="text-center py-6 px-4 rounded-xl border border-dashed border-slate-300 bg-white">
-                <p className="text-xs sm:text-sm text-slate-600 italic">
-                  {language === 'pt'
-                    ? 'Inicie o diálogo com o Copiloto IA para debater insights da pendulação, ajustar frequências ou refinar comandos antes de ativar.'
-                    : language === 'en'
-                    ? 'Start dialogue with AI Copilot to discuss dowsing insights, adjust frequencies, or refine commands before activation.'
-                    : 'Inicie el diálogo con el Copiloto IA para debatir insights de radiestesia, ajustar frecuencias o refinar comandos antes de activar.'}
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
-                {copilotMessages.map((msg, idx) => (
-                  <div
-                    key={`copilot-msg-${idx}`}
-                    className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
-                  >
-                    <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
-                        msg.role === 'user'
-                          ? 'bg-indigo-600 text-white rounded-br-none shadow-md'
-                          : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-none shadow-sm'
-                      }`}
-                    >
-                      <div className="font-semibold text-[10px] opacity-75 mb-1">
-                        {msg.role === 'user' ? 'Terapeuta' : 'Copiloto IA'}
-                      </div>
-                      <div className="whitespace-pre-line">{msg.content}</div>
-
-                      {msg.role === 'assistant' && msg.suggestedAction && (
-                        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-indigo-700 italic">
-                            Sugestão: {msg.suggestedAction}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleIncorporateNote(msg.suggestedAction || msg.content)}
-                            className="px-2.5 py-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-all cursor-pointer flex items-center gap-1 shrink-0"
-                          >
-                            {t.dashboard.incorporateSuggestion}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-                {isCopilotLoading && (
-                  <div className="flex items-center gap-2 text-indigo-600 text-xs font-medium py-2 animate-pulse">
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>IA deliberando protocolo e analisando biômetros...</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {copilotNoteFeedback && (
-              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2 animate-fadeIn">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{copilotNoteFeedback}</span>
-              </div>
-            )}
-
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <textarea
-                    rows={2}
-                    value={copilotInput}
-                    onChange={(e) => setCopilotInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                        e.preventDefault();
-                        handleSendCopilotMessage();
-                      }
-                    }}
-                    placeholder={t.dashboard.copilotPlaceholder}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-sm"
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={handleToggleCopilotMic}
-                    title={isListeningCopilot ? 'Parar microfone' : 'Falar por voz'}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-center ${
-                      isListeningCopilot
-                        ? 'bg-rose-600 text-white border-rose-700 animate-pulse'
-                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                    }`}
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isCopilotLoading || !copilotInput.trim()}
-                    onClick={handleSendCopilotMessage}
-                    className="px-4 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>{t.dashboard.sendToCopilot}</span>
-                  </button>
-                </div>
-              </div>
-              {isListeningCopilot && (
-                <div className="text-xs text-rose-600 font-semibold animate-pulse flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping"></span>
-                  <span>{t.dashboard.listening}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="pt-4 border-t border-slate-200 space-y-2">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                {t.dashboard.protocolNotesTitle}
-              </label>
-              <textarea
-                rows={3}
-                value={protocolNotes}
-                onChange={(e) => setProtocolNotes(e.target.value)}
-                placeholder={
-                  language === 'pt'
-                    ? 'Notas, frequências ajustadas ou orientações incorporadas da deliberação com a IA...'
-                    : language === 'en'
-                    ? 'Notes, adjusted frequencies or incorporated guidance from AI deliberation...'
-                    : 'Notas, frecuencias ajustadas u orientación incorporada de la deliberación con la IA...'
-                }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-sm font-mono"
-              />
-            </div>
-          </div>
-        )}
-      </div>
 
       {/* Evolução & Histórico de Aferições */}
       {assessments && assessments.length > 0 && (

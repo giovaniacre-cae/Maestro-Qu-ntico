@@ -75,7 +75,7 @@ export const REMEDY_DURATION_PRESETS: Array<{
 ];
 
 export const REMEDY_CATALOG_BY_CATEGORY: Record<EnergeticRemedyCategory, string[]> = {
-  'Florais de Bach': [
+  'Florais de Bach': Array.from(new Set([
     'Rescue Remedy',
     'Rock Water',
     'Crab Apple',
@@ -96,8 +96,8 @@ export const REMEDY_CATALOG_BY_CATEGORY: Record<EnergeticRemedyCategory, string[
           'Star of Bethlehem',
         ].includes(b)
     ),
-  ],
-  'Fitoterapia & Chás': [
+  ])),
+  'Fitoterapia & Chás': Array.from(new Set([
     'Espinheira-Santa',
     'Melissa (Erva-Cidreira)',
     'Camomila',
@@ -110,8 +110,8 @@ export const REMEDY_CATALOG_BY_CATEGORY: Record<EnergeticRemedyCategory, string[
     'Cardo-Mariano',
     'Dente-de-Leão',
     'Equinácea',
-  ],
-  'Suplementos / Oligoelementos': [
+  ])),
+  'Suplementos / Oligoelementos': Array.from(new Set([
     'Magnésio Dimalato',
     'Zinco Quelato',
     'Selênio',
@@ -124,8 +124,8 @@ export const REMEDY_CATALOG_BY_CATEGORY: Record<EnergeticRemedyCategory, string[
     'Manganês-Cobalto (Oligosol)',
     'L-Teanina',
     'N-Acetilcisteína (NAC)',
-  ],
-  'Frequências & Cromoterapia': [
+  ])),
+  'Frequências & Cromoterapia': Array.from(new Set([
     'Luz Verde Esmeralda (Regeneração Celular)',
     'Luz Violeta (Transmutação & Coroa)',
     'Luz Dourada (Vitalidade & Plexo Solar)',
@@ -135,8 +135,8 @@ export const REMEDY_CATALOG_BY_CATEGORY: Record<EnergeticRemedyCategory, string[
     'Solfeggio 528 Hz (Reparação & DNA)',
     'Solfeggio 741 Hz (Assepsia Sutil)',
     'Ressonância Schumann 7,83 Hz',
-  ],
-  'Medicação Informacional / Homeopatia': [
+  ])),
+  'Medicação Informacional / Homeopatia': Array.from(new Set([
     'Arnica Montana 30CH',
     'Ignatia Amara 30CH',
     'Nux Vomica 30CH',
@@ -148,13 +148,13 @@ export const REMEDY_CATALOG_BY_CATEGORY: Record<EnergeticRemedyCategory, string[
     'Natrum Muriaticum (Sal de Schüssler #8)',
     'Silicea (Sal de Schüssler #11)',
     'Ferrum Phosphoricum (Sal de Schüssler #3)',
-  ],
-  Personalizado: [
+  ])),
+  Personalizado: Array.from(new Set([
     'Fórmula Composta Personalizada',
     'Frequência Informacional de Melatonina',
     'Frequência Informacional de Serotonina',
     'Água Solarizada Polarizada',
-  ],
+  ])),
 };
 
 export function formatRemedyDurationLabel(durationHours: number): string {

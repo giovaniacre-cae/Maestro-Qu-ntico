@@ -184,6 +184,8 @@ export interface Translations {
     ignoreChart: string;
     strategicSuggestionsTitle: string;
     strategicSuggestionsSubtitle: string;
+    entrelacamentoTooltip: string;
+    ancorarTooltip: string;
   };
   topnav: {
     manualAndGuide: string;
@@ -758,6 +760,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       ignoreChart: 'Ignorar',
       strategicSuggestionsTitle: 'Sugestões Estratégicas do Motor (Sob Demanda)',
       strategicSuggestionsSubtitle: 'Geradas considerando os gráficos pendulados, o momento do atendimento e as notas do Copiloto IA.',
+      entrelacamentoTooltip: 'Representa o momento de fechamento da preparação: após posicionar o testemunho na mesa física e conferir as geometrias selecionadas, o terapeuta formaliza o início do acompanhamento para registro no painel.',
+      ancorarTooltip: 'Linguagem simbólica da radiônica para o momento em que o terapeuta conclui a intenção verbal na bancada. No sistema digital, clicar neste botão registra o horário de início, ativa o cronômetro da sala no Dashboard e organiza o acompanhamento do ciclo (não há emissão física pelo servidor).',
     },
     topnav: {
       manualAndGuide: 'Manual & Guia',
@@ -1351,6 +1355,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       ignoreChart: 'Ignore',
       strategicSuggestionsTitle: 'Engine Strategic Suggestions (On-Demand)',
       strategicSuggestionsSubtitle: 'Generated considering pendulated charts, consultation moment and AI Copilot notes.',
+      entrelacamentoTooltip: 'Represents the closing moment of preparation: after positioning the witness on the physical board and reviewing selected geometries, the therapist formalizes the start of tracking for dashboard registration.',
+      ancorarTooltip: 'Symbolic radionics language for when the therapist completes verbal intention at the bench. In the digital system, clicking this button records the start time, activates the room timer on the Dashboard, and organizes cycle tracking (no physical emission by the server).',
     },
     topnav: {
       manualAndGuide: 'Manual & Guide',
@@ -1944,6 +1950,8 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       ignoreChart: 'Ignorar',
       strategicSuggestionsTitle: 'Sugerencias Estratégicas del Motor (Bajo Demanda)',
       strategicSuggestionsSubtitle: 'Generadas considerando los gráficos pendulados, el momento de la consulta y las notas del Copiloto IA.',
+      entrelacamentoTooltip: 'Representa el momento de cierre de la preparación: después de posicionar el testigo en la mesa física y verificar las geometrías seleccionadas, el terapeuta formaliza el inicio del seguimiento para registro en el panel.',
+      ancorarTooltip: 'Lenguaje simbólico de la radiónica para el momento en que el terapeuta concluye la intención verbal en la bancada. En el sistema digital, hacer clic en este botón registra la hora de inicio, activa el cronógrafo de la sala en el Dashboard y organiza el seguimiento del ciclo (no hay emisión física por el servidor).',
     },
     topnav: {
       manualAndGuide: 'Manual y Guía',

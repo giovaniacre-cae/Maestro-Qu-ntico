@@ -254,13 +254,57 @@ export default function App() {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [helpInitialFilter, setHelpInitialFilter] = useState('all');
   const [helpInitialSearch, setHelpInitialSearch] = useState('');
+  const [helpInitialTopicId, setHelpInitialTopicId] = useState<string | null>(null);
   const [stage2TransitionSessionId, setStage2TransitionSessionId] = useState<string | null>(null);
+  const [savedMesaScrollY, setSavedMesaScrollY] = useState<number>(0);
+  const [selectedChartForRadionicTab, setSelectedChartForRadionicTab] = useState<string | null>(null);
+  const [returnToMesaFromCharts, setReturnToMesaFromCharts] = useState<boolean>(false);
+
+  const handleNavigateToChartFromMesa = (graphicName: string) => {
+    const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    setSavedMesaScrollY(scrollY);
+    setSelectedChartForRadionicTab(graphicName);
+    setReturnToMesaFromCharts(true);
+    setActiveScreen('radionic-charts');
+  };
+
+  const handleBackToMesaFromCharts = () => {
+    setActiveScreen('quantum-table');
+    const targetScroll = savedMesaScrollY;
+    setTimeout(() => {
+      window.scrollTo({ top: targetScroll, left: 0, behavior: 'instant' });
+      const mainContainer = document.querySelector('main');
+      if (mainContainer) mainContainer.scrollTop = targetScroll;
+      const scroller = document.querySelector('.overflow-y-auto');
+      if (scroller) scroller.scrollTop = targetScroll;
+    }, 50);
+    setSelectedChartForRadionicTab(null);
+    setReturnToMesaFromCharts(false);
+  };
+
+  useEffect(() => {
+    if (stage2TransitionSessionId) {
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const scroller = document.querySelector('.overflow-y-auto');
+    if (scroller) {
+      scroller.scrollTop = 0;
+    }
+    const mainContainer = document.querySelector('main');
+    if (mainContainer) {
+      mainContainer.scrollTop = 0;
+    }
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [activeScreen, stage2TransitionSessionId]);
 
   useEffect(() => {
     const handleOpenHelpEvent = (e: Event) => {
-      const ce = e as CustomEvent<{ filter?: string; search?: string }>;
+      const ce = e as CustomEvent<{ filter?: string; search?: string; topicId?: string }>;
       setHelpInitialFilter(ce.detail?.filter || 'all');
       setHelpInitialSearch(ce.detail?.search || '');
+      setHelpInitialTopicId(ce.detail?.topicId || null);
       setIsHelpOpen(true);
     };
     window.addEventListener('OPEN_MAESTRO_HELP', handleOpenHelpEvent);
@@ -1966,6 +2010,17 @@ export default function App() {
             }}
             onActivateSession={handleActivateSession}
             onMoveToDraft={handleMoveToDraft}
+            onUpdateSessionRemedies={(sessionId, nextRemedies) => {
+              setSessions((prev) =>
+                prev.map((s) => (s.id === sessionId ? { ...s, energeticRemedies: nextRemedies, updatedAt: new Date().toISOString() } : s))
+              );
+              const db = loadClinicalDatabase();
+              const idx = db.sessions.findIndex((s) => s.id === sessionId);
+              if (idx >= 0) {
+                db.sessions[idx] = { ...db.sessions[idx], energeticRemedies: nextRemedies, updatedAt: new Date().toISOString() };
+                saveClinicalDatabase(db);
+              }
+            }}
           />
         )}
 
@@ -2211,11 +2266,17 @@ export default function App() {
             assessments={sessions.find((s) => s.id === draftSessionId)?.assessments || []}
             onAddAssessment={(payload, isCompleted) => handleAddAssessment(draftSessionId, payload, isCompleted)}
             onBackToAnamnesis={() => setActiveScreen('anamnesis')}
+            onNavigateToChart={handleNavigateToChartFromMesa}
           />
         )}
 
         {activeScreen === 'radionic-charts' && (
-          <GraficosRadionicosTab onApplyProtocolToTable={handleApplyRadionicProtocolToTable} />
+          <GraficosRadionicosTab
+            onApplyProtocolToTable={handleApplyRadionicProtocolToTable}
+            initialSelectedGraphicName={selectedChartForRadionicTab}
+            returnToMesa={returnToMesaFromCharts}
+            onBackToMesa={handleBackToMesaFromCharts}
+          />
         )}
 
         {activeScreen === 'documents' && (
@@ -2266,6 +2327,7 @@ export default function App() {
         currentScreen={activeScreen}
         initialFilter={helpInitialFilter}
         initialSearch={helpInitialSearch}
+        initialTopicId={helpInitialTopicId}
       />
     </div>
   );

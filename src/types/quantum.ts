@@ -216,6 +216,8 @@ export type EnergeticRemedyEmitterGraph =
   | 'SCAP Cabalístico'
   | 'Decágono Duplo + SCAP';
 
+export type RemedyRegimeType = 'continuous' | 'daily';
+
 export interface EnergeticRemedyEmission {
   id: string;
   category: EnergeticRemedyCategory;
@@ -227,6 +229,16 @@ export interface EnergeticRemedyEmission {
   activationCommand: string;
   isActive: boolean;
   activatedAt?: string;
+  regimeType?: RemedyRegimeType;
+  dailyDurationValue?: number;
+  dailyDurationUnit?: 'minutes' | 'hours';
+  totalDays?: number;
+  dailyReferenceTime?: string;
+  priorNoticeEndMinutes?: number;
+  priorNoticeStartMinutes?: number;
+  currentDay?: number;
+  dayStartedAt?: string;
+  dayCompleted?: boolean;
 }
 
 export interface ChartWithdrawalLogEntry {

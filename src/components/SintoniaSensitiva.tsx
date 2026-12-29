@@ -792,6 +792,7 @@ interface AccordionSectionProps {
   onToggle: () => void;
   activeContextCheck?: boolean;
   onActivateContext?: () => void;
+  helpTopicId?: string;
   children: React.ReactNode;
 }
 
@@ -804,6 +805,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
   onToggle,
   activeContextCheck,
   onActivateContext,
+  helpTopicId,
   children,
 }) => {
   return (
@@ -827,8 +829,9 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">
               {subtitle}
             </p>
-            <h2 className="font-serif text-base sm:text-lg font-bold text-[#0F172A]">
+            <h2 className="font-serif text-base sm:text-lg font-bold text-[#0F172A] flex items-center">
               {title}
+              {helpTopicId && <HelpButton topicId={helpTopicId} />}
             </h2>
           </div>
         </div>
@@ -2164,7 +2167,10 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             {/* Biômetro de Bovis */}
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-                <h3 className="font-serif text-base font-bold text-[#0F172A]">{t.sintonia.block2.bovisTitle}</h3>
+                <h3 className="font-serif text-base font-bold text-[#0F172A] flex items-center">
+                  {t.sintonia.block2.bovisTitle}
+                  <HelpButton topicId="anti-catarse-bovis" />
+                </h3>
                 <span className="text-xs font-mono text-[#64748B]">0 – 18.000+ Å</span>
               </div>
               <BovisGauge bovis={sheet.spiritualPsycho.bovis} />
@@ -3863,6 +3869,7 @@ export const SintoniaSensitiva: React.FC<SintoniaSensitivaProps> = ({
             onToggle={() => toggleAccordion(8)}
             activeContextCheck={activeDockContext === 'ansae_organs'}
             onActivateContext={() => activateDockContext('ansae_organs')}
+            helpTopicId="ansae-sistemica"
           >
             <div className="space-y-6">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">

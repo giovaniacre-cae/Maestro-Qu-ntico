@@ -10,6 +10,7 @@ interface HelpCenterModalProps {
   currentScreen?: ScreenId;
   initialFilter?: string;
   initialSearch?: string;
+  initialTopicId?: string | null;
 }
 
 export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
@@ -18,10 +19,15 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
   currentScreen = 'dashboard',
   initialFilter = 'all',
   initialSearch = '',
+  initialTopicId = null,
 }) => {
   const { language, t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState<string>(() => {
+    if (initialTopicId) {
+      const topic = HELP_TOPICS.find((t) => t.id === initialTopicId);
+      if (topic) return topic.category;
+    }
     if (initialFilter && initialFilter !== 'all') return initialFilter;
     // Map currentScreen to category if possible
     if (currentScreen === 'dashboard') return 'dashboard';
@@ -32,7 +38,33 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
     if (currentScreen === 'documents') return 'documents';
     return 'all';
   });
-  const [expandedTopicId, setExpandedTopicId] = useState<string | null>(null);
+  const [expandedTopicId, setExpandedTopicId] = useState<string | null>(initialTopicId);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      if (initialTopicId) {
+        setExpandedTopicId(initialTopicId);
+        const topic = HELP_TOPICS.find((t) => t.id === initialTopicId);
+        if (topic) {
+          setSelectedCategory(topic.category);
+        }
+        setTimeout(() => {
+          const el = document.getElementById(`help-topic-${initialTopicId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 150);
+      } else {
+        if (initialFilter && initialFilter !== 'all') {
+          setSelectedCategory(initialFilter);
+        }
+        if (initialSearch) {
+          setSearchQuery(initialSearch);
+        }
+      }
+    }
+  }, [isOpen, initialTopicId, initialFilter, initialSearch]);
+
 
   const categories = [
     { id: 'all', label: language === 'en' ? 'All Topics' : language === 'es' ? 'Todos' : 'Todas' },
@@ -190,8 +222,9 @@ export const HelpCenterModal: React.FC<HelpCenterModalProps> = ({
               return (
                 <div
                   key={topic.id}
+                  id={`help-topic-${topic.id}`}
                   className={`bg-white rounded-xl border transition-all duration-200 overflow-hidden shadow-xs ${
-                    isExpanded ? 'border-amber-600 ring-2 ring-amber-600/10' : 'border-slate-200 hover:border-slate-300'
+                    isExpanded ? 'border-amber-600 ring-2 ring-amber-600/20 bg-amber-50/20' : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   <button
